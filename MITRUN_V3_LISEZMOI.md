@@ -4,11 +4,13 @@ Plateforme web du sport au Cameroun : coachs, espaces sportifs, boutique, commun
 événements, réseau social et messagerie, avec paiements simulés (MTN Mobile Money,
 Orange Money, carte), reçus vérifiables par QR code et back-office de l'équipe.
 
-Python / Django 6.1.3, SQLite, CSS et JavaScript sans framework.
+Python / Django 6.1.3, MySQL 8.4 (SQLite en option pour une démonstration sans serveur),
+CSS et JavaScript sans framework.
 
 ## Démarrage rapide (Windows, PowerShell)
 
-Prérequis : Python 3.12 ou plus récent.
+Prérequis : Python 3.12 ou plus récent, et un serveur **MySQL 8.4** (par exemple celui de WAMP,
+service `wampmysqld64`, port 3306).
 
 ```powershell
 python -m venv .venv
@@ -23,6 +25,28 @@ Ouvrez `.env` et remplacez `MITRUN_SECRET_KEY` par une clé aléatoire :
 python -c "import secrets; print(secrets.token_urlsafe(50))"
 ```
 
+### Créer la base MySQL
+
+Dans la console MySQL (`mysql -u root`), en remplaçant `MOT_DE_PASSE` par un mot de passe de votre choix :
+
+```sql
+CREATE DATABASE mitrun CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'mitrun'@'localhost' IDENTIFIED BY 'MOT_DE_PASSE';
+CREATE USER 'mitrun'@'127.0.0.1' IDENTIFIED BY 'MOT_DE_PASSE';
+GRANT ALL PRIVILEGES ON mitrun.* TO 'mitrun'@'localhost', 'mitrun'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON test_mitrun.* TO 'mitrun'@'localhost', 'mitrun'@'127.0.0.1';
+```
+
+Reportez ce mot de passe dans `.env` (`MITRUN_DB_PASSWORD`). La base `test_mitrun` sert aux tests
+automatiques : Django la crée puis la supprime à chaque `python manage.py test`.
+
+- Les tables sont créées en **InnoDB** (transactions, clés étrangères, verrous), même si le serveur
+  propose MyISAM par défaut, comme WAMP.
+- Les dates sont enregistrées à l'heure du Cameroun : inutile de charger les tables de fuseaux
+  horaires de MySQL.
+- **Sans serveur MySQL** (démonstration rapide) : `MITRUN_DB_ENGINE=sqlite` dans `.env` utilise le
+  fichier `db.sqlite3`.
+
 Puis, dans l'ordre du cahier des charges :
 
 ```powershell
@@ -34,14 +58,23 @@ python manage.py runserver
 
 Le site s'ouvre sur http://127.0.0.1:8000/.
 
-L'archive `mitrun_v3_1_complet.zip` contient déjà une base `db.sqlite3` remplie avec les données
-de démonstration (et le dossier `media/` de leurs photos) : `migrate` ne fait alors rien et le site
-est prêt. Pour repartir d'une base vide, supprimez `db.sqlite3` et `media/`, puis :
+Sur une base MySQL neuve, chargez ensuite les données de démonstration :
 
 ```powershell
 python manage.py migrate
 python manage.py mitrun_demo
 ```
+
+Pour reprendre des données existantes d'une base SQLite vers MySQL : exportez-les avec SQLite actif
+(`$env:MITRUN_DB_ENGINE='sqlite'`), puis importez-les avec MySQL actif :
+
+```powershell
+python manage.py dumpdata --natural-foreign --natural-primary -e contenttypes -e auth.permission -e sessions -o donnees.json
+python manage.py loaddata donnees.json
+```
+
+L'archive `mitrun_v3_1_complet.zip` contient aussi une base `db.sqlite3` remplie avec les données de
+démonstration (et le dossier `media/` de leurs photos), utilisable avec `MITRUN_DB_ENGINE=sqlite`.
 
 ## Données de démonstration
 
@@ -87,7 +120,8 @@ Recette faite le 29/11/2026 sur une base neuve (`migrate` puis `mitrun_demo`), d
 
 ## Tests automatiques
 
-`python manage.py test` : **422 tests** (le cahier des charges en demande au moins 190). Ils couvrent :
+`python manage.py test` : **459 tests** (le cahier des charges en demande au moins 190), tous au vert
+**sous MySQL comme sous SQLite**. Ils couvrent :
 
 - **sécurité** : en-têtes et CSP, fichiers piégés refusés, verrouillage de connexion, champ piège, redirections sûres ;
 - **comptes** : conditions acceptées, parrainage à l'inscription, demande pro par activité, message de bienvenue ;
@@ -96,7 +130,8 @@ Recette faite le 29/11/2026 sur une base neuve (`migrate` puis `mitrun_demo`), d
 - **argent** : Booster cumulable, Vérifié validé ou remboursé, commission 5 % après la franchise, visites uniques, reçus et QR code, parrainage 2 % ;
 - **réservations** : annulation gratuite jusqu'à 24 h et remboursement ;
 - **back-office** : les 29 sections, droits, journal d'audit, paramètres, visuels ; recherche, rappels, thèmes ;
-- **données de démonstration** : chargement complet, cohérence des paiements, refus en production.
+- **données de démonstration** : chargement complet, cohérence des paiements, refus en production ;
+- **base de données** : règles d'unicité garanties sous MySQL (colonnes calculées), pages paginées compatibles MySQL.
 
 ## Livrables
 
@@ -106,6 +141,7 @@ Recette faite le 29/11/2026 sur une base neuve (`migrate` puis `mitrun_demo`), d
 | Guide d'installation et de recette | `MITRUN_V3_LISEZMOI.md` (ce fichier) |
 | Base SQLite de démonstration et ses photos | `db.sqlite3` et `media/` dans l'archive |
 | Modèle de configuration | `.env.example` (le fichier `.env` n'est jamais livré) |
+| Pack de soutenance (rapport, guide utilisateur, dossier technique, cahier des charges, script, diaporama PowerPoint animé) | `docs/soutenance/` |
 | Cahier des charges | `Cahier des charges MITRUN.pdf`, à joindre à côté de l'archive |
 
 ## Adresses principales
@@ -211,6 +247,11 @@ sécurisés, la redirection HTTPS et HSTS sur un an.
 `python manage.py check --deploy` ne signale alors que `SECURE_HSTS_PRELOAD`, laissé désactivé
 volontairement : l'inscription dans la liste de préchargement des navigateurs est difficile à annuler.
 
+Base de données : MySQL 8.4 (`MITRUN_DB_*` dans `.env`), avec un utilisateur dédié qui n'a de droits que
+sur la base `mitrun`, et des sauvegardes régulières (`mysqldump --single-transaction mitrun`). Le cache
+mémoire de Django convient à un seul processus ; avec plusieurs processus (Gunicorn), utilisez Redis pour
+que la limitation des requêtes reste cohérente.
+
 ## Limites connues (cahier des charges 17.3)
 
 - Paiements simulés uniquement ; la simulation n'est active qu'en mode développement (`MITRUN_DEBUG=1`).
@@ -239,3 +280,4 @@ volontairement : l'inscription dans la liste de préchargement des navigateurs e
 | 11 | Espace personnel et espace pro en direct | ✅ |
 | 12 | Back-office de l'équipe | ✅ |
 | 13 | Finalisation : données de démonstration, recette, guide, archive | ✅ 422 tests |
+| Après | Tableaux de bord 360°, mot de passe oublié, aperçus de liens, cartes coachs et membres, passage à MySQL | ✅ 459 tests |

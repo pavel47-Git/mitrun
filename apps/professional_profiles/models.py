@@ -49,6 +49,14 @@ class ProfessionalApplication(models.Model):
 
     accepted_pro_terms_at = models.DateTimeField("conditions pro acceptées le")
     pro_terms_version = models.CharField("version des conditions pro", max_length=20)
+    # Calculée par la base : le membre tant que la demande est en attente, vide sinon. La règle
+    # d'unicité porte sur cette colonne, car MySQL n'accepte pas les index conditionnels.
+    pending_user = models.GeneratedField(
+        expression=models.Case(models.When(status="pending", then=models.F("user"))),
+        output_field=models.BigIntegerField(null=True),
+        db_persist=True,
+        verbose_name="membre (demande en attente)",
+    )
 
     reviewed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -67,11 +75,8 @@ class ProfessionalApplication(models.Model):
         verbose_name_plural = "demandes pro"
         ordering = ["-created_at"]
         constraints = [
-            models.UniqueConstraint(
-                fields=["user", "activity"],
-                condition=Q(status="pending"),
-                name="one_pending_application_per_activity",
-            )
+            # Une seule demande en attente par activité (voir pending_user).
+            models.UniqueConstraint(fields=["pending_user", "activity"], name="one_pending_application_per_activity")
         ]
 
     def __str__(self) -> str:

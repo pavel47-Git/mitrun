@@ -53,18 +53,18 @@ Ce dossier décrit **l'intérieur** de MITRUN : avec quoi la plateforme est cons
 <div class="kpi"><strong>19</strong><span>applications Django</span></div>
 <div class="kpi"><strong>53</strong><span>modèles de données (tables)</span></div>
 <div class="kpi"><strong>179</strong><span>routes</span></div>
-<div class="kpi"><strong>456</strong><span>tests automatiques</span></div>
+<div class="kpi"><strong>459</strong><span>tests automatiques</span></div>
 </div>
 
 | Élément | Quantité |
 |---|--:|
 | Lignes de Python (hors tests et migrations) | ≈ 18 750 |
 | Lignes de tests | ≈ 5 280 |
-| Migrations | 30 |
+| Migrations | 34 |
 | Gabarits HTML | 146 (≈ 8 300 lignes) |
 | Feuilles de style CSS | 21 (≈ 16 000 lignes) |
 | Modules JavaScript | 30 (≈ 4 500 lignes) |
-| Dépendances Python externes | 2 (Django, Pillow) |
+| Dépendances Python externes | 3 (Django, Pillow, mysqlclient) |
 
 <div style="page-break-after: always;"></div>
 
@@ -77,7 +77,9 @@ Ce dossier décrit **l'intérieur** de MITRUN : avec quoi la plateforme est cons
 | Langage | **Python** | 3.12 ou plus récent (développé et testé en 3.15) | Langage du serveur |
 | Framework web | **Django** | 6.1.3 | Routage, ORM, gabarits, formulaires, authentification, sessions, sécurité, administration, tests |
 | Traitement d'images | **Pillow** | 13.0.0 | Normalisation des photos envoyées (orientation, recadrage, réencodage JPEG) |
-| Base de données | **SQLite** | intégrée à Python | Développement, démonstration et soutenance ; PostgreSQL prévu en production |
+| Base de données | **MySQL** (moteur InnoDB) | 8.4 | Base de l'application, en local (WAMP) comme en production |
+| Pilote MySQL | **mysqlclient** | 2.3.2 | Connexion de Django à MySQL (pilote recommandé par Django) |
+| Base de démonstration | **SQLite** | intégrée à Python | En option (`MITRUN_DB_ENGINE=sqlite`), pour une démonstration sans serveur |
 | Cache | Cache mémoire de Django (`LocMemCache`) | intégré | Limitation des requêtes, visuels du site |
 | Interface | **HTML** rendu par le serveur | — | 146 gabarits Django, héritage depuis `base.html` |
 | Styles | **CSS natif** avec jetons de design | — | 21 feuilles ; couleurs, espacements et rayons définis en variables dans `tokens.css` et `theme-light.css` |
@@ -90,11 +92,12 @@ Ce dossier décrit **l'intérieur** de MITRUN : avec quoi la plateforme est cons
 
 ## Dépendances logicielles
 
-Le fichier `requirements.txt` ne contient que **deux dépendances** :
+Le fichier `requirements.txt` ne contient que **trois dépendances** :
 
 ```
 Django==6.1.3
 Pillow==13.0.0
+mysqlclient==2.3.2
 ```
 
 Tout le reste est écrit dans le projet, sans bibliothèque externe : générateur de **QR codes** (norme ISO/IEC 18004, `apps/core/qrcode.py`), lecture de la **durée des vidéos** dans le conteneur MP4/WebM (`apps/core/media.py`), **graphiques SVG** (`static/js/modules/charts.js`), **recadrage d'images** (`cropper.js`), fenêtres, carrousels et lecteur de stories.
@@ -124,6 +127,9 @@ Aucun secret n'est écrit dans le code : `config/settings.py` lit le fichier **`
 | `MITRUN_CSRF_TRUSTED_ORIGINS` | Origines de confiance pour le CSRF en production | vide |
 | `MITRUN_HTTPS` | 1 = cookies sécurisés, redirection HTTPS et HSTS | 0 |
 | `MITRUN_BEHIND_PROXY` | 1 si le site est derrière un proxy (Nginx) qui transmet l'adresse IP | 0 |
+| `MITRUN_DB_ENGINE` | `mysql` (par défaut) ou `sqlite` | `mysql` |
+| `MITRUN_DB_NAME`, `MITRUN_DB_USER`, `MITRUN_DB_PASSWORD` | Base MySQL et son utilisateur dédié | `mitrun`, `mitrun`, mot de passe aléatoire |
+| `MITRUN_DB_HOST`, `MITRUN_DB_PORT` | Adresse du serveur MySQL | `127.0.0.1`, `3306` |
 | `MITRUN_EMAIL_*` | Serveur SMTP pour le contact et la réinitialisation du mot de passe | vide = e-mails affichés dans la console |
 | `MITRUN_DEFAULT_FROM_EMAIL`, `MITRUN_CONTACT_EMAIL` | Expéditeur et destinataire des e-mails | adresses de l'équipe |
 
@@ -132,6 +138,7 @@ Aucun secret n'est écrit dans le code : `config/settings.py` lit le fichier **`
 | Réglage | Valeur | Pourquoi |
 |---|---|---|
 | `LANGUAGE_CODE`, `TIME_ZONE` | `fr`, `Africa/Douala` | Interface en français, heures du Cameroun |
+| `DATABASES` | MySQL : `utf8mb4`, moteur InnoDB, mode strict, dates à l'heure du Cameroun | Caractères accentués et emojis, transactions et verrous ; aucune table de fuseaux horaires à charger dans MySQL |
 | `AUTH_USER_MODEL` | `accounts.User` | Modèle membre personnalisé (mode actif, parrainage) |
 | `DEFAULT_AUTO_FIELD` | `BigAutoField` | Identifiants 64 bits |
 | `AUTH_PASSWORD_VALIDATORS` | 4 validateurs, 8 caractères minimum | Refus des mots de passe courts, courants, numériques ou proches du pseudo |
@@ -152,7 +159,7 @@ Aucun secret n'est écrit dans le code : `config/settings.py` lit le fichier **`
 ```
 mitrun_v3_1/
 ├── manage.py                 point d'entrée des commandes Django
-├── requirements.txt          dépendances (Django, Pillow)
+├── requirements.txt          dépendances (Django, Pillow, mysqlclient)
 ├── .env.example              modèle de configuration (le vrai .env n'est jamais livré)
 ├── MITRUN_V3_LISEZMOI.md     guide d'installation et de recette
 ├── config/                   configuration du projet
@@ -171,7 +178,7 @@ mitrun_v3_1/
 │   ├── js/modules/           30 modules (fenêtres, chat, graphiques, recadrage…)
 │   └── img/                  logo, icônes, photos par défaut (licence Unsplash)
 ├── media/                    fichiers envoyés par les membres (jamais versionné)
-├── db.sqlite3                base de données (jamais versionnée)
+├── db.sqlite3                base SQLite de démonstration, en option (jamais versionnée)
 └── docs/soutenance/          pack de soutenance et outils de génération
 ```
 
@@ -317,11 +324,11 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 | `models.py` | 99 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
 | `services.py` | 159 | Communautés (cahier des charges 8.1) : - publique : on rejoint en un clic ; privée : demande validée par le créateur ou un modérateur ; - rôles : créateur (un seul, ne peut pas quitter), modérateurs, membres ; - le… |
 | `urls.py` | 18 | Routes de l'application (adresse → vue) |
-| `views.py` | 203 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
+| `views.py` | 205 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
 
 ### `apps/core`
 
-*31 modules · 10 fichiers de tests · 83 tests*
+*31 modules · 11 fichiers de tests · 86 tests*
 
 | Fichier | Lignes | Rôle |
 |---|--:|---|
@@ -366,7 +373,7 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 | `admin.py` | 26 | Déclaration des modèles dans l'administration Django |
 | `apps.py` | 21 | Configuration de l'application (nom, branchement des signaux et des paiements au démarrage) |
 | `forms.py` | 103 | Formulaires : champs, validation et messages d'erreur |
-| `models.py` | 141 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
+| `models.py` | 146 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
 | `services.py` | 299 | Événements (cahier des charges 9.1) : - seuls les événements publiés et à venir acceptent des inscriptions, dans la limite des places ; - inscription gratuite : confirmée tout de suite ; payante : confirmée au… |
 | `urls.py` | 20 | Routes de l'application (adresse → vue) |
 | `views.py` | 240 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
@@ -394,7 +401,7 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 | `apps.py` | 21 | Configuration de l'application (nom, branchement des signaux et des paiements au démarrage) |
 | `commission.py` | 57 | Commission de MITRUN (RG11) : 5 % du brut, arrondi à l'unité, prélevé sur chaque transaction d'un pro après sa période de démarrage offert : - boutique : 10 premières ventes ; - coach : tant que son profil n'a pas… |
 | `forms.py` | 59 | Formulaires : champs, validation et messages d'erreur |
-| `models.py` | 256 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
+| `models.py` | 261 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
 | `options.py` | 211 | Options payantes des pros : - Booster (RG13) : 2 500 XAF / 30 jours, activé au paiement, ajouté à la suite du Booster en cours ; - badge Vérifié (RG14) : 1 250 XAF / 30 jours, contrôlé à la main par l'équipe, une… |
 | `receipts.py` | 66 | Grand livre et reçus numérotés MIT-AAAA-000123. |
 | `receivers.py` | 66 | Suites d'un paiement réussi, déclenchées une seule fois par le signal payment_succeeded (cahier des charges, 10.1) : écriture au grand livre, reçu, activation de ce qui a été payé, récompense de parrainage,… |
@@ -520,7 +527,7 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 | `decorators.py` | 26 | Décorateurs de contrôle d'accès des vues |
 | `forms.py` | 183 | Formulaires : champs, validation et messages d'erreur |
 | `middleware.py` | 19 | Intergiciel exécuté à chaque requête |
-| `models.py` | 212 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
+| `models.py` | 217 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
 | `services.py` | 233 | Logique métier des activités professionnelles : demandes, validation par l'équipe, activités validées et changement de compte (mode actif). |
 | `urls.py` | 12 | Routes de l'application (adresse → vue) |
 | `views.py` | 106 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
@@ -538,7 +545,7 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 | `services.py` | 79 | Logique métier des profils : abonnements et compteurs. |
 | `signals.py` | 20 | Signaux (réactions automatiques à un événement) |
 | `urls.py` | 15 | Routes de l'application (adresse → vue) |
-| `views.py` | 236 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
+| `views.py` | 240 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
 
 ### `apps/reports`
 
@@ -549,7 +556,7 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 | `admin.py` | 33 | Déclaration des modèles dans l'administration Django |
 | `apps.py` | 8 | Configuration de l'application (nom, branchement des signaux et des paiements au démarrage) |
 | `forms.py` | 18 | Formulaires : champs, validation et messages d'erreur |
-| `models.py` | 69 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
+| `models.py` | 74 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
 | `services.py` | 95 | Signalements (cahier des charges 5.4 et 12) : un membre signale une publication, un commentaire, une story ou un membre ; l'équipe est prévenue, puis masque le contenu ou classe le signalement sans suite. |
 | `urls.py` | 9 | Routes de l'application (adresse → vue) |
 | `views.py` | 51 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
@@ -774,6 +781,9 @@ Toutes les commandes se lancent depuis la racine du projet, dans PowerShell, apr
 
 | Commande | Rôle |
 |---|---|
+| `mysql -u root` puis `CREATE DATABASE mitrun CHARACTER SET utf8mb4 …` | Créer la base MySQL et son utilisateur dédié (voir le guide d'installation) |
+| `mysqldump --single-transaction -u mitrun -p mitrun > sauvegarde.sql` | Sauvegarder la base MySQL sans bloquer le site |
+| `mysql -u mitrun -p mitrun < sauvegarde.sql` | Restaurer une sauvegarde |
 | `python manage.py migrate` | Créer ou mettre à jour toutes les tables |
 | `python manage.py makemigrations` | Générer une migration après une modification d'un modèle |
 | `python manage.py showmigrations` | Lister les migrations et leur état |
@@ -802,7 +812,7 @@ Toutes les commandes se lancent depuis la racine du projet, dans PowerShell, apr
 |---|---|
 | `python manage.py check` | Vérifier la configuration (résultat attendu : aucun problème) |
 | `python manage.py check --deploy` | Vérifier la configuration de production (HTTPS, cookies, HSTS) |
-| `python manage.py test` | Lancer les 456 tests automatiques (environ 25 secondes) |
+| `python manage.py test` | Lancer les 459 tests automatiques (environ 1 minute sous MySQL) |
 | `python manage.py test apps.bookings` | Lancer les tests d'une seule application |
 | `python manage.py test apps.finance.tests.test_commission` | Lancer un seul fichier de tests |
 | `python manage.py test --parallel 1 -v 2` | Tests en série avec le détail de chaque test |
@@ -914,6 +924,8 @@ Un fichier piégé (un script renommé en `.jpg`) est l'une des attaques les plu
 | `on_delete=PROTECT` | Paiements, réservations, commandes | Un élément lié à un paiement ne peut pas être supprimé |
 | Lecture seule | Paiements, grand livre, reçus, journal d'audit | Aucune modification possible depuis le back-office |
 | Contraintes d'unicité | Abonnements, avis, adhésions, parrainage… | Impossible de créer un doublon, même en cas de double clic |
+| Colonnes calculées (`GeneratedField`) | 4 règles « un seul … ouvert / en attente » (inscription, badge, demande pro, signalement) | MySQL n'accepte pas les index uniques conditionnels : la base calcule une colonne qui vaut le membre tant que la règle s'applique, et vide ensuite ; l'unicité porte sur cette colonne |
+| Moteur InnoDB imposé | Toutes les tables MySQL | Transactions, clés étrangères et verrous de ligne, même si le serveur propose MyISAM par défaut |
 
 ## Performances
 
@@ -945,7 +957,7 @@ Un fichier piégé (un script renommé en `.jpg`) est l'une des attaques les plu
 
 | Sujet | Recommandation |
 |---|---|
-| Base de données | Passer de SQLite à **PostgreSQL** (accès simultanés, sauvegardes) : seule la configuration `DATABASES` change |
+| Base de données | **MySQL 8.4** chez l'hébergeur, avec un utilisateur dédié limité à la base `mitrun` et des sauvegardes quotidiennes (`mysqldump --single-transaction`) |
 | Cache | Remplacer le cache mémoire par **Redis**, partagé entre les processus (nécessaire pour une limitation des requêtes cohérente) |
 | Serveur | Gunicorn ou uWSGI derrière **Nginx**, avec HTTPS ; `MITRUN_DEBUG=0`, `MITRUN_HTTPS=1`, `MITRUN_BEHIND_PROXY=1` |
 | Fichiers | `collectstatic` ; médias servis par Nginx ou un stockage objet |
@@ -1199,8 +1211,9 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 | `created_at` | Date et heure | inscrit le |  |
 | `confirmed_at` | Date et heure | confirmée le | vide possible |
 | `cancelled_at` | Date et heure | annulée le | vide possible |
+| `active_member` | Colonne calculée | membre (inscription active) | calculée par la base, vide hors condition |
 
-*Unicité : event, member.*
+*Unicité : event, active_member.*
 
 ### Application `facilities`
 
@@ -1332,8 +1345,9 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 | `reviewed_at` | Date et heure | traitée le | vide possible |
 | `decision_message` | Texte long | message de décision |  |
 | `created_at` | Date et heure | créée le |  |
+| `open_user` | Colonne calculée | pro (demande ouverte) | calculée par la base, vide hors condition |
 
-*Unicité : user.*
+*Unicité : open_user.*
 
 #### ReferralReward — table `finance_referralreward`
 
@@ -1739,12 +1753,13 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 | `useful_links` | Texte long | liens utiles |  |
 | `accepted_pro_terms_at` | Date et heure | conditions pro acceptées le |  |
 | `pro_terms_version` | Texte court | version des conditions pro | 20 car. max |
+| `pending_user` | Colonne calculée | membre (demande en attente) | calculée par la base, vide hors condition |
 | `reviewed_by` | Clé étrangère | traitée par | → User (mise à vide), vide possible |
 | `reviewed_at` | Date et heure | traitée le | vide possible |
 | `decision_message` | Texte long | message de décision |  |
 | `created_at` | Date et heure | envoyée le |  |
 
-*Unicité : user, activity.*
+*Unicité : pending_user, activity.*
 
 #### CoachProfile — table `professional_profiles_coachprofile`
 
@@ -1863,10 +1878,11 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 | `status` | Texte court | statut | 10 car. max, 3 valeurs, indexé |
 | `handled_by` | Clé étrangère | traité par | → User (mise à vide), vide possible |
 | `handled_at` | Date et heure | traité le | vide possible |
+| `open_reporter` | Colonne calculée | auteur (signalement ouvert) | calculée par la base, vide hors condition |
 | `created_at` | Date et heure | signalé le |  |
 | `target` | GenericForeignKey | target |  |
 
-*Unicité : reporter, content_type, object_id.*
+*Unicité : open_reporter, content_type, object_id.*
 
 #### ReportModerationHistory — table `reports_reportmoderationhistory`
 

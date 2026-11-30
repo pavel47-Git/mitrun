@@ -140,9 +140,9 @@ Chaque règle est codée **à un seul endroit** (le service indiqué) et vérifi
 | EF14, RG16, RG17 | `payments`, `finance` | 15 + 38 |
 | EF15, RG11 à RG15 | `finance` | (inclus ci-dessus) |
 | EF16 | `pro_space` | 17 |
-| EF17, RG18 | `notifications`, `core` | 8 + 83 |
+| EF17, RG18 | `notifications`, `core` | 8 + 86 |
 | EF18 | `backoffice` | 44 |
-| **Total** | **19 applications** | **456** |
+| **Total** | **19 applications** | **459** |
 
 <div style="page-break-after: always;"></div>
 
@@ -163,48 +163,49 @@ Chaque règle est codée **à un seul endroit** (le service indiqué) et vérifi
 | **ENF09** | Sécurité | Confidentialité des données | Secrets dans `.env` ; métadonnées GPS des photos supprimées ; noms de fichiers aléatoires ; HTTPS et HSTS en production | ✅ |
 | **ENF10** | Fiabilité | Aucune incohérence financière | Transactions, verrous de ligne, idempotence des paiements, grand livre en lecture seule | ✅ |
 | **ENF11** | Fiabilité | Une erreur secondaire ne bloque jamais la page | Rappels isolés (`try/except` journalisé), pages d'erreur 403, 404, 429 et 500 dédiées | ✅ |
-| **ENF12** | Maintenabilité | Code testé et documenté | 456 tests automatiques ; logique métier isolée dans les services ; docstrings en français | ✅ |
-| **ENF13** | Maintenabilité | Peu de dépendances | 2 dépendances Python (Django, Pillow) | ✅ |
+| **ENF12** | Maintenabilité | Code testé et documenté | 459 tests automatiques ; logique métier isolée dans les services ; docstrings en français | ✅ |
+| **ENF13** | Maintenabilité | Peu de dépendances | 3 dépendances Python (Django, Pillow, mysqlclient) | ✅ |
 | **ENF14** | Localisation | Interface en français, montants en FCFA, heure du Cameroun | `LANGUAGE_CODE = "fr"`, filtre `xaf`, `TIME_ZONE = "Africa/Douala"`, numéros Mobile Money camerounais | ✅ |
 | **ENF15** | Compatibilité | Navigateurs modernes sur ordinateur et smartphone | Vérifié sous Chromium (Chrome, Edge) ; Safari et iPhone restent à valider | 🟡 |
-| **ENF16** | Évolutivité | Passage en production sans réécriture | Configuration par variables d'environnement ; migration PostgreSQL par simple réglage ; passerelle de paiement isolée | ✅ |
+| **ENF17** | Portabilité | Même code sur MySQL et SQLite | Règles d'unicité par colonnes calculées, requêtes compatibles ; les 459 tests passent sur les deux bases | ✅ |
+| **ENF16** | Évolutivité | Passage en production sans réécriture | Configuration par variables d'environnement ; base MySQL ou SQLite au choix par simple réglage ; passerelle de paiement isolée | ✅ |
 
 ## Temps de réponse mesurés
 
-Mesures réalisées sur les données de démonstration : 5 requêtes par page après une requête de chauffe, en mode **développement** (`DEBUG=1`, serveur `runserver`, base SQLite, ordinateur local). Le temps indiqué est celui de la génération complète de la page par le serveur.
+Mesures réalisées sur les données de démonstration : 5 requêtes par page après une requête de chauffe, en mode **développement** (`DEBUG=1`, serveur `runserver`, base **MySQL 8.4**, ordinateur local). Le temps indiqué est celui de la génération complète de la page par le serveur.
 
 | Page | Utilisateur | Temps médian | Taille HTML |
 |---|---|--:|--:|
-| Accueil `/` | Visiteur | 299 ms | 84 Ko |
-| Coachs `/coachs/` | Visiteur | 153 ms | 28 Ko |
-| Espaces `/espaces/` | Visiteur | 147 ms | 25 Ko |
-| Boutique `/boutique/` | Visiteur | 137 ms | 42 Ko |
-| Événements `/evenements/` | Visiteur | 168 ms | 27 Ko |
-| Fil d'actualité `/publications/` | Sportif | 437 ms | 87 Ko |
-| Mon espace `/mon-espace/` | Sportif | 174 ms | 51 Ko |
-| Fiche espace et réservation | Sportif | 194 ms | 48 Ko |
-| Fiche produit | Sportif | 288 ms | 37 Ko |
-| Discussion privée | Sportif | 338 ms | 41 Ko |
-| Recherche globale | Sportif | 440 ms | 45 Ko |
-| Espace pro (tableau de bord) | Coach | 550 ms | 51 Ko |
-| Statistiques en direct (JSON) | Coach | 140 ms | 6 Ko |
-| Back-office (vue 360°) | Équipe | 229 ms | 67 Ko |
-| Rafraîchissement du back-office (JSON) | Équipe | 50 ms | < 1 Ko |
+| Accueil `/` | Visiteur | 134 ms | 83 Ko |
+| Coachs `/coachs/` | Visiteur | 60 ms | 28 Ko |
+| Espaces `/espaces/` | Visiteur | 74 ms | 25 Ko |
+| Boutique `/boutique/` | Visiteur | 85 ms | 42 Ko |
+| Événements `/evenements/` | Visiteur | 91 ms | 27 Ko |
+| Fil d'actualité `/publications/` | Sportif | 205 ms | 87 Ko |
+| Mon espace `/mon-espace/` | Sportif | 136 ms | 51 Ko |
+| Fiche espace et réservation | Sportif | 110 ms | 48 Ko |
+| Fiche produit | Sportif | 94 ms | 37 Ko |
+| Discussion privée | Sportif | 125 ms | 41 Ko |
+| Recherche globale | Sportif | 130 ms | 45 Ko |
+| Espace pro (tableau de bord) | Coach | 157 ms | 51 Ko |
+| Statistiques en direct (JSON) | Coach | 58 ms | 6 Ko |
+| Back-office (vue 360°) | Équipe | 137 ms | 67 Ko |
+| Rafraîchissement du back-office (JSON) | Équipe | 33 ms | < 1 Ko |
 
 > [!TIP]
-> **Toutes les pages respectent l'objectif de 1 seconde**, la plus lourde (l'espace pro, qui calcule les indicateurs sur 60 jours) restant à 0,55 s. En production (`DEBUG=0`, PostgreSQL, serveur d'application), ces temps diminuent encore : le mode développement ajoute des vérifications à chaque requête.
+> **Toutes les pages respectent l'objectif de 1 seconde**, la plus lourde (le fil d'actualité, qui classe les publications) restant à 0,21 s. En production (`DEBUG=0`, serveur d'application), ces temps diminuent encore : le mode développement ajoute des vérifications à chaque requête.
 
 ## Contraintes de réalisation
 
 | Domaine | Contrainte retenue |
 |---|---|
 | Langage et framework | Python 3.12+ et Django 6.1 |
-| Base de données | SQLite pour le développement et la soutenance ; PostgreSQL pour la production |
+| Base de données | MySQL 8.4 (moteur InnoDB) en développement comme en production ; SQLite en option pour une démonstration sans serveur |
 | Interface | HTML rendu côté serveur, CSS natif à jetons de design, JavaScript natif en modules ; aucun framework |
 | Identité visuelle | Noir `#050505`, vert citron `#b8ff4f`, police Archivo, photographie de sport en noir et blanc |
 | Paiement | Interface unique pour MTN Mobile Money, Orange Money et carte ; passerelle simulée en développement |
 | Fichiers envoyés | Photos 5 Mo, vidéos 30 Mo, audio 10 Mo, PDF 10 Mo ; contrôle de la vraie nature du fichier |
-| Qualité | Au moins 190 tests automatiques exigés (456 livrés) ; `manage.py check` sans erreur |
+| Qualité | Au moins 190 tests automatiques exigés (459 livrés) ; `manage.py check` sans erreur |
 | Sécurité | Aucun script ni style en ligne (CSP stricte) ; aucun secret dans le code ni dans Git |
 
 <div style="page-break-after: always;"></div>
@@ -1034,7 +1035,7 @@ flowchart TB
     direction LR
     MW["Intergiciels<br/>sécurité, session"] --> VW["Routes et vues<br/>179 routes"] --> SV["Services<br/>RG01 à RG18"] --> ORM["ORM<br/>53 modèles"]
   end
-  DB[("Base de données<br/>SQLite · PostgreSQL")]
+  DB[("Base de données<br/>MySQL 8.4 · InnoDB")]
   ST[("Statiques<br/>CSS, JS, images")]
   ME[("Médias<br/>fichiers envoyés")]
   CA[("Cache")]
@@ -1072,7 +1073,7 @@ flowchart TB
 | Élément | Développement et soutenance | Production recommandée |
 |---|---|---|
 | Serveur | `python manage.py runserver` | Gunicorn derrière Nginx, HTTPS |
-| Base de données | SQLite (`db.sqlite3`) | PostgreSQL |
+| Base de données | MySQL 8.4 sous WAMP (SQLite en option) | MySQL 8.4 chez l'hébergeur, sauvegardes quotidiennes |
 | Cache | Cache mémoire de Django | Redis |
 | Paiement | Passerelle simulée | API MTN Mobile Money, Orange Money, prestataire carte |
 | E-mails | Affichés dans la console | Serveur SMTP |

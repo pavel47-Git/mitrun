@@ -70,7 +70,7 @@ La présentation compte **18 diapositives** pour une soutenance de **25 minutes 
 | Rythme | Une idée par diapositive ; les chiffres en très grand ; jamais plus de cinq lignes de texte |
 
 > [!TIP]
-> **Le support est construit dans l'application de présentation** : il se présente en plein écran depuis le navigateur et s'exporte en **PowerPoint (.pptx)** ou en **PDF** depuis le menu Partager › Exporter. Les notes du présentateur de chaque diapositive contiennent le script de ce document.
+> **Le support existe en deux versions.** Le fichier **`05_Diaporama_soutenance_MITRUN.pptx`** s'ouvre directement dans PowerPoint, avec ses transitions et ses animations (entrées en fondu, en montée et en glissement ; les diapositives 2, 13, 15 et 16 se dévoilent au clic). La version en ligne se présente en plein écran depuis le navigateur. Dans les deux, les notes du présentateur contiennent le script de ce document.
 
 <div style="page-break-after: always;"></div>
 
@@ -171,12 +171,12 @@ La présentation compte **18 diapositives** pour une soutenance de **25 minutes 
 **Disposition :** titre ; à gauche, schéma de cinq couches empilées ; à droite, quatre chiffres clés.
 
 **Contenu exact :**
-- Titre : DJANGO, DES SERVICES ET DEUX DÉPENDANCES
-- Couches : Navigateur → Sécurité → Vues et formulaires → **Services métier** → Base de données
-- Chiffres : **19** applications · **53** tables · **179** routes · **2** dépendances (Django, Pillow)
+- Titre : DJANGO, MYSQL ET UNE COUCHE DE SERVICES
+- Couches : Navigateur → Sécurité → Vues et formulaires → **Services métier** → Base MySQL
+- Chiffres : **19** applications · **53** tables · **179** routes · **3** dépendances (Django, Pillow, mysqlclient)
 
 **Script oral :**
-> « Techniquement, MITRUN est construit en Python avec Django 6.1. J'ai ajouté au modèle classique de Django une couche de services : toutes les règles métier, comme la commission ou le remboursement d'une réservation, sont écrites à un seul endroit et utilisées partout, par le site comme par le back-office. Le projet compte dix-neuf applications, cinquante-trois tables et cent soixante-dix-neuf routes, et seulement deux dépendances externes : pas de framework CSS ni JavaScript, ce qui rend les pages légères et la sécurité plus stricte. »
+> « Techniquement, MITRUN est construit en Python avec Django 6.1, sur une base MySQL. J'ai ajouté au modèle classique de Django une couche de services : toutes les règles métier, comme la commission ou le remboursement d'une réservation, sont écrites à un seul endroit et utilisées partout, par le site comme par le back-office. Le projet compte dix-neuf applications, cinquante-trois tables et cent soixante-dix-neuf routes, et seulement trois dépendances externes : pas de framework CSS ni JavaScript, ce qui rend les pages légères et la sécurité plus stricte. »
 
 **Minutage :** 1 min 30
 
@@ -264,14 +264,14 @@ La présentation compte **18 diapositives** pour une soutenance de **25 minutes 
 
 ## Slide 14 — La qualité, prouvée par les chiffres
 
-**Disposition :** diapositive à chiffre géant : « 456 » à gauche ; à droite trois chiffres secondaires.
+**Disposition :** diapositive à chiffre géant : « 459 » à gauche ; à droite trois chiffres secondaires.
 
 **Contenu exact :**
-- Grand chiffre : **456** tests automatiques, tous au vert
-- Chiffres : **2,4 ×** l'exigence du cahier des charges (190) · **< 0,6 s** pour générer chaque page · **0** erreur au contrôle de Django
+- Grand chiffre : **459** tests automatiques, tous au vert
+- Chiffres : **2,4 ×** l'exigence du cahier des charges (190) · **≈ 0,2 s** pour générer une page (médiane, mesurée sous MySQL) · **0** erreur au contrôle de Django
 
 **Script oral :**
-> « Comment je sais que tout cela fonctionne ? Grâce à quatre cent cinquante-six tests automatiques, tous au vert : c'est deux fois et demie ce qu'exigeait le cahier des charges. Ils s'exécutent en vingt-cinq secondes après chaque modification, ce qui m'a permis de faire évoluer le projet sans rien casser. J'ai aussi mesuré les performances : chaque page est générée en moins de six dixièmes de seconde. »
+> « Comment je sais que tout cela fonctionne ? Grâce à quatre cent cinquante-neuf tests automatiques, tous au vert : c'est deux fois et demie ce qu'exigeait le cahier des charges. Ils s'exécutent en une minute environ après chaque modification, sur MySQL comme sur SQLite, ce qui m'a permis de faire évoluer le projet sans rien casser. J'ai aussi mesuré les performances : une page est générée en deux dixièmes de seconde environ. »
 
 **Minutage :** 1 min 15
 
@@ -308,12 +308,12 @@ La présentation compte **18 diapositives** pour une soutenance de **25 minutes 
 
 **Contenu exact :**
 - Titre : ET MAINTENANT ?
-- Court terme : PostgreSQL · mise en ligne sécurisée · intégration continue
+- Court terme : mise en ligne sécurisée · base MySQL hébergée et sauvegardée · intégration continue
 - Moyen terme : vraies API MTN Mobile Money et Orange Money · notifications par SMS et e-mail · temps réel par WebSocket
 - Long terme : application mobile native · géolocalisation · ouverture à la zone CEMAC
 
 **Script oral :**
-> « La suite est déjà tracée. À court terme : la migration vers PostgreSQL et la mise en ligne sécurisée. Ensuite, le branchement des vraies API de MTN Mobile Money et d'Orange Money : l'architecture a été pensée pour, il suffit de remplacer la passerelle simulée. Et à plus long terme, une application mobile native et l'ouverture aux autres pays de la zone CEMAC, qui partagent le franc CFA. »
+> « La suite est déjà tracée. À court terme : la mise en ligne sécurisée, avec la base MySQL chez un hébergeur et des sauvegardes automatiques. Ensuite, le branchement des vraies API de MTN Mobile Money et d'Orange Money : l'architecture a été pensée pour, il suffit de remplacer la passerelle simulée. Et à plus long terme, une application mobile native et l'ouverture aux autres pays de la zone CEMAC, qui partagent le franc CFA. »
 
 **Minutage :** 1 min 00
 
@@ -339,9 +339,10 @@ La présentation compte **18 diapositives** pour une soutenance de **25 minutes 
 
 | Vérification | Comment |
 |---|---|
+| La base est disponible | WAMP démarré (icône verte) : le service MySQL `wampmysqld64` doit tourner |
 | Le site démarre | `python manage.py runserver`, puis ouvrir http://127.0.0.1:8000/ |
 | Les données de démonstration sont présentes | Se connecter avec `awa_ngono` (mot de passe commun `Mitrun!Demo2026`) |
-| Les tests passent | `python manage.py test` : 456 tests, OK |
+| Les tests passent | `python manage.py test` : 459 tests, OK |
 | Le navigateur est prêt | Quatre onglets préparés, zoom à 110 %, notifications du système coupées |
 | Plan B | Les captures d'écran du guide utilisateur, en cas de panne |
 
@@ -365,20 +366,21 @@ La présentation compte **18 diapositives** pour une soutenance de **25 minutes 
 
 | Question probable | Éléments de réponse |
 |---|---|
-| Pourquoi Django plutôt qu'un framework JavaScript ? | Sécurité intégrée (CSRF, ORM, authentification), rendu serveur rapide sur les smartphones modestes, outillage de tests ; un seul langage côté serveur ; deux dépendances seulement |
+| Pourquoi Django plutôt qu'un framework JavaScript ? | Sécurité intégrée (CSRF, ORM, authentification), rendu serveur rapide sur les smartphones modestes, outillage de tests ; un seul langage côté serveur ; trois dépendances seulement |
 | Les paiements sont-ils réels ? | Non, simulés en développement, et c'est assumé dans le cahier des charges. L'architecture isole la passerelle : brancher les API MTN et Orange ne touche ni les commandes, ni les réservations, ni la comptabilité |
 | Comment évitez-vous qu'un paiement soit compté deux fois ? | Transaction, verrou de ligne et idempotence : un paiement déjà clôturé n'est jamais retraité (RG16), testé automatiquement |
 | Que se passe-t-il si deux personnes réservent le même créneau en même temps ? | Verrou sur l'espace dans une transaction ; la seconde demande reçoit « ce créneau vient d'être réservé » |
-| Pourquoi SQLite ? | Aucune installation pour le jury et la démonstration ; le passage à PostgreSQL ne demande qu'un réglage, l'ORM fait le reste |
+| Pourquoi MySQL ? | Base relationnelle fiable et répandue, proposée par tous les hébergeurs et déjà installée avec WAMP ; moteur InnoDB pour les transactions et les verrous de ligne. Le code reste portable : les 459 tests passent sur MySQL comme sur SQLite |
+| Qu'est-ce qui a été difficile avec MySQL ? | MySQL n'accepte pas les règles d'unicité conditionnelles (« un seul signalement ouvert ») : je les ai réécrites avec des colonnes calculées par la base. Et sans tables de fuseaux horaires, les statistiques jour par jour étaient vides : les dates sont enregistrées à l'heure du Cameroun |
 | Comment gérez-vous la sécurité des fichiers envoyés ? | Lecture de la signature binaire, contrôle de l'extension et de la taille, réencodage des photos qui supprime les métadonnées GPS |
 | Quelle a été votre plus grande difficulté ? | La cohérence des flux financiers entre six types d'achats ; résolue par un paiement générique, un registre d'effets et un signal unique, couverts par des tests |
-| Comment le projet tiendrait-il la charge ? | Requêtes optimisées (`select_related`, agrégats en base), pages de 25 à 90 Ko ; en production : PostgreSQL, Redis, Gunicorn derrière Nginx |
+| Comment le projet tiendrait-il la charge ? | Requêtes optimisées (`select_related`, agrégats en base), pages de 25 à 90 Ko ; en production : MySQL, Redis, Gunicorn derrière Nginx |
 | Quelle est la prochaine étape ? | Mise en ligne sécurisée et branchement des API Mobile Money, puis l'application mobile |
 
 ### Conseils pour l'oral
 
 - **Regarder le jury**, pas l'écran : les notes du présentateur sont là pour rassurer, pas pour être lues.
 - **Une phrase par diapositive à retenir** : le titre de la diapositive est cette phrase.
-- **Ralentir sur les chiffres** (456 tests, 5 %, 3 clics) : ce sont eux qu'on retient.
+- **Ralentir sur les chiffres** (459 tests, 5 %, 3 clics) : ce sont eux qu'on retient.
 - **Répéter la démonstration** au moins trois fois, chronomètre en main, avec le plan B prêt.
 - **Répondre court** aux questions, puis proposer de montrer à l'écran si c'est utile.

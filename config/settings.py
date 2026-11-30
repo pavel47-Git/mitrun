@@ -7,6 +7,7 @@ Toutes les valeurs sensibles proviennent du fichier .env (voir .env.example).
 import sys
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from django.utils.csp import CSP
 
 from .env import env, env_bool, env_int, env_list, load_env_file
@@ -94,13 +95,45 @@ TEMPLATES = [
     },
 ]
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-        "OPTIONS": {"timeout": 20},
+# --------------------------------------------------------------------------
+# Base de données : MySQL (par défaut), ou SQLite pour une démonstration sans serveur
+# (MITRUN_DB_ENGINE=sqlite). Les accès MySQL viennent du fichier .env.
+# --------------------------------------------------------------------------
+MITRUN_DB_ENGINE = env("MITRUN_DB_ENGINE", "mysql").strip().lower()
+
+if MITRUN_DB_ENGINE == "sqlite":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+            "OPTIONS": {"timeout": 20},
+        }
     }
-}
+elif MITRUN_DB_ENGINE == "mysql":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            "NAME": env("MITRUN_DB_NAME", "mitrun"),
+            "USER": env("MITRUN_DB_USER", "mitrun"),
+            "PASSWORD": env("MITRUN_DB_PASSWORD", ""),
+            "HOST": env("MITRUN_DB_HOST", "127.0.0.1"),
+            "PORT": env("MITRUN_DB_PORT", "3306"),
+            # MySQL ne gère pas les fuseaux horaires : les dates y sont enregistrées à l'heure
+            # du Cameroun (sans heure d'été), ce qui évite d'avoir à charger les tables de
+            # fuseaux de MySQL pour les statistiques jour par jour.
+            "TIME_ZONE": "Africa/Douala",
+            "CONN_MAX_AGE": env_int("MITRUN_DB_CONN_MAX_AGE", 60),
+            "OPTIONS": {
+                "charset": "utf8mb4",
+                # InnoDB : transactions, clés étrangères et verrous de ligne (indispensables aux
+                # paiements). Certaines installations (WAMP) créent sinon des tables MyISAM.
+                "init_command": "SET sql_mode='STRICT_TRANS_TABLES', default_storage_engine=INNODB",
+            },
+            "TEST": {"CHARSET": "utf8mb4", "COLLATION": "utf8mb4_unicode_ci"},
+        }
+    }
+else:
+    raise ImproperlyConfigured("MITRUN_DB_ENGINE doit valoir « mysql » ou « sqlite ».")
 
 AUTH_USER_MODEL = "accounts.User"
 

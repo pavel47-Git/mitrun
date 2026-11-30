@@ -32,6 +32,14 @@ class Report(models.Model):
         settings.AUTH_USER_MODEL, verbose_name="traité par", null=True, blank=True, on_delete=models.SET_NULL, related_name="reports_handled"
     )
     handled_at = models.DateTimeField("traité le", null=True, blank=True)
+    # Calculée par la base : l'auteur tant que le signalement est ouvert, vide sinon. La règle
+    # d'unicité porte sur cette colonne, car MySQL n'accepte pas les index conditionnels.
+    open_reporter = models.GeneratedField(
+        expression=models.Case(models.When(status="open", then=models.F("reporter"))),
+        output_field=models.BigIntegerField(null=True),
+        db_persist=True,
+        verbose_name="auteur (signalement ouvert)",
+    )
     created_at = models.DateTimeField("signalé le", auto_now_add=True)
 
     class Meta:
@@ -40,11 +48,8 @@ class Report(models.Model):
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["content_type", "object_id"])]
         constraints = [
-            models.UniqueConstraint(
-                fields=["reporter", "content_type", "object_id"],
-                condition=models.Q(status="open"),
-                name="one_open_report_per_target",
-            )
+            # Un seul signalement ouvert par membre et par contenu (voir open_reporter).
+            models.UniqueConstraint(fields=["open_reporter", "content_type", "object_id"], name="one_open_report_per_target")
         ]
 
     def __str__(self) -> str:

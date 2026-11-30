@@ -31,8 +31,10 @@ def community_list(request):
     page = Paginator(communities.order_by("-member_count", "-created_at"), 12).get_page(request.GET.get("page"))
     mine = set()
     if request.user.is_authenticated:
+        # Identifiants de la page plutôt qu'une sous-requête limitée (refusée par MySQL).
+        page_ids = [community.pk for community in page.object_list]
         mine = set(
-            CommunityMembership.objects.filter(user=request.user, community__in=page.object_list).values_list("community_id", "status")
+            CommunityMembership.objects.filter(user=request.user, community__in=page_ids).values_list("community_id", "status")
         )
     for community in page.object_list:
         community.my_status = next((status for pk, status in mine if pk == community.pk), "")

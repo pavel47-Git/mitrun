@@ -128,7 +128,9 @@ def member_list(request):
     page = Paginator(members.order_by("-followers", "-date_joined"), 24).get_page(request.GET.get("page"))
     following = set()
     if request.user.is_authenticated:
-        following = set(Follow.objects.filter(follower=request.user, following__in=page.object_list).values_list("following_id", flat=True))
+        # Identifiants de la page plutôt qu'une sous-requête limitée (refusée par MySQL).
+        page_ids = [member.pk for member in page.object_list]
+        following = set(Follow.objects.filter(follower=request.user, following__in=page_ids).values_list("following_id", flat=True))
     for member in page.object_list:
         member.is_followed = member.pk in following
     return render(request, "profiles/member_list.html", {"page": page, "query": query})
@@ -216,8 +218,10 @@ def _follow_list(request, username, mode):
     page = Paginator(queryset.select_related("profile"), 24).get_page(request.GET.get("page"))
     followed_ids = set()
     if request.user.is_authenticated:
+        # Identifiants de la page plutôt qu'une sous-requête limitée (refusée par MySQL).
+        page_ids = [member.pk for member in page.object_list]
         followed_ids = set(
-            Follow.objects.filter(follower=request.user, following__in=page.object_list).values_list(
+            Follow.objects.filter(follower=request.user, following__in=page_ids).values_list(
                 "following_id", flat=True
             )
         )

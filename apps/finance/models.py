@@ -200,17 +200,22 @@ class VerificationRequest(models.Model):
     reviewed_at = models.DateTimeField("traitée le", null=True, blank=True)
     decision_message = models.TextField("message de décision", blank=True)
     created_at = models.DateTimeField("créée le", auto_now_add=True)
+    # Calculée par la base : le pro tant que la demande est ouverte, vide sinon. La règle
+    # d'unicité porte sur cette colonne, car MySQL n'accepte pas les index conditionnels.
+    open_user = models.GeneratedField(
+        expression=models.Case(models.When(status__in=["awaiting_payment", "pending"], then=models.F("user"))),
+        output_field=models.BigIntegerField(null=True),
+        db_persist=True,
+        verbose_name="pro (demande ouverte)",
+    )
 
     class Meta:
         verbose_name = "demande de badge Vérifié"
         verbose_name_plural = "badges Vérifié"
         ordering = ["-created_at"]
         constraints = [
-            models.UniqueConstraint(
-                fields=["user"],
-                condition=Q(status__in=["awaiting_payment", "pending"]),
-                name="one_open_verification_request",
-            )
+            # Une seule demande ouverte par pro (voir open_user).
+            models.UniqueConstraint(fields=["open_user"], name="one_open_verification_request")
         ]
 
     def __str__(self) -> str:

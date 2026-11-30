@@ -88,9 +88,9 @@ Enfin, à ma famille et à mes proches, pour leur soutien constant.
 
 MITRUN répond à ce problème par un **écosystème intégré** : un réseau social sportif (publications, stories, commentaires, communautés, messagerie privée et de groupe), un annuaire de coachs et d'espaces avec **réservation en ligne**, une **boutique** multi-vendeurs, un module d'**événements**, et des **paiements** par **MTN Mobile Money, Orange Money et carte bancaire** (simulés dans cette version), avec **reçus vérifiables par QR code**. Chaque membre reste un sportif et peut ajouter une ou plusieurs **activités professionnelles** validées par l'équipe ; un **sélecteur de mode** lui permet de basculer instantanément vers son **espace pro**, qui affiche ses revenus et ses indicateurs en direct. L'équipe MITRUN pilote l'ensemble depuis un **back-office** de 29 sections, avec tableau de bord à 360°, modération, paramètres économiques et visuels du site modifiables sans code.
 
-La solution est développée en **Python / Django 6.1**, avec une base **SQLite** (migration vers PostgreSQL prévue), un design system en CSS natif et des modules JavaScript sans framework. Elle compte **19 applications Django**, **53 modèles de données**, **179 routes** et **146 gabarits**. Sa fiabilité est garantie par **456 tests automatiques, tous au vert**, et par une recette manuelle des parcours critiques. La sécurité a été traitée dès la conception : politique CSP stricte, protection CSRF, limitation des requêtes, verrouillage des connexions, contrôle de la vraie nature des fichiers envoyés et journal d'audit.
+La solution est développée en **Python / Django 6.1**, avec une base **MySQL 8.4** (SQLite reste possible pour une démonstration sans serveur), un design system en CSS natif et des modules JavaScript sans framework. Elle compte **19 applications Django**, **53 modèles de données**, **179 routes** et **146 gabarits**. Sa fiabilité est garantie par **459 tests automatiques, tous au vert**, et par une recette manuelle des parcours critiques. La sécurité a été traitée dès la conception : politique CSP stricte, protection CSRF, limitation des requêtes, verrouillage des connexions, contrôle de la vraie nature des fichiers envoyés et journal d'audit.
 
-Le modèle économique repose sur une **commission de 5 %** prélevée après une période de démarrage offerte, sur des services de visibilité (**Booster** à 2 500 FCFA, **badge Vérifié** à 1 250 FCFA) et sur un programme de **parrainage**. Les prochaines étapes sont le branchement des API de paiement réelles, la migration vers PostgreSQL, le temps réel par WebSocket et une application mobile.
+Le modèle économique repose sur une **commission de 5 %** prélevée après une période de démarrage offerte, sur des services de visibilité (**Booster** à 2 500 FCFA, **badge Vérifié** à 1 250 FCFA) et sur un programme de **parrainage**. Les prochaines étapes sont le branchement des API de paiement réelles, la mise en ligne sur un hébergement MySQL, le temps réel par WebSocket et une application mobile.
 
 **Mots-clés :** plateforme sportive, écosystème numérique, Django, Python, réseau social, réservation en ligne, marketplace, Mobile Money, Cameroun, back-office, tests automatisés, sécurité web.
 
@@ -100,16 +100,16 @@ Le modèle économique repose sur une **commission de 5 %** prélevée après un
 
 MITRUN addresses this problem with an **integrated ecosystem**: a sports social network (posts, stories, comments, communities, private and group messaging), a directory of coaches and facilities with **online booking**, a multi-vendor **shop**, an **events** module, and **payments** through **MTN Mobile Money, Orange Money and bank card** (simulated in this version), with **receipts that can be verified by QR code**. Every member remains an athlete and can add one or more **professional activities**, approved by the MITRUN team; a **mode switcher** lets them jump instantly to their **pro space**, which shows revenue and key indicators in real time. The MITRUN team runs the whole platform from a 29-section **back office**, with a 360° dashboard, moderation tools, economic settings and site visuals that can be changed without writing code.
 
-The solution is built with **Python / Django 6.1**, an **SQLite** database (a PostgreSQL migration is planned), a native CSS design system and framework-free JavaScript modules. It is made of **19 Django applications**, **53 data models**, **179 routes** and **146 templates**. Its reliability is backed by **456 automated tests, all passing**, and by a manual acceptance run of the critical user journeys. Security was addressed from the start: strict Content Security Policy, CSRF protection, rate limiting, login lockout, verification of the real type of uploaded files, and an audit log.
+The solution is built with **Python / Django 6.1**, a **MySQL 8.4** database (SQLite remains available for a serverless demo), a native CSS design system and framework-free JavaScript modules. It is made of **19 Django applications**, **53 data models**, **179 routes** and **146 templates**. Its reliability is backed by **459 automated tests, all passing**, and by a manual acceptance run of the critical user journeys. Security was addressed from the start: strict Content Security Policy, CSRF protection, rate limiting, login lockout, verification of the real type of uploaded files, and an audit log.
 
-The business model relies on a **5% commission** charged after a free start period, on visibility services (**Booster** at 2,500 XAF, **Verified badge** at 1,250 XAF) and on a **referral** programme. Next steps include connecting real payment APIs, migrating to PostgreSQL, adding WebSocket real-time features and building a mobile app.
+The business model relies on a **5% commission** charged after a free start period, on visibility services (**Booster** at 2,500 XAF, **Verified badge** at 1,250 XAF) and on a **referral** programme. Next steps include connecting real payment APIs, hosting the MySQL database in production, adding WebSocket real-time features and building a mobile app.
 
 **Keywords:** sports platform, digital ecosystem, Django, Python, social network, online booking, marketplace, Mobile Money, Cameroon, back office, automated testing, web security.
 
 <div class="kpis">
 <div class="kpi"><strong>19</strong><span>applications Django</span></div>
 <div class="kpi"><strong>53</strong><span>modèles de données</span></div>
-<div class="kpi"><strong>456</strong><span>tests automatiques au vert</span></div>
+<div class="kpi"><strong>459</strong><span>tests automatiques au vert</span></div>
 <div class="kpi"><strong>29</strong><span>sections de back-office</span></div>
 </div>
 
@@ -161,7 +161,7 @@ Le modèle économique de MITRUN repose sur des revenus **proportionnels à la v
 | O3 | **Outiller les professionnels** | Un espace pro avec revenus, statistiques en direct et exports CSV |
 | O4 | **Animer une communauté** | Fil, stories, commentaires, communautés et messagerie opérationnels |
 | O5 | **Permettre à l'équipe de piloter sans coder** | Paramètres économiques, bannières, visuels et modération dans le back-office |
-| O6 | **Garantir la qualité et la sécurité** | Au moins 190 tests automatiques exigés par le cahier des charges (456 livrés) ; CSP stricte, audit |
+| O6 | **Garantir la qualité et la sécurité** | Au moins 190 tests automatiques exigés par le cahier des charges (459 livrés) ; CSP stricte, audit |
 | O7 | **Offrir une expérience moderne** | Interface responsive, thèmes sombre et clair, accessibilité clavier |
 
 ## Périmètre du projet
@@ -277,14 +277,14 @@ Une fonctionnalité est considérée comme terminée lorsque :
 | **11** | Espace personnel et espace pro en direct | Tableaux de bord |
 | **12** | Back-office de l'équipe (29 sections) | Pilotage de la plateforme |
 | **13** | Données de démonstration, recette, guide d'installation, archive | Version 3.1 livrée (422 tests) |
-| **Post-livraison** | Tableaux de bord 360°, réinitialisation du mot de passe, aperçus de liens partagés, cartes coachs et membres, finitions d'interface | 456 tests |
+| **Post-livraison** | Tableaux de bord 360°, réinitialisation du mot de passe, aperçus de liens partagés, cartes coachs et membres, passage à MySQL | 459 tests |
 
 ## Outils et organisation
 
 | Domaine | Outil | Usage |
 |---|---|---|
 | Langage et framework | Python 3.12+, Django 6.1.3 | Développement du serveur |
-| Base de données | SQLite | Développement, démonstration et soutenance |
+| Base de données | MySQL 8.4 (WAMP en local), SQLite en option | Développement, démonstration et production |
 | Environnement | PyCharm, environnement virtuel `.venv` | Écriture et exécution du code |
 | Gestion de versions | Git, dépôt privé GitLab | Historique, sauvegarde et partage du code |
 | Qualité | Suite de tests Django (`manage.py test`), `manage.py check` | Non-régression à chaque modification |
@@ -296,7 +296,7 @@ Une fonctionnalité est considérée comme terminée lorsque :
 | Risque identifié | Impact | Mesure prise |
 |---|---|---|
 | Ampleur fonctionnelle (19 domaines) pour un seul développeur | Retard, fonctionnalités incomplètes | Découpage en 14 phases livrables ; priorité aux parcours critiques |
-| Régressions lors des évolutions | Fonctionnalités cassées sans le savoir | 456 tests automatiques exécutés après chaque changement |
+| Régressions lors des évolutions | Fonctionnalités cassées sans le savoir | 459 tests automatiques exécutés après chaque changement |
 | Failles de sécurité (scripts injectés, fichiers piégés, force brute) | Vol de comptes, atteinte à l'image | Sécurité dès la phase 0 : CSP, CSRF, limitation, contrôle des fichiers, audit |
 | Absence d'accès aux API de paiement réelles | Impossible d'encaisser en vrai | Paiements simulés derrière une interface unique, prête à recevoir les vraies API |
 | Diversité des écrans (smartphones d'entrée de gamme) | Mauvaise expérience mobile | Conception mobile d'abord, vérification systématique à 390 px |
@@ -333,8 +333,8 @@ MITRUN suit l'architecture **Modèle – Vue – Gabarit (MVT)** de Django, enri
 <div class="layer"><strong>Sécurité</strong><span>HTTPS et HSTS en production · CSP avec jeton unique par page · CSRF · en-têtes de sécurité · limitation des requêtes · mode actif</span></div>
 <div class="layer"><strong>Vues et formulaires</strong><span>179 routes · contrôle des droits (<code>member_required</code>, <code>staff_required</code>) · validation des données · réponses HTML ou JSON</span></div>
 <div class="layer"><strong>Services métier</strong><span>Paiements, commission, reçus, réservations, commandes, fil d'actualité, notifications, rappels : chaque règle de gestion est codée à un seul endroit</span></div>
-<div class="layer"><strong>Modèles et ORM</strong><span>53 modèles (tables), plus un modèle abstrait commun aux profils pro · 30 migrations · contraintes d'intégrité</span></div>
-<div class="layer"><strong>Stockage</strong><span>Base SQLite (PostgreSQL en production) · dossier <code>media/</code> des fichiers envoyés · fichiers statiques versionnés</span></div>
+<div class="layer"><strong>Modèles et ORM</strong><span>53 modèles (tables), plus un modèle abstrait commun aux profils pro · 34 migrations · contraintes d'intégrité</span></div>
+<div class="layer"><strong>Stockage</strong><span>Base MySQL 8.4, moteur InnoDB (SQLite en option) · dossier <code>media/</code> des fichiers envoyés · fichiers statiques versionnés</span></div>
 </div>
 
 ### Choix techniques justifiés
@@ -345,8 +345,8 @@ MITRUN suit l'architecture **Modèle – Vue – Gabarit (MVT)** de Django, enri
 | **Rendu côté serveur** | Pages rapides à afficher sur des smartphones modestes et des connexions lentes ; référencement naturel ; moins de JavaScript à charger |
 | **JavaScript natif en modules** | Aucune dépendance à un framework ; 30 modules ciblés chargés uniquement quand la page en a besoin |
 | **Design system en CSS natif** | Toutes les couleurs, espacements et rayons sont des variables (`tokens.css`, `theme-light.css`) : changer de thème ou d'identité visuelle se fait en un endroit |
-| **SQLite** | Aucune installation pour le jury et la démonstration ; la migration vers PostgreSQL ne demande que de changer la configuration |
-| **Deux dépendances seulement** | `Django` et `Pillow` (traitement des images) : surface d'attaque et maintenance réduites |
+| **MySQL 8.4** | Base relationnelle répandue, proposée par tous les hébergeurs et déjà installée avec WAMP ; moteur InnoDB pour les transactions et les verrous. SQLite reste possible pour une démonstration sans serveur |
+| **Trois dépendances seulement** | `Django`, `Pillow` (traitement des images) et `mysqlclient` (pilote MySQL) : surface d'attaque et maintenance réduites |
 
 ## Organisation en applications
 
@@ -518,10 +518,10 @@ Chaque test s'exécute sur une **base de données vierge** créée pour l'occasi
 ## Résultat de la campagne
 
 <div class="kpis">
-<div class="kpi kpi--ok"><strong>456</strong><span>tests exécutés</span></div>
-<div class="kpi kpi--ok"><strong>456</strong><span>tests réussis</span></div>
+<div class="kpi kpi--ok"><strong>459</strong><span>tests exécutés</span></div>
+<div class="kpi kpi--ok"><strong>459</strong><span>tests réussis</span></div>
 <div class="kpi"><strong>0</strong><span>échec · 0 erreur</span></div>
-<div class="kpi"><strong>≈ 25 s</strong><span>durée d'exécution complète</span></div>
+<div class="kpi"><strong>≈ 1 min</strong><span>durée d'exécution complète sous MySQL</span></div>
 </div>
 
 ```
@@ -529,19 +529,19 @@ Chaque test s'exécute sur une **base de données vierge** créée pour l'occasi
 System check identified no issues (0 silenced).
 
 > python manage.py test
-Found 456 test(s).
-Ran 456 tests in 24.835s
+Found 459 test(s).
+Ran 459 tests in 65.950s
 OK
 ```
 
 > [!NOTE]
-> Le cahier des charges exigeait **au moins 190 tests**. La version 3.1 en livrait **422** ; les améliorations apportées après la livraison (tableaux de bord 360°, réinitialisation du mot de passe, aperçus de liens partagés, nouvelles cartes) portent le total à **456**, soit **2,4 fois l'exigence**.
+> Le cahier des charges exigeait **au moins 190 tests**. La version 3.1 en livrait **422** ; les améliorations apportées après la livraison (tableaux de bord 360°, réinitialisation du mot de passe, aperçus de liens partagés, nouvelles cartes, passage à MySQL) portent le total à **459**, soit **2,4 fois l'exigence**.
 
 ## Répartition des tests par application
 
 | Application | Tests | Ce qui est vérifié |
 |---|:-:|---|
-| `core` | 83 | En-têtes de sécurité et CSP, fichiers piégés refusés, redirections sûres, recherche, rappels, accueil, logo, aperçus de liens, versions des fichiers statiques, données de démonstration |
+| `core` | 86 | Règles d'unicité de la base sous MySQL, en-têtes de sécurité et CSP, fichiers piégés refusés, redirections sûres, recherche, rappels, accueil, logo, aperçus de liens, versions des fichiers statiques, données de démonstration |
 | `accounts` | 47 | Inscription, conditions acceptées, parrainage, connexion et verrouillage, mot de passe oublié, espace personnel |
 | `backoffice` | 44 | 29 sections, droits d'accès, journal d'audit, paramètres, visuels, tableau de bord 360° |
 | `finance` | 38 | Commission après la franchise, Booster cumulable, Vérifié validé ou remboursé, reçus et QR code, parrainage plafonné |
@@ -560,7 +560,7 @@ OK
 | `communities` | 8 | Adhésion, discussions de groupe |
 | `notifications` | 8 | Création et lecture des notifications |
 | `reports` | — | Couvert par les tests de `posts` et du `backoffice` (modération) |
-| **Total** | **456** | **Tous au vert** |
+| **Total** | **459** | **Tous au vert** |
 
 ## Recette manuelle des parcours critiques
 
@@ -611,7 +611,7 @@ Le projet MITRUN a atteint ses objectifs. La plateforme livrée réunit, dans un
 | O3 — Outiller les professionnels | ✅ | Espace pro en direct, revenus, exports CSV |
 | O4 — Animer une communauté | ✅ | Fil, stories, communautés, messagerie |
 | O5 — Piloter sans coder | ✅ | Back-office de 29 sections, paramètres et visuels |
-| O6 — Qualité et sécurité | ✅ | 456 tests au vert, CSP, CSRF, audit, limitation |
+| O6 — Qualité et sécurité | ✅ | 459 tests au vert, CSP, CSRF, audit, limitation |
 | O7 — Expérience moderne | ✅ | Responsive, deux thèmes, accessibilité clavier |
 
 ## Retour d'expérience
@@ -625,13 +625,13 @@ Ce projet a été une expérience de développement complète, de l'analyse à l
 - **Les détails font la qualité perçue :** un bouton qui répond partout, une image recadrée sans marge, un aperçu de lien soigné inspirent confiance.
 - **La rigueur de la gestion de versions** (Git, dépôt GitLab privé, fichiers sensibles exclus) protège le travail et facilite la collaboration.
 
-Les principales difficultés rencontrées — la cohérence des flux financiers entre six types d'achats, la sécurité CSP stricte qui interdit tout style en ligne, ou la mise à jour des fichiers en cache dans le navigateur — ont chacune été résolues par une solution générique et testée.
+Les principales difficultés rencontrées — la cohérence des flux financiers entre six types d'achats, la sécurité CSP stricte qui interdit tout style en ligne, la mise à jour des fichiers en cache dans le navigateur, ou le passage à MySQL (règles d'unicité conditionnelles et fuseaux horaires que MySQL ne gère pas) — ont chacune été résolues par une solution générique et testée.
 
 ## Feuille de route
 
 | Horizon | Évolution | Bénéfice attendu |
 |---|---|---|
-| **Court terme** (0–3 mois) | Migration vers **PostgreSQL** | Montée en charge, accès simultanés, sauvegardes robustes |
+| **Court terme** (0–3 mois) | Hébergement de la base **MySQL** en production, sauvegardes automatiques | Accès simultanés, données protégées |
 | | Mise en ligne sécurisée (HTTPS, serveur d'application, stockage des médias) | Ouverture aux premiers utilisateurs |
 | | Intégration continue sur GitLab (tests automatiques à chaque envoi) | Qualité garantie à chaque modification |
 | **Moyen terme** (3–6 mois) | Branchement des **API MTN Mobile Money et Orange Money**, puis d'un prestataire carte | Encaissement réel et reversement automatique aux professionnels |
@@ -645,7 +645,7 @@ Les principales difficultés rencontrées — la cohérence des flux financiers 
 
 MITRUN démontre qu'il est possible de construire, avec des technologies ouvertes et maîtrisées, une plateforme **complète, sûre et adaptée aux réalités du sport camerounais**. Au-delà de la réalisation technique, le projet propose une réponse concrète à un besoin réel : donner aux sportifs un lieu pour se retrouver, et aux professionnels du sport les outils pour vivre de leur passion.
 
-La version actuelle constitue une base solide, testée et documentée. Les évolutions prévues — paiements réels, PostgreSQL, temps réel et application mobile — permettront à MITRUN de passer du prototype abouti au **produit en exploitation**.
+La version actuelle constitue une base solide, testée et documentée. Les évolutions prévues — paiements réels, mise en ligne sur MySQL, temps réel et application mobile — permettront à MITRUN de passer du prototype abouti au **produit en exploitation**.
 
 <div style="page-break-after: always;"></div>
 
@@ -676,11 +676,12 @@ La commande `python manage.py mitrun_demo` charge un jeu de données cohérent e
 | Commande | Rôle |
 |---|---|
 | `python -m venv .venv` | Créer l'environnement virtuel |
-| `pip install -r requirements.txt` | Installer les dépendances (Django 6.1.3, Pillow 13.0.0) |
+| `pip install -r requirements.txt` | Installer les dépendances (Django 6.1.3, Pillow 13.0.0, mysqlclient 2.3.2) |
+| `mysql -u root` puis `CREATE DATABASE mitrun …` | Créer la base MySQL et son utilisateur (voir le guide d'installation) |
 | `python manage.py migrate` | Créer ou mettre à jour la base de données |
 | `python manage.py mitrun_demo` | Charger les données de démonstration |
 | `python manage.py check` | Vérifier la configuration du projet |
-| `python manage.py test` | Exécuter les 456 tests automatiques |
+| `python manage.py test` | Exécuter les 459 tests automatiques |
 | `python manage.py runserver` | Lancer le site sur http://127.0.0.1:8000/ |
 | `python manage.py createsuperuser` | Créer un compte d'équipe |
 | `python manage.py mitrun_rappels` | Envoyer les rappels et faire le ménage (à planifier toutes les 10 minutes) |

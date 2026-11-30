@@ -120,17 +120,22 @@ class EventRegistration(models.Model):
     created_at = models.DateTimeField("inscrit le", auto_now_add=True)
     confirmed_at = models.DateTimeField("confirmée le", null=True, blank=True)
     cancelled_at = models.DateTimeField("annulée le", null=True, blank=True)
+    # Calculée par la base : le membre tant que l'inscription est active, vide sinon. La règle
+    # d'unicité porte sur cette colonne, car MySQL n'accepte pas les index conditionnels.
+    active_member = models.GeneratedField(
+        expression=models.Case(models.When(status__in=["pending", "confirmed"], then=models.F("member"))),
+        output_field=models.BigIntegerField(null=True),
+        db_persist=True,
+        verbose_name="membre (inscription active)",
+    )
 
     class Meta:
         verbose_name = "inscription"
         verbose_name_plural = "inscriptions"
         ordering = ["-created_at"]
         constraints = [
-            models.UniqueConstraint(
-                fields=["event", "member"],
-                condition=models.Q(status__in=["pending", "confirmed"]),
-                name="one_active_registration_per_event",
-            )
+            # Une seule inscription active par membre et par événement (voir active_member).
+            models.UniqueConstraint(fields=["event", "active_member"], name="one_active_registration_per_event")
         ]
 
     def __str__(self) -> str:

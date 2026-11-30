@@ -45,6 +45,7 @@ DJANGO_TYPES = {
     "ImageField": "Image", "FileField": "Fichier", "JSONField": "JSON", "UUIDField": "UUID",
     "GenericIPAddressField": "Adresse IP", "PositiveBigIntegerField": "Grand entier ≥ 0", "ForeignKey": "Clé étrangère", "OneToOneField": "Clé unique (1-1)",
     "ManyToManyField": "Plusieurs-à-plusieurs", "FloatField": "Réel",
+    "GeneratedField": "Colonne calculée",
 }
 
 
@@ -114,11 +115,14 @@ def dictionary() -> str:
             for field in meta.get_fields():
                 if field.auto_created and not field.concrete:
                     continue  # relations inverses
+                constraints = []
                 if isinstance(field, models.ManyToManyField):
                     kind = "Plusieurs-à-plusieurs"
+                elif isinstance(field, models.GeneratedField):
+                    kind = "Colonne calculée"
+                    constraints.append("calculée par la base, vide hors condition")
                 else:
                     kind = DJANGO_TYPES.get(field.get_internal_type(), field.get_internal_type())
-                constraints = []
                 if getattr(field, "primary_key", False):
                     constraints.append("PK")
                 if field.is_relation and field.related_model is not None:
