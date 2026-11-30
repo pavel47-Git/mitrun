@@ -1,0 +1,11 @@
+{# Une page de publications ; le JavaScript charge la suivante à l'approche du bas (défilement infini). Paramètres : posts, next_url. #}
+{% for post in posts %}
+  {% include "posts/_post_card.html" %}
+{% empty %}
+  {% if not next_url %}<div class="feed-empty" data-feed-empty>{% include "posts/_feed_empty.html" %}</div>{% endif %}
+{% endfor %}
+{% if next_url %}
+  <div class="feed-more" data-infinite="{{ next_url }}">
+    <a class="btn btn--soft" href="{{ next_url|cut:'&fragment=1' }}">Voir plus de publications</a>
+  </div>
+{% endif %}

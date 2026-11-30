@@ -1,0 +1,24 @@
+{% load mitrun_tags %}
+{# Une inscription dans « Mes inscriptions ». Paramètre : item (EventRegistration). #}
+<li class="booking-row">
+  <div class="booking-row__date">
+    <span>{{ item.event.starts_at|date:"D" }}</span>
+    <strong>{{ item.event.starts_at|date:"d" }}</strong>
+    <span>{{ item.event.starts_at|date:"M" }}</span>
+  </div>
+  <div class="booking-row__main">
+    <p class="booking-row__title"><a href="{{ item.event.get_absolute_url }}">{{ item.event.title }}</a></p>
+    <p class="booking-row__meta">{{ item.event.starts_at|date:"G\hi" }} · {{ item.event.venue }}, {{ item.event.city }} · {% if item.price %}{{ item.price|xaf }}{% else %}Gratuit{% endif %}</p>
+  </div>
+  <span class="badge {% if item.status == 'confirmed' %}badge--verified{% elif item.status == 'pending' %}badge--booked{% else %}badge--danger{% endif %}">
+    {% if item.event.status == "cancelled" and item.status != "confirmed" %}Événement annulé{% elif item.event.status == "finished" and item.status == "confirmed" %}Terminé{% else %}{{ item.get_status_display }}{% endif %}
+  </span>
+  <div class="booking-row__actions">
+    {% if item.status == "pending" and item.payment and item.payment.is_pending %}
+      <a class="btn btn--primary btn--sm" href="{% url 'payments:checkout' item.payment.reference %}">Payer</a>
+    {% endif %}
+    {% if item.payment.receipt %}
+      <a class="btn btn--soft btn--sm" href="{% url 'finance:receipt_detail' item.payment.receipt.number %}">Reçu</a>
+    {% endif %}
+  </div>
+</li>

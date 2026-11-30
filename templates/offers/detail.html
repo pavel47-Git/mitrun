@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{{ offer.title }} · MITRUN{% endblock %}
+{% block meta_description %}{{ offer.get_kind_display }} : {{ offer.description|truncatechars:150 }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/offers.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section offer">
+  {% if not is_available %}
+    <p class="facility__draft">{% icon "info" 18 %} Offre retirée : elle n'est visible que par toi. Propose-la de nouveau depuis « Mes offres ».</p>
+  {% endif %}
+
+  <div class="offer__layout">
+    <section class="offer__main">
+      <div class="offer__media on-media">
+        {% if offer.photo %}
+          <img src="{{ offer.photo.url }}" alt="Photo de l'offre {{ offer.title }}" decoding="async">
+        {% elif offer.activity == "coach" %}
+          <img class="photo-mono" src="{% static 'img/photos/pompes.jpg' %}" alt="" decoding="async">
+        {% else %}
+          <img class="photo-mono" src="{% static 'img/photos/espace.jpg' %}" alt="" decoding="async">
+        {% endif %}
+        <div class="offer__media-body">
+          <span class="glass-chip">{{ offer.get_kind_display }}</span>
+          <h1 class="display offer__title">{{ offer.title }}</h1>
+        </div>
+      </div>
+
+      <section class="card card--surface offer__about" aria-labelledby="offer-about">
+        <h2 class="card__title" id="offer-about">Ce que comprend l'offre</h2>
+        <dl class="coach-facts__grid">
+          <div><dt>Type</dt><dd>{{ offer.get_kind_display }}</dd></div>
+          {% if offer.sessions %}<div><dt>Séances</dt><dd>{{ offer.sessions }}{% if offer.with_coach %} avec coach{% endif %}</dd></div>{% else %}<div><dt>Accès</dt><dd>Illimité</dd></div>{% endif %}
+          <div><dt>Validité</dt><dd>{{ offer.validity_days }} jours</dd></div>
+          {% if offer.facility %}<div><dt>Lieu</dt><dd>{{ offer.facility.name }}, {{ offer.facility.city }}</dd></div>{% endif %}
+        </dl>
+        <p>{{ offer.description|linebreaksbr }}</p>
+      </section>
+
+      <section class="card card--surface" aria-labelledby="offer-owner">
+        <h2 class="visually-hidden" id="offer-owner">Proposée par</h2>
+        <a class="review-card__who" href="{% if offer.facility %}{{ offer.facility.get_absolute_url }}{% else %}{% url 'profiles:detail' offer.owner.username %}{% endif %}">
+          {% include "partials/_avatar.html" with person=offer.owner avatar_class="avatar--lg" %}
+          <span>
+            <span class="card__title">{{ offer.owner.display_name }}{% if owner_verified %} <span class="badge badge--verified">{% icon "verified" 12 %} Vérifié</span>{% endif %}</span>
+            <span class="review-card__meta">{% if offer.activity == "coach" %}Coach · voir le profil et les avis{% else %}Gestionnaire de {{ offer.facility.name }} · voir l'espace{% endif %}</span>
+          </span>
+        </a>
+      </section>
+    </section>
+
+    <aside class="offer__aside">
+      <div class="booking-widget offer-buy">
+        <p class="offer-buy__label">Prix</p>
+        <p class="offer-buy__price">{{ offer.price|xaf }}</p>
+        <p class="offer-buy__summary">{{ offer.summary }}</p>
+        <ul class="option-card__list offer-buy__list" role="list">
+          <li>{% icon "check" 16 %} Activation immédiate après paiement</li>
+          <li>{% icon "check" 16 %} MTN Mobile Money, Orange Money ou carte</li>
+          <li>{% icon "check" 16 %} Reçu vérifiable par QR code</li>
+        </ul>
+
+        {% if is_owner %}
+          <p class="muted">C'est ton offre : {{ subscribers }} abonné{{ subscribers|pluralize }} actif{{ subscribers|pluralize }}.</p>
+          <a class="btn btn--soft btn--block" href="{% url 'offers:edit' offer.pk %}">{% icon "settings" 18 %} Modifier l'offre</a>
+        {% elif is_available %}
+          {% if current %}
+            <p class="offer-buy__current">{% icon "check" 16 %} Tu es abonné jusqu'au {{ current.ends_at|date:"d/m/Y" }}{% if current.sessions_remaining is not None %} · {{ current.sessions_remaining }} séance{{ current.sessions_remaining|pluralize }} restante{{ current.sessions_remaining|pluralize }}{% endif %}. Un nouvel achat s'ajoute à la suite.</p>
+          {% endif %}
+          <form method="post" action="{% url 'offers:subscribe' offer.pk %}">
+            {% csrf_token %}
+            <button class="btn btn--primary btn--lg btn--block btn--arrow" type="submit" data-requires-auth>
+              {% if current %}Renouveler{% else %}S'abonner{% endif %} <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span>
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

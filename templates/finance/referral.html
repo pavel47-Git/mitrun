@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Parrainage · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/finance.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Parrainage</span>
+      <h1 class="h1 section-head__title">Invite, gagne, encaisse.</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Tu reçois {{ platform.referral_rate|floatformat:"-2" }} % de la première transaction de chaque filleul, jusqu'à {{ platform.referral_cap|xaf }}.</p>
+    </div>
+  </header>
+
+  <div class="bento referral-grid">
+    <div class="card card--invert span-5 referral-code">
+      <span class="eyebrow">Ton code</span>
+      <p class="referral__code">{{ user.referral_code }}</p>
+      <p class="card__text">Partage ton lien : le code est rempli automatiquement à l'inscription.</p>
+      <p class="referral-code__link">{{ invite_url }}</p>
+      <div class="cluster">
+        <button class="btn btn--primary btn--sm" type="button" data-copy="{{ invite_url }}" data-copy-message="Lien d'invitation copié.">{% icon "check" 16 %} Copier le lien</button>
+        <button class="btn btn--ghost btn--sm referral__code-btn" type="button" data-copy="{{ user.referral_code }}" data-copy-message="Code copié.">Copier le code</button>
+      </div>
+    </div>
+    <div class="card card--brand stat-card span-4">
+      <div class="card__top"><span class="index">Disponible</span></div>
+      <div>
+        <span class="stat__value">{{ available|amount }}</span>
+        <span class="stat__label">XAF à demander</span>
+      </div>
+    </div>
+    <div class="card stat-card span-3">
+      <div class="card__top"><span class="index">Déjà versé</span></div>
+      <div>
+        <span class="stat__value">{{ paid|amount }}</span>
+        <span class="stat__label">XAF · {{ referees|length }} filleul{{ referees|length|pluralize }}</span>
+      </div>
+    </div>
+  </div>
+
+  {% if available %}
+    <section class="card card--surface payout" aria-labelledby="payout-title">
+      <h2 class="h3" id="payout-title">Demander le versement</h2>
+      <p class="muted">Chaque récompense est vérifiée automatiquement (filleul actif, transaction non remboursée), puis versée (simulation) avec une référence PAR-….</p>
+      <form class="form" method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/_form_errors.html" %}
+        <div class="choice-grid" role="radiogroup" aria-label="Recevoir sur">
+          {% for choice in form.method %}
+            <label class="choice-card method-card method-card--{{ choice.data.value }}" for="{{ choice.id_for_label }}">
+              {{ choice.tag }}
+              <span class="choice-card__icon method-card__logo" aria-hidden="true">{% icon "phone" 22 %}</span>
+              <span class="choice-card__title">{{ choice.choice_label }}</span>
+              <span class="choice-card__text">Versement immédiat (simulé)</span>
+              <span class="choice-card__check" aria-hidden="true">{% icon "check" 14 %}</span>
+            </label>
+          {% endfor %}
+        </div>
+        {% if form.method.errors %}<ul class="field__errors" role="alert">{% for error in form.method.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        {% field form.phone %}
+        <button class="btn btn--primary btn--lg btn--arrow" type="submit">Recevoir {{ available|xaf }} <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></button>
+      </form>
+    </section>
+  {% endif %}
+
+  <section class="option-history" aria-labelledby="rewards-title">
+    <h2 class="h3" id="rewards-title">Mes filleuls</h2>
+    {% if referees %}
+      <ul class="receipt-list" role="list">
+        {% for referee in referees %}
+          <li class="receipt-row">
+            {% include "partials/_avatar.html" with person=referee %}
+            <span class="receipt-row__main">
+              <span class="receipt-row__title">{{ referee.display_name }} (@{{ referee.username }})</span>
+              <span class="receipt-row__meta">Inscrit le {{ referee.date_joined|date:"d/m/Y" }}{% if referee.pk not in rewarded_ids %} · pas encore de transaction{% endif %}</span>
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        {% icon "users" 32 %}
+        <p class="h4">Aucun filleul pour l'instant</p>
+        <p>Partage ton lien d'invitation pour commencer.</p>
+      </div>
+    {% endif %}
+
+    {% if rewards %}
+      <h2 class="h3 option-history__sub">Récompenses</h2>
+      <ul class="receipt-list" role="list">
+        {% for reward in rewards %}
+          <li class="receipt-row">
+            <span class="receipt-row__icon">{% icon "heart" 20 %}</span>
+            <span class="receipt-row__main">
+              <span class="receipt-row__title">@{{ reward.referee.username }} · première transaction</span>
+              <span class="receipt-row__meta">
+                {{ reward.created_at|date:"d/m/Y" }}
+                {% if reward.payout_reference %} · réf. {{ reward.payout_reference }}{% endif %}
+                {% if reward.refusal_reason %} · {{ reward.refusal_reason }}{% endif %}
+              </span>
+            </span>
+            <span class="badge {% if reward.status == 'paid' %}badge--verified{% elif reward.status == 'available' %}badge--booked{% else %}badge--danger{% endif %}">{{ reward.get_status_display }}</span>
+            <span class="receipt-row__amount">{{ reward.amount|xaf }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

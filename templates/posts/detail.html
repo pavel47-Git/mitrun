@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{{ post.author.display_name }} : {{ post.text|default:"publication"|truncatechars:60 }} · MITRUN{% endblock %}
+{% block meta_description %}{{ post.text|default:"Publication sur MITRUN"|truncatechars:160 }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/social.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section post-page">
+  <nav class="crumbs-inline" aria-label="Retour">
+    <a class="btn btn--soft btn--sm" href="{% url 'posts:feed' %}">{% icon "arrow-left" 16 %} Le fil</a>
+  </nav>
+
+  {% if post.is_hidden %}
+    <p class="post-page__hidden">{% icon "alert" 18 %} Publication masquée par la modération : elle n'est visible que par toi{% if user.is_staff %} et l'équipe{% endif %}.</p>
+  {% endif %}
+
+  {% include "posts/_post_card.html" %}
+
+  <section class="card card--surface post-page__comments" id="commentaires" aria-labelledby="comments-title">
+    <h2 class="card__title" id="comments-title">Commentaires · <span data-comment-count>{{ post.comment_count }}</span></h2>
+    {% include "posts/_comments.html" %}
+  </section>
+</div>
+{% endblock %}

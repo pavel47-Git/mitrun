@@ -1,0 +1,24 @@
+{% load static mitrun_tags %}
+{# Carte d'offre (forfait, abonnement, package). Toute la carte mène au détail. #}
+<article class="offer-card is-link{% if offer.kind == 'monthly' %} offer-card--monthly{% endif %}">
+  <div class="offer-card__media">
+    {% if offer.photo %}
+      <img src="{{ offer.photo.url }}" alt="" loading="lazy" decoding="async">
+    {% elif offer.activity == "coach" %}
+      <img class="photo-mono" src="{% static 'img/photos/pompes.jpg' %}" alt="" loading="lazy" decoding="async">
+    {% else %}
+      <img class="photo-mono" src="{% static 'img/photos/espace.jpg' %}" alt="" loading="lazy" decoding="async">
+    {% endif %}
+    <span class="glass-chip offer-card__kind">{{ offer.get_kind_display }}</span>
+    {% if offer.is_boosted %}<span class="badge offer-card__sponsored">Sponsorisé</span>{% endif %}
+  </div>
+  <div class="offer-card__body">
+    <p class="offer-card__owner">{% if offer.activity == "coach" %}{% icon "stopwatch" 14 %} Coach {{ offer.owner.display_name }}{% else %}{% icon "pitch" 14 %} {{ offer.facility.name }}{% endif %}</p>
+    <h3 class="offer-card__title"><a class="card__link" href="{{ offer.get_absolute_url }}">{{ offer.title }}</a></h3>
+    <p class="offer-card__summary">{{ offer.summary }}</p>
+    <div class="offer-card__foot">
+      <p class="offer-card__price"><strong>{{ offer.price|xaf }}</strong></p>
+      <span class="btn btn--primary btn--sm">S'abonner</span>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mes avis · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Espace pro</span>
+      <h1 class="h1 section-head__title">Mes avis</h1>
+    </div>
+    <div class="section-head__aside">
+      {% if summary.count %}
+        <p class="reviews__meta reviews__meta--big">{% stars summary.average 22 %} <strong>{{ summary.average }}/5</strong> · {{ summary.count }} avis</p>
+      {% else %}
+        <p>Les avis de tes clients sur ton profil de coach et tes espaces apparaissent ici.</p>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if page.object_list %}
+    <ul class="review-list review-list--cards" role="list">
+      {% for review in page.object_list %}
+        <li class="review card card--surface">
+          {% include "partials/_avatar.html" with person=review.author %}
+          <div class="review__body">
+            <p class="review__who">
+              <a href="{% url 'profiles:detail' review.author.username %}">{{ review.author.display_name }}</a>
+              {% if review.is_verified_client %}<span class="badge badge--verified">Client vérifié</span>{% endif %}
+              <span class="badge badge--neutral">{% if review.target_type == "coach" %}Profil de coach{% elif review.target_type == "product" %}Produit{% else %}Espace{% endif %}</span>
+            </p>
+            <p class="review__meta">{% stars review.rating 14 %} · {{ review.created_at|date:"d/m/Y" }}</p>
+            {% if review.comment %}<p class="review__text">{{ review.comment|linebreaksbr }}</p>{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state">
+      {% icon "star" 32 %}
+      <p class="h4">Pas encore d'avis</p>
+      <p>Invite tes clients à noter leur expérience après une séance ou une réservation.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

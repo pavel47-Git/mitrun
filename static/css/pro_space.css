@@ -1,0 +1,699 @@
+/* ==========================================================================
+   MITRUN — espace pro : santé, indicateurs en direct, graphiques, revenus
+   ========================================================================== */
+
+.pro-space {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.pro-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.pro-head__tags {
+  margin-top: var(--s-4);
+}
+
+.pro-head__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  font-size: var(--fs-xs);
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c-brand);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-brand) 60%, transparent);
+  animation: live-pulse 2s var(--ease) infinite;
+}
+
+.pro-head__live.is-refreshing .live-dot {
+  background: var(--c-booked);
+}
+
+@keyframes live-pulse {
+  70% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+.pro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: stretch;
+}
+
+.pro-grid--even {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pro-section-title {
+  margin-bottom: var(--s-3);
+}
+
+/* --- Santé de l'activité ------------------------------------------------------- */
+
+.health {
+  display: grid;
+  gap: var(--s-4);
+  --health: var(--c-brand);
+}
+
+.health--warning {
+  --health: var(--c-booked);
+}
+
+.health--low {
+  --health: var(--c-danger);
+}
+
+.health__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-5);
+}
+
+.health__ring {
+  position: relative;
+  width: 150px;
+  height: 150px;
+}
+
+.health__ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.health__track,
+.health__value {
+  fill: none;
+  stroke-width: 12;
+}
+
+.health__track {
+  stroke: var(--c-surface-3);
+}
+
+.health__value {
+  stroke: var(--health);
+  stroke-linecap: round;
+  stroke-dasharray: 0 100;
+  transition: stroke-dasharray 1.2s var(--ease);
+}
+
+.health__score {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1;
+}
+
+.health__score strong {
+  font-size: 2.8rem;
+  font-weight: 850;
+  font-stretch: var(--stretch-condensed);
+}
+
+.health__score small {
+  font-size: var(--fs-xs);
+  color: var(--c-text-3);
+}
+
+.health__grade {
+  font-size: var(--fs-h4);
+  font-weight: 800;
+  color: var(--health);
+}
+
+.health__details {
+  display: grid;
+  gap: 8px;
+  margin-top: var(--s-2);
+}
+
+.health__details li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  font-size: var(--fs-sm);
+}
+
+.health__figures {
+  font-weight: 750;
+}
+
+.health__figures small {
+  font-weight: 500;
+  color: var(--c-text-3);
+}
+
+.health__mini {
+  grid-column: 1 / -1;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--c-surface-3);
+  overflow: hidden;
+}
+
+.health__mini span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--health);
+  border-radius: inherit;
+  transition: width 900ms var(--ease);
+}
+
+.health__advice {
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--c-surface-2);
+}
+
+.health__advice-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--s-2);
+  font-weight: 750;
+  color: var(--c-brand-text);
+}
+
+.health__advice ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 1.1em;
+  list-style: disc;
+  font-size: var(--fs-sm);
+  color: var(--c-text-2);
+}
+
+/* --- Revenus du mois ---------------------------------------------------------------- */
+
+.pro-revenue {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+}
+
+.pro-revenue__net strong {
+  font-size: 3rem;
+  font-weight: 850;
+  font-stretch: var(--stretch-condensed);
+  line-height: 1;
+}
+
+.pro-revenue__facts {
+  display: grid;
+  gap: 8px;
+  margin-bottom: var(--s-2);
+}
+
+.pro-revenue__facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-bottom: 8px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  font-size: var(--fs-sm);
+}
+
+.pro-revenue__facts dd {
+  font-weight: 750;
+}
+
+/* --- Indicateurs ------------------------------------------------------------------- */
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--s-3);
+}
+
+.kpi {
+  display: grid;
+  gap: 4px;
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+}
+
+.kpi--brand {
+  background: var(--c-brand);
+  border-color: transparent;
+  color: var(--c-brand-ink);
+}
+
+.kpi__label {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.kpi__value {
+  font-size: 2rem;
+  font-weight: 850;
+  font-stretch: var(--stretch-condensed);
+  line-height: 1.05;
+}
+
+.kpi__value small {
+  font-size: 0.45em;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.kpi__value.is-updated {
+  animation: kpi-flash 900ms var(--ease);
+}
+
+@keyframes kpi-flash {
+  30% {
+    color: var(--c-brand-text);
+  }
+}
+
+.kpi__delta {
+  justify-self: start;
+  min-height: 22px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.kpi__delta:empty {
+  visibility: hidden;
+}
+
+.kpi__delta.is-up {
+  color: #138a3d;
+}
+
+.kpi__delta.is-down {
+  color: var(--c-danger);
+}
+
+.kpi--brand .kpi__delta {
+  color: var(--c-brand-ink);
+}
+
+/* --- Graphiques (SVG dessinés par static/js/modules/pro-stats.js) --------------------- */
+
+.pro-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.chart-card {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.chart-card__total {
+  font-weight: 800;
+  color: var(--c-brand-text);
+}
+
+.chart {
+  position: relative;
+  height: 220px;
+}
+
+.chart svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chart__grid {
+  stroke: var(--c-border);
+  stroke-width: 1;
+}
+
+.chart__axis {
+  fill: var(--c-text-3);
+  font-size: 10px;
+}
+
+.chart__bar {
+  fill: var(--c-brand);
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.chart__bar:hover {
+  opacity: 0.75;
+}
+
+.chart__bar--empty {
+  fill: var(--c-surface-3);
+}
+
+.chart__line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart__line--activity,
+.chart-legend__item--activity::before {
+  stroke: var(--c-brand);
+  background: var(--c-brand);
+}
+
+.chart__line--visits,
+.chart-legend__item--visits::before {
+  stroke: #5ea8ff;
+  background: #5ea8ff;
+}
+
+.chart__line--followers,
+.chart-legend__item--followers::before {
+  stroke: #ff9f43;
+  background: #ff9f43;
+}
+
+.chart__dot {
+  stroke: none;
+}
+
+.chart__dot--activity {
+  fill: var(--c-brand);
+}
+
+.chart__dot--visits {
+  fill: #5ea8ff;
+}
+
+.chart__dot--followers {
+  fill: #ff9f43;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: var(--fs-xs);
+  color: var(--c-text-2);
+}
+
+.chart-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-legend__item::before {
+  content: "";
+  width: 14px;
+  height: 4px;
+  border-radius: 4px;
+}
+
+/* --- Calendrier d'activité ------------------------------------------------------- */
+
+.heatmap {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  margin-top: var(--s-3);
+}
+
+.heat {
+  display: inline-block;
+  aspect-ratio: 1 / 1;
+  min-width: 10px;
+  border-radius: 4px;
+  background: var(--c-surface-3);
+}
+
+.heat--1 {
+  background: color-mix(in srgb, var(--c-brand) 30%, var(--c-surface-3));
+}
+
+.heat--2 {
+  background: color-mix(in srgb, var(--c-brand) 55%, var(--c-surface-3));
+}
+
+.heat--3 {
+  background: color-mix(in srgb, var(--c-brand) 80%, var(--c-surface-3));
+}
+
+.heat--4 {
+  background: var(--c-brand);
+}
+
+.heat.is-today {
+  outline: 2px solid var(--c-text);
+  outline-offset: 1px;
+}
+
+.heatmap__legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: var(--s-3);
+  font-size: var(--fs-2xs);
+  color: var(--c-text-3);
+}
+
+.heatmap__legend .heat {
+  width: 12px;
+  min-width: 12px;
+}
+
+/* --- Transactions ------------------------------------------------------------------- */
+
+.tx-list {
+  display: grid;
+  margin-top: var(--s-2);
+}
+
+.tx-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.tx-list li:last-child {
+  border-bottom: 0;
+}
+
+.tx-list__label {
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tx-list__meta {
+  font-size: var(--fs-xs);
+  color: var(--c-text-3);
+}
+
+.tx-list__amount {
+  grid-row: span 2;
+  align-self: center;
+  font-weight: 800;
+  color: var(--c-brand-text);
+}
+
+.tx-list li.is-refunded .tx-list__amount {
+  color: var(--c-danger);
+  text-decoration: line-through;
+}
+
+.tx-empty[hidden] {
+  display: none;
+}
+
+.pro-exports {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+/* --- Démarrage offert --------------------------------------------------------------- */
+
+.franchise {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-3);
+}
+
+.franchise__top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-size: var(--fs-sm);
+}
+
+.franchise__bar {
+  display: block;
+  height: 10px;
+  margin-block: 6px;
+  border-radius: 10px;
+  background: var(--c-surface-3);
+  overflow: hidden;
+}
+
+.franchise__bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--c-brand);
+  transition: width 900ms var(--ease);
+}
+
+.franchise__item.is-complete .franchise__bar span {
+  background: var(--c-text-3);
+}
+
+.franchise__note {
+  font-size: var(--fs-xs);
+  color: var(--c-text-3);
+}
+
+/* --- Raccourcis ------------------------------------------------------------------- */
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--s-3);
+}
+
+.shortcut {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  min-height: 150px;
+  align-content: start;
+}
+
+.shortcut__label {
+  margin-top: var(--s-2);
+  font-weight: 750;
+}
+
+.shortcut__text {
+  font-size: var(--fs-xs);
+}
+
+.shortcut .corner {
+  position: absolute;
+  top: var(--s-4);
+  right: var(--s-4);
+}
+
+/* --- Page Revenus ------------------------------------------------------------------- */
+
+.by-activity {
+  display: grid;
+  margin-top: var(--s-3);
+}
+
+.by-activity li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-block: 10px;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.table-wrap {
+  margin-top: var(--s-3);
+  overflow-x: auto;
+}
+
+.tx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.tx-table th,
+.tx-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--c-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tx-table th {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+}
+
+.tx-table td:nth-child(2) {
+  white-space: normal;
+  min-width: 220px;
+}
+
+.tx-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tx-table tr.is-refunded td {
+  color: var(--c-text-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .pro-grid,
+  .pro-grid--even,
+  .pro-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .health__body {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .health__summary {
+    width: 100%;
+  }
+}

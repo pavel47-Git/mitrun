@@ -1,0 +1,102 @@
+{% extends "backoffice/base.html" %}
+{% load static mitrun_tags %}
+
+{% block bo_title %}Demandes pro{% endblock %}
+{% block bo_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+
+{% block bo_content %}
+<div class="review bo-review">
+  <header class="bo-head bo-head--stack">
+    <div>
+      <span class="eyebrow">Demandes pro</span>
+      <h1 class="bo-head__title">Demandes pro</h1>
+    </div>
+    <div class="bo-head__aside">
+      <p>Chaque activité professionnelle est validée à la main. Le membre reçoit un message de bienvenue, ou le motif du refus.</p>
+      <nav class="cluster" aria-label="Filtrer par statut">
+        {% for tab in tabs %}
+          <a class="chip{% if tab.active %} is-active{% endif %}" href="?statut={{ tab.value }}"{% if tab.active %} aria-current="page"{% endif %}>{{ tab.label }} · {{ tab.count }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </header>
+
+  {% if applications %}
+    <div class="review-list">
+      {% for application in applications %}
+        {% with applicant=application.user %}
+        <article class="card card--surface review-card" aria-labelledby="app-{{ application.pk }}">
+          <header class="review-card__head">
+            <a class="review-card__who" href="{% url 'profiles:detail' applicant.username %}">
+              {% include "partials/_avatar.html" with person=applicant avatar_class="avatar--lg" %}
+              <span>
+                <span class="card__title" id="app-{{ application.pk }}">{{ applicant.display_name }}</span>
+                <span class="review-card__meta">@{{ applicant.username }} · {{ applicant.email }}</span>
+              </span>
+            </a>
+            <div class="cluster">
+              <span class="badge badge--boost">{{ application.get_activity_display }}</span>
+              <span class="badge {% if application.status == 'approved' %}badge--verified{% elif application.status == 'rejected' %}badge--danger{% else %}badge--booked{% endif %}">{{ application.get_status_display }}</span>
+              <span class="review-card__meta">Envoyée le {{ application.created_at|date:"d/m/Y à H:i" }}</span>
+            </div>
+          </header>
+
+          <dl class="review-card__facts">
+            {% if application.discipline %}<div><dt>Discipline</dt><dd>{{ application.get_discipline_display }}</dd></div>{% endif %}
+            {% if application.experience_years is not None %}<div><dt>Expérience</dt><dd>{{ application.experience_years }} an{{ application.experience_years|pluralize }}</dd></div>{% endif %}
+            {% if application.zone %}<div><dt>Zone</dt><dd>{{ application.zone }}</dd></div>{% endif %}
+            {% if application.hourly_rate %}<div><dt>Tarif horaire</dt><dd>{{ application.hourly_rate|xaf }}</dd></div>{% endif %}
+            {% if application.structure_name %}<div><dt>Structure</dt><dd>{{ application.structure_name }}</dd></div>{% endif %}
+            {% if application.city %}<div><dt>Ville</dt><dd>{{ application.city }}</dd></div>{% endif %}
+            {% if application.phone %}<div><dt>Téléphone</dt><dd>{{ application.phone }}</dd></div>{% endif %}
+            <div><dt>Conditions pro</dt><dd>v{{ application.pro_terms_version }}, le {{ application.accepted_pro_terms_at|date:"d/m/Y" }}</dd></div>
+          </dl>
+
+          <div class="review-card__text">
+            <p class="eyebrow eyebrow--muted">Présentation</p>
+            <p>{{ application.description|linebreaksbr }}</p>
+          </div>
+
+          {% if application.links %}
+            <div class="review-card__text">
+              <p class="eyebrow eyebrow--muted">Liens utiles</p>
+              <ul class="review-card__links" role="list">
+                {% for link in application.links %}
+                  <li><a class="link" href="{{ link }}" target="_blank" rel="noopener noreferrer nofollow">{{ link|truncatechars:70 }}</a></li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          {% if application.is_pending %}
+            <form class="review-card__decision" method="post" action="{% url 'pro:review_decision' application.pk %}">
+              {% csrf_token %}
+              <div class="field">
+                <label class="field__label" for="message-{{ application.pk }}">Message au membre</label>
+                <textarea id="message-{{ application.pk }}" name="message" rows="2" maxlength="1000" placeholder="Facultatif pour une acceptation, obligatoire pour un refus."></textarea>
+              </div>
+              <div class="cluster">
+                <button class="btn btn--primary" type="submit" name="decision" value="approve">{% icon "check" 18 %} Approuver</button>
+                <button class="btn btn--ghost review-card__reject" type="submit" name="decision" value="reject">{% icon "close" 18 %} Refuser</button>
+              </div>
+            </form>
+          {% else %}
+            <div class="review-card__done">
+              <p class="eyebrow eyebrow--muted">Décision</p>
+              <p>{{ application.get_status_display }} par @{{ application.reviewed_by.username|default:"—" }} le {{ application.reviewed_at|date:"d/m/Y à H:i" }}</p>
+              {% if application.decision_message %}<p class="muted">{{ application.decision_message|linebreaksbr }}</p>{% endif %}
+            </div>
+          {% endif %}
+        </article>
+        {% endwith %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      {% icon "check" 32 %}
+      <p class="h4">Aucune demande dans cette liste</p>
+      <p>Les nouvelles demandes apparaissent ici et dans les notifications de l'équipe.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

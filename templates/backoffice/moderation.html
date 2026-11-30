@@ -1,0 +1,83 @@
+{% extends "backoffice/base.html" %}
+{% load mitrun_tags posts_tags %}
+
+{% block bo_title %}Modération{% endblock %}
+
+{% block bo_content %}
+<header class="bo-head">
+  <div>
+    <span class="eyebrow">Modération</span>
+    <h1 class="bo-head__title">Signalements à traiter.</h1>
+    <p class="muted">Regroupés par contenu, du plus signalé au moins signalé. Masquer un contenu traite tous ses signalements d'un coup.</p>
+  </div>
+  <a class="btn btn--soft" href="{% url 'backoffice:list' 'signalements' %}">{% icon "list" 18 %} Tous les signalements</a>
+</header>
+
+<ul class="bo-kpis" role="list">
+  <li class="bo-kpi bo-kpi--brand"><span class="bo-kpi__label">Contenus signalés</span><span class="bo-kpi__value">{{ stats.targets }}</span><span class="bo-kpi__extra">{{ stats.open }} signalement{{ stats.open|pluralize }} ouvert{{ stats.open|pluralize }}</span></li>
+  <li class="bo-kpi bo-kpi--surface"><span class="bo-kpi__label">Masqués (30 j)</span><span class="bo-kpi__value">{{ stats.actioned }}</span><span class="bo-kpi__extra">signalements suivis d'effet</span></li>
+  <li class="bo-kpi bo-kpi--surface"><span class="bo-kpi__label">Classés (30 j)</span><span class="bo-kpi__value">{{ stats.dismissed }}</span><span class="bo-kpi__extra">sans suite</span></li>
+  <li class="bo-kpi bo-kpi--invert"><span class="bo-kpi__label">Contenus masqués</span><span class="bo-kpi__value">{{ stats.hidden }}</span><span class="bo-kpi__extra">publications, commentaires, stories</span></li>
+</ul>
+
+{% if queue %}
+  <div class="bo-queue">
+    {% for item in queue %}
+      <article class="card card--surface bo-report" aria-labelledby="report-{{ item.report.pk }}">
+        <header class="bo-report__head">
+          <div class="cluster">
+            <span class="badge badge--danger">{{ item.count }} signalement{{ item.count|pluralize }}</span>
+            <span class="badge badge--neutral">{{ item.kind }}</span>
+            {% for reason in item.reasons %}<span class="chip">{{ reason }}</span>{% endfor %}
+          </div>
+          <time class="muted" datetime="{{ item.report.created_at|date:'c' }}">{{ item.report.created_at|since }}</time>
+        </header>
+        <p class="bo-report__target" id="report-{{ item.report.pk }}">{{ item.report.target_label }}</p>
+        {% if item.missing %}<p class="bo-note">{% icon "info" 16 %} Ce contenu a déjà été supprimé.</p>{% endif %}
+        {% if item.details %}
+          <ul class="bo-report__details" role="list">{% for detail in item.details %}<li>« {{ detail|truncatechars:180 }} »</li>{% endfor %}</ul>
+        {% endif %}
+        <p class="muted bo-report__who">Signalé par {% for name in item.reporters %}@{{ name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        <div class="bo-report__actions">
+          {% if item.url %}<a class="btn btn--soft btn--sm" href="{{ item.url }}" target="_blank" rel="noopener">{% icon "eye" 16 %} Voir le contenu</a>{% endif %}
+          <a class="btn btn--soft btn--sm" href="{% url 'backoffice:detail' 'signalements' item.report.pk %}">Fiche</a>
+          <form method="post" action="{% url 'backoffice:action' 'signalements' item.report.pk 'classer' %}">
+            {% csrf_token %}<input type="hidden" name="next" value="{% url 'backoffice:moderation' %}">
+            <button class="btn btn--soft btn--sm" type="submit">{% icon "check" 16 %} Classer sans suite</button>
+          </form>
+          <form method="post" action="{% url 'backoffice:action' 'signalements' item.report.pk 'masquer' %}">
+            {% csrf_token %}<input type="hidden" name="next" value="{% url 'backoffice:moderation' %}">
+            <button class="btn btn--danger btn--sm" type="submit">{% icon "eye-off" 16 %} Masquer le contenu</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    {% icon "check" 32 %}
+    <p class="h4">Aucun signalement en attente</p>
+    <p>Les nouveaux signalements arrivent ici et dans les notifications de l'équipe.</p>
+  </div>
+{% endif %}
+
+<section class="bo-hidden" aria-labelledby="hidden-title">
+  <h2 class="h4 bo-section-title" id="hidden-title">Contenus masqués récemment</h2>
+  {% if hidden %}
+    <ul class="bo-hidden__list" role="list">
+      {% for item in hidden %}
+        <li class="card card--surface bo-hidden__item">
+          <span class="badge badge--neutral">{{ item.kind }}</span>
+          <span class="bo-hidden__text"><strong>@{{ item.author }}</strong> {{ item.text|default:"(sans texte)" }}</span>
+          <form method="post" action="{% url 'backoffice:action' item.section item.obj.pk 'retablir' %}">
+            {% csrf_token %}<input type="hidden" name="next" value="{% url 'backoffice:moderation' %}">
+            <button class="btn btn--soft btn--sm" type="submit">{% icon "eye" 16 %} Rétablir</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">Aucun contenu masqué.</p>
+  {% endif %}
+</section>
+{% endblock %}

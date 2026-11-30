@@ -1,0 +1,203 @@
+{% load static mitrun_tags %}
+{# Sections 5 à 10 de l'accueil (cahier des charges 4.2). Chaque section ne s'affiche que si elle a du contenu. #}
+
+{# 5. À la une : sélection de l'équipe #}
+{% if featured %}
+  <section class="container section featured" aria-labelledby="featured-title">
+    <header class="section-head">
+      <div data-reveal>
+        <span class="eyebrow">05 / À la une</span>
+        <h2 class="h1 section-head__title" id="featured-title">La sélection<br><span class="muted">de l'équipe.</span></h2>
+      </div>
+    </header>
+    <div class="featured__grid featured__grid--{{ featured|length }}">
+      {% for item in featured %}
+        <article class="photo-card featured__card is-link{% if forloop.first %} featured__card--lead{% endif %} on-media" data-reveal data-reveal-delay="{{ forloop.counter0 }}">
+          <img class="photo-card__img" src="{{ item.image.url }}" alt="" loading="lazy" decoding="async">
+          <div class="card__top">
+            {% if item.label %}<span class="glass-chip">{{ item.label }}</span>{% else %}<span></span>{% endif %}
+            <span class="corner" aria-hidden="true">{% icon "arrow-up-right" 18 %}</span>
+          </div>
+          <div>
+            <h3 class="photo-card__title"><a class="card__link" href="{{ item.url }}"{% if item.is_external %} target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></h3>
+            {% if item.text %}<p class="photo-card__text">{{ item.text }}</p>{% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+{# 6. Nos coachs : carrousel 3D #}
+{% if coaches %}
+  <section class="section coaches3d" aria-labelledby="coaches-title">
+    <div class="container">
+      <header class="section-head">
+        <div data-reveal>
+          <span class="eyebrow">06 / Nos coachs</span>
+          <h2 class="h1 section-head__title" id="coaches-title">Ils te font<br><span class="muted">progresser.</span></h2>
+        </div>
+        <div class="section-head__aside" data-reveal data-reveal-delay="1">
+          <p>Des coachs validés par l'équipe, en salle, sur la piste ou à domicile. Clique sur une carte pour découvrir le profil, les forfaits et les avis.</p>
+          <a class="btn btn--soft btn--arrow" href="{% url 'profiles:coach_list' %}">Tous les coachs <span class="btn__arrow">{% icon "arrow-up-right" 16 %}</span></a>
+        </div>
+      </header>
+    </div>
+    <div class="carousel3d" data-carousel3d tabindex="0" role="region" aria-roledescription="carrousel" aria-label="Coachs MITRUN : flèches gauche et droite pour tourner">
+      <div class="carousel3d__stage" data-c3d-stage>
+        <div class="carousel3d__ring" data-c3d-ring>
+          {% for coach in coaches %}
+            <div class="carousel3d__item" data-c3d-item>{% include "profiles/_coach_card.html" %}</div>
+          {% endfor %}
+        </div>
+      </div>
+      <p class="carousel3d__hint" aria-hidden="true">Survole pour mettre en pause · souris à gauche ou à droite pour changer de sens · glisse au doigt</p>
+    </div>
+  </section>
+{% endif %}
+
+{# 7. Espace événements #}
+{% optional_url "events:list" as events_url %}
+{% if events_url %}
+  <section class="container section home-events" aria-labelledby="home-events-title">
+    <header class="section-head">
+      <div data-reveal>
+        <span class="eyebrow">07 / Événements</span>
+        <h2 class="h1 section-head__title" id="home-events-title">Les prochains<br><span class="muted">rendez-vous.</span></h2>
+      </div>
+      <div class="section-head__aside" data-reveal data-reveal-delay="1">
+        <p>Courses, tournois, stages : inscription en un clic, paiement Mobile Money, rappel la veille.</p>
+        <a class="btn btn--soft btn--arrow" href="{{ events_url }}">Tous les événements <span class="btn__arrow">{% icon "arrow-up-right" 16 %}</span></a>
+      </div>
+    </header>
+    <div class="home-events__grid">
+      {# Emplacement réservé à une animation à venir (cahier des charges 4.2, point 7). #}
+      <div class="home-events__stage on-media" aria-hidden="true" data-reveal>
+        <span class="home-events__ring"></span>
+        <span class="home-events__ring home-events__ring--2"></span>
+        <span class="home-events__ring home-events__ring--3"></span>
+        <p class="home-events__count"><strong>{{ events|length }}</strong><span>événement{{ events|length|pluralize }} à venir</span></p>
+      </div>
+      {% for event in events|slice:":3" %}
+        <div data-reveal data-reveal-delay="{{ forloop.counter }}">{% include "events/_event_card.html" %}</div>
+      {% empty %}
+        <div class="home-events__empty">
+          <p class="h4">Le calendrier se remplit bientôt.</p>
+          <p class="muted">Tu organises une course ou un tournoi ? Publie-le sur MITRUN.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+{# 8. Espaces sportifs : carrousel de 3 cartes, flèches, bouton « Tous » #}
+{% if facilities %}
+  <section class="container section" aria-labelledby="home-facilities-title">
+    <header class="section-head section-head--carousel">
+      <div data-reveal>
+        <span class="eyebrow">08 / Espaces sportifs</span>
+        <h2 class="h1 section-head__title" id="home-facilities-title">Réserve<br><span class="muted">ton terrain.</span></h2>
+      </div>
+      <div class="carousel-controls" data-reveal data-reveal-delay="1">
+        <button class="icon-btn icon-btn--soft" type="button" aria-label="Espaces précédents" data-hc-prev="facilities">{% icon "arrow-left" 20 %}</button>
+        <button class="icon-btn icon-btn--soft" type="button" aria-label="Espaces suivants" data-hc-next="facilities">{% icon "arrow-right" 20 %}</button>
+        <a class="btn btn--soft" href="{% url 'facilities:list' %}">Tous</a>
+      </div>
+    </header>
+    <div class="hcarousel hcarousel--3" data-hcarousel="facilities" role="region" aria-label="Espaces sportifs" tabindex="0">
+      <div class="hcarousel__track" data-hc-track>
+        {% for facility in facilities %}
+          <div class="hcarousel__item">{% include "facilities/_facility_card.html" %}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{# 9. Marketplace : 4 cartes qui avancent seules, pause au survol #}
+{% if products %}
+  <section class="container section" aria-labelledby="home-products-title">
+    <header class="section-head section-head--carousel">
+      <div data-reveal>
+        <span class="eyebrow">09 / Boutique</span>
+        <h2 class="h1 section-head__title" id="home-products-title">Équipe-toi<br><span class="muted">pour jouer.</span></h2>
+      </div>
+      <div class="carousel-controls" data-reveal data-reveal-delay="1">
+        <button class="icon-btn icon-btn--soft" type="button" aria-label="Produits précédents" data-hc-prev="products">{% icon "arrow-left" 20 %}</button>
+        <button class="icon-btn icon-btn--soft" type="button" aria-label="Produits suivants" data-hc-next="products">{% icon "arrow-right" 20 %}</button>
+        <a class="btn btn--soft" href="{% url 'marketplace:product_list' %}">La boutique</a>
+      </div>
+    </header>
+    <div class="hcarousel hcarousel--4" data-hcarousel="products" data-autoplay="3500" role="region" aria-label="Produits de la boutique, défilement automatique" tabindex="0">
+      <div class="hcarousel__track" data-hc-track>
+        {% for product in products %}
+          <div class="hcarousel__item">{% include "marketplace/_product_card.html" %}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{# 10. Booster : grande carte sur vidéo motion design #}
+{% site_asset "booster_video" as booster_video %}
+{% site_asset "booster_poster" "img/photos/athlete.jpg" as booster_poster %}
+<section class="container section" aria-labelledby="booster-title">
+  <div class="booster-card on-media" data-reveal>
+    {% if booster_video %}
+      <video class="booster-card__video" src="{{ booster_video }}" poster="{{ booster_poster }}" autoplay muted loop playsinline preload="metadata" aria-hidden="true" data-booster-video></video>
+    {% else %}
+      <div class="booster-motion" aria-hidden="true">
+        <svg class="booster-motion__svg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="booster-line" x1="0" x2="1">
+              <stop offset="0" stop-color="#b8ff4f" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#b8ff4f"/>
+              <stop offset="1" stop-color="#b8ff4f" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g class="booster-motion__lines" fill="none" stroke="url(#booster-line)" stroke-linecap="round">
+            <path d="M-50 480 C 250 380, 420 520, 700 360 S 1100 200, 1260 260" stroke-width="3"/>
+            <path d="M-50 420 C 220 300, 480 460, 760 300 S 1080 140, 1260 180" stroke-width="2"/>
+            <path d="M-50 540 C 300 460, 500 600, 820 420 S 1120 300, 1260 340" stroke-width="1.5"/>
+            <path d="M-50 360 C 260 240, 540 380, 820 220 S 1100 80, 1260 100" stroke-width="1"/>
+          </g>
+          <g class="booster-motion__bars" fill="#b8ff4f">
+            <rect x="860" y="380" width="34" height="120" rx="8"/>
+            <rect x="910" y="330" width="34" height="170" rx="8"/>
+            <rect x="960" y="260" width="34" height="240" rx="8"/>
+            <rect x="1010" y="180" width="34" height="320" rx="8"/>
+          </g>
+        </svg>
+      </div>
+    {% endif %}
+    <div class="booster-card__body">
+      <span class="glass-chip">{% icon "bolt" 16 %} Booster MITRUN</span>
+      <h2 class="display booster-card__title" id="booster-title">Prêt à passer au niveau supérieur ?</h2>
+      <p class="booster-card__text">Ton profil, tes espaces, tes produits et tes offres passent en tête des résultats, avec la mention « Sponsorisé ». Activé dès le paiement, cumulable.</p>
+      <ul class="booster-card__perks" role="list">
+        <li>{% icon "check" 16 %} En tête des listes et de la recherche</li>
+        <li>{% icon "check" 16 %} Offres mises en avant dans le fil « Pour toi »</li>
+        <li>{% icon "check" 16 %} Badge Boosté sur ton profil</li>
+      </ul>
+    </div>
+    <div class="booster-card__pay">
+      <p class="booster-card__price"><strong>{{ booster.price|amount }}</strong> XAF<span> / {{ booster.days }} jours</span></p>
+      <div class="pay-chips" aria-label="Moyens de paiement acceptés">
+        <span class="pay-chip pay-chip--mtn">MTN MoMo</span>
+        <span class="pay-chip pay-chip--orange">Orange Money</span>
+        <span class="pay-chip pay-chip--card">Carte</span>
+      </div>
+      {% if booster.is_pro %}
+        <form method="post" action="{% url 'finance:booster_buy' %}">
+          {% csrf_token %}
+          <button class="btn btn--primary btn--lg btn--block btn--arrow" type="submit">Activer le Booster <span class="btn__arrow">{% icon "bolt" 18 %}</span></button>
+        </form>
+      {% elif user.is_authenticated %}
+        <a class="btn btn--primary btn--lg btn--block btn--arrow" href="{% url 'pro:apply' %}" data-modal-url="{% url 'pro:apply' %}">Devenir pro pour booster <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></a>
+      {% else %}
+        <a class="btn btn--primary btn--lg btn--block btn--arrow" href="{% url 'accounts:register' %}" data-modal-url="{% url 'accounts:register' %}">Créer mon compte pro <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></a>
+      {% endif %}
+      <p class="booster-card__note">Paiement simulé sécurisé, reçu numéroté avec QR code.</p>
+    </div>
+  </div>
+</section>

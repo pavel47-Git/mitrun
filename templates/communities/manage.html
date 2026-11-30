@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Gérer {{ community.name }} · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <a class="eyebrow" href="{{ community.get_absolute_url }}">{{ community.name }}</a>
+      <h1 class="h1 section-head__title">Membres et rôles</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Le créateur nomme les modérateurs. Créateur et modérateurs acceptent les demandes et retirent des membres ; un modérateur ne peut pas retirer un autre modérateur.</p>
+    </div>
+  </header>
+
+  {% if community.is_private %}
+    <section class="manage-section" aria-labelledby="pending-title">
+      <h2 class="h3" id="pending-title">Demandes en attente · {{ pending|length }}</h2>
+      {% if pending %}
+        <ul class="manage-list" role="list">
+          {% for item in pending %}
+            <li class="manage-row">
+              {% include "partials/_avatar.html" with person=item.user avatar_class="avatar--lg" %}
+              <div class="manage-row__main">
+                <p class="manage-row__title"><a href="{% url 'profiles:detail' item.user.username %}">{{ item.user.display_name }}</a></p>
+                <p class="manage-row__meta">@{{ item.user.username }} · demande du {{ item.created_at|date:"j F à H:i" }}</p>
+              </div>
+              <div class="manage-row__actions">
+                <form method="post" action="{% url 'communities:member_action' community.slug item.pk 'accepter' %}">{% csrf_token %}<button class="btn btn--primary btn--sm" type="submit">{% icon "check" 16 %} Accepter</button></form>
+                <form method="post" action="{% url 'communities:member_action' community.slug item.pk 'retirer' %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">Refuser</button></form>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">Aucune demande en attente.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <section class="manage-section" aria-labelledby="active-title">
+    <h2 class="h3" id="active-title">Membres · {{ active|length }}</h2>
+    <ul class="manage-list" role="list">
+      {% for item in active %}
+        <li class="manage-row">
+          {% include "partials/_avatar.html" with person=item.user avatar_class="avatar--lg" %}
+          <div class="manage-row__main">
+            <p class="manage-row__title"><a href="{% url 'profiles:detail' item.user.username %}">{{ item.user.display_name }}</a></p>
+            <p class="manage-row__meta">@{{ item.user.username }} · membre depuis le {{ item.created_at|date:"j F Y" }}</p>
+          </div>
+          <span class="badge {% if item.role == 'owner' %}badge--boost{% elif item.role == 'admin' %}badge--verified{% else %}badge--neutral{% endif %}">{{ item.get_role_display }}</span>
+          <div class="manage-row__actions">
+            {% if acting.role == "owner" and item.role == "member" %}
+              <form method="post" action="{% url 'communities:member_action' community.slug item.pk 'moderateur' %}">{% csrf_token %}<button class="btn btn--soft btn--sm" type="submit">Nommer modérateur</button></form>
+            {% elif acting.role == "owner" and item.role == "admin" %}
+              <form method="post" action="{% url 'communities:member_action' community.slug item.pk 'membre' %}">{% csrf_token %}<button class="btn btn--soft btn--sm" type="submit">Retirer le rôle</button></form>
+            {% endif %}
+            {% if item.role == "member" or item.role == "admin" and acting.role == "owner" %}
+              {% if item.user_id != acting.user_id %}
+                <form method="post" action="{% url 'communities:member_action' community.slug item.pk 'retirer' %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">Retirer</button></form>
+              {% endif %}
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

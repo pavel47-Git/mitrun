@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Publications · Le fil du sport · MITRUN{% endblock %}
+{% block meta_description %}Entraînements, résultats, annonces et offres des coachs, espaces et boutiques du sport camerounais.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/social.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section feed-page">
+  {% include "partials/_page_banner.html" with page="publications" %}
+  <header class="feed-head">
+    <div>
+      <span class="eyebrow">Publications</span>
+      <h1 class="h1">Le fil du sport.</h1>
+    </div>
+    {% if user.is_authenticated %}
+      <div class="cluster">
+        <a class="btn btn--soft" href="{% url 'posts:story_create' %}" data-modal-url="{% url 'posts:story_create' %}">{% icon "plus" 18 %} Story</a>
+        <a class="btn btn--primary btn--arrow" href="{% url 'posts:create' %}" data-modal-url="{% url 'posts:create' %}">Publier <span class="btn__arrow">{% icon "edit" 16 %}</span></a>
+      </div>
+    {% endif %}
+  </header>
+
+  {% include "posts/_story_rail.html" %}
+
+  <div class="feed-layout">
+    <div class="feed-main">
+      {% if user.is_authenticated %}
+        <div class="composer-trigger">
+          {% include "partials/_avatar.html" with person=user %}
+          <a class="composer-trigger__input" href="{% url 'posts:create' %}" data-modal-url="{% url 'posts:create' %}">Quoi de neuf, {{ user.display_name }} ?</a>
+          <a class="icon-btn composer-trigger__icon" href="{% url 'posts:create' %}" data-modal-url="{% url 'posts:create' %}" aria-label="Publier une photo ou une vidéo">{% icon "image" 20 %}</a>
+        </div>
+      {% else %}
+        <div class="composer-trigger composer-trigger--guest">
+          <p>Rejoins MITRUN pour publier, commenter et suivre les sportifs du Cameroun.</p>
+          <a class="btn btn--primary btn--sm" href="{% url 'accounts:register' %}" data-modal-url="{% url 'accounts:register' %}">Créer un compte</a>
+        </div>
+      {% endif %}
+
+      <nav class="feed-tabs" aria-label="Onglets du fil">
+        {% for value, label in tabs %}
+          <a class="feed-tabs__item{% if value == tab %} is-active{% endif %}" href="?onglet={{ value }}"{% if value == tab %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+
+      <div class="feed-list" data-feed>
+        {% include "posts/_post_list.html" %}
+      </div>
+    </div>
+
+    <aside class="feed-aside" aria-label="Suggestions">
+      {% if suggestions %}
+        <section class="card card--surface feed-suggest" aria-labelledby="suggest-title">
+          <h2 class="card__title" id="suggest-title">À suivre</h2>
+          <ul class="feed-suggest__list" role="list">
+            {% for member in suggestions %}
+              <li class="feed-suggest__item">
+                <a class="feed-suggest__who" href="{% url 'profiles:detail' member.username %}">
+                  {% include "partials/_avatar.html" with person=member %}
+                  <span><strong>{{ member.display_name|truncatechars:22 }}</strong><small>{{ member.followers }} abonné{{ member.followers|pluralize }}</small></span>
+                </a>
+                {% include "profiles/_follow_button.html" with target=member following=False btn_size="btn--sm" %}
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+      <section class="card card--invert feed-algo" aria-labelledby="algo-title">
+        <span class="index">Pour toi</span>
+        <h2 class="card__title" id="algo-title">Un fil qui te ressemble.</h2>
+        <p>Les publications de tes abonnements et des membres avec qui tu échanges passent en premier, les plus récentes et les plus commentées aussi. Jamais deux fois le même auteur à la suite.</p>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block modals %}{% include "posts/_story_viewer.html" %}{% endblock %}

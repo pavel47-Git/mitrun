@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Vérification de reçu · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/finance.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section verify">
+  {% if receipt %}
+    <section class="verify-card{% if receipt.is_refunded %} verify-card--warning{% endif %}" aria-labelledby="verify-title">
+      <span class="verify-card__icon">{% if receipt.is_refunded %}{% icon "alert" 32 %}{% else %}{% icon "verified" 32 %}{% endif %}</span>
+      <span class="eyebrow">Vérification publique</span>
+      <h1 class="h1" id="verify-title">{% if receipt.is_refunded %}Reçu authentique, paiement remboursé{% else %}Reçu authentique{% endif %}</h1>
+      <p class="lead">Ce reçu a bien été émis par MITRUN. Les informations ci-dessous proviennent de nos registres.</p>
+      <dl class="verify-card__rows">
+        <div><dt>Numéro</dt><dd>{{ receipt.number }}</dd></div>
+        <div><dt>Date</dt><dd>{{ receipt.issued_at|date:"d/m/Y à H:i" }}</dd></div>
+        <div><dt>Objet</dt><dd>{{ receipt.object_label }}</dd></div>
+        <div><dt>Montant</dt><dd>{{ receipt.amount|xaf }}</dd></div>
+        <div><dt>Payeur</dt><dd>{{ receipt.payment.payer.username|slice:":1" }}•••{{ receipt.payment.payer.username|slice:"-1:" }}</dd></div>
+        <div><dt>Bénéficiaire</dt><dd>{% if receipt.payment.beneficiary %}{{ receipt.payment.beneficiary.display_name }}{% else %}MITRUN{% endif %}</dd></div>
+        <div><dt>Statut</dt><dd>{% if receipt.is_refunded %}Remboursé{% else %}Payé{% endif %}</dd></div>
+      </dl>
+    </section>
+  {% else %}
+    <section class="verify-card verify-card--danger" aria-labelledby="verify-title">
+      <span class="verify-card__icon">{% icon "close" 32 %}</span>
+      <span class="eyebrow">Vérification publique</span>
+      <h1 class="h1" id="verify-title">Reçu introuvable</h1>
+      <p class="lead">Ce lien ne correspond à aucun reçu émis par MITRUN. Méfiez-vous de ce document.</p>
+      <a class="btn btn--primary" href="{% url 'finance:receipt_lookup' %}">Vérifier avec le numéro et le code</a>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

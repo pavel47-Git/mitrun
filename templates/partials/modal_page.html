@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load static %}
+{# Affiche le contenu d'une fenêtre en pleine page (lien ouvert sans JavaScript ou dans un nouvel onglet). #}
+{% block title %}{{ page_title|default:"MITRUN" }} · MITRUN{% endblock %}
+{% block extra_css %}{% for sheet in extra_sheets %}<link rel="stylesheet" href="{% static sheet %}">{% endfor %}{% endblock %}
+{% block content %}
+<div class="container section modal-page">
+  <div class="modal-page__panel card card--surface">
+    {% include panel_template %}
+  </div>
+</div>
+{% endblock %}

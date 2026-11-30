@@ -1,0 +1,53 @@
+{% load mitrun_tags posts_tags messaging_tags %}
+{# Un message du chat. Paramètres : m, conversation, read_upto, edit_seconds. #}
+{% is_read m read_upto as read %}
+<article class="msg{% if m.sender_id == user.pk %} msg--mine{% endif %}" id="m-{{ m.pk }}" data-message="{{ m.pk }}" data-day="{{ m.created_at|date:'Y-m-d' }}" data-created="{{ m.created_at|date:'c' }}" data-created-ts="{{ m.created_at|date:'U' }}" data-author-name="{{ m.sender.display_name }}" data-preview="{{ m.preview }}"{% if m.sender_id == user.pk and m.text %} data-editable data-edit-url="{% url 'messaging:edit' m.pk %}" data-text="{{ m.text }}"{% endif %}>
+  {% if m.sender_id != user.pk and not conversation.is_direct %}
+    <a class="msg__avatar" href="{% url 'profiles:detail' m.sender.username %}" tabindex="-1" aria-hidden="true">{% include "partials/_avatar.html" with person=m.sender avatar_class="avatar--sm" %}</a>
+  {% endif %}
+  <div class="msg__bubble">
+    {% if m.sender_id != user.pk and not conversation.is_direct %}
+      <a class="msg__sender" href="{% url 'profiles:detail' m.sender.username %}">{{ m.sender.display_name }}</a>
+    {% endif %}
+    {% if m.reply_to %}
+      <a class="msg__quote" href="#m-{{ m.reply_to.pk }}" data-jump="m-{{ m.reply_to.pk }}">
+        <strong>{% if m.reply_to.sender_id == user.pk %}Toi{% else %}{{ m.reply_to.sender.display_name }}{% endif %}</strong>
+        <span>{{ m.reply_to.preview }}</span>
+      </a>
+    {% endif %}
+
+    {% if m.kind == "image" %}
+      <a class="msg__media" href="{{ m.attachment.url }}" target="_blank" rel="noopener"><img src="{{ m.attachment.url }}" alt="Photo envoyée par {{ m.sender.display_name }}" loading="lazy" decoding="async"></a>
+    {% elif m.kind == "video" %}
+      <video class="msg__media msg__video" src="{{ m.attachment.url }}" controls preload="metadata" playsinline></video>
+    {% elif m.kind == "pdf" %}
+      <a class="msg__file" href="{{ m.attachment.url }}" target="_blank" rel="noopener">
+        <span class="msg__file-icon">{% icon "file" 22 %}</span>
+        <span class="msg__file-body"><strong>{{ m.attachment_name|default:"Document PDF" }}</strong><small>PDF · {{ m.attachment_size|filesize_fr }}</small></span>
+      </a>
+    {% elif m.kind == "voice" %}
+      <div class="voice" data-voice>
+        <button class="voice__play" type="button" aria-label="Écouter le message vocal" data-voice-play>{% icon "play" 18 %}</button>
+        <span class="voice__track" data-voice-track><span class="voice__bar" data-voice-bar></span></span>
+        <span class="voice__time" data-voice-time>{{ m.duration|clock }}</span>
+        <audio src="{{ m.attachment.url }}" preload="metadata" data-voice-audio></audio>
+      </div>
+    {% endif %}
+
+    {% if m.text %}<p class="msg__text" data-msg-text>{{ m.text|rich_text }}</p>{% endif %}
+
+    <footer class="msg__meta">
+      {% if m.edited_at %}<span class="msg__edited">modifié</span>{% endif %}
+      <time datetime="{{ m.created_at|date:'c' }}">{{ m.created_at|time:"H:i" }}</time>
+      {% if m.sender_id == user.pk and conversation.is_direct %}
+        <span class="msg__ticks{% if read %} is-read{% endif %}" data-ticks aria-label="{% if read %}Lu{% else %}Envoyé{% endif %}">{% if read %}✓✓{% else %}✓{% endif %}</span>
+      {% endif %}
+    </footer>
+  </div>
+  <div class="msg__actions">
+    <button class="icon-btn msg__action" type="button" aria-label="Répondre à ce message" data-msg-reply>{% icon "reply" 16 %}</button>
+    {% if m.sender_id == user.pk and m.text %}
+      <button class="icon-btn msg__action" type="button" aria-label="Modifier ce message" data-msg-edit>{% icon "edit" 16 %}</button>
+    {% endif %}
+  </div>
+</article>

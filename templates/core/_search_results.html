@@ -1,0 +1,50 @@
+{% load mitrun_tags %}
+{# Résultats de la recherche globale, par rubrique, avec les cartes du site. Paramètres : query, sections, found, total, too_short. #}
+{% if not query %}
+  <div class="search-empty">
+    {% icon "search" 32 %}
+    <p class="h4">Que cherches-tu ?</p>
+    <div class="cluster search-suggest">
+      <a class="chip" href="?q=football">Football</a>
+      <a class="chip" href="?q=course+douala">Course à Douala</a>
+      <a class="chip" href="?q=fitness">Fitness</a>
+      <a class="chip" href="?q=chaussures">Chaussures</a>
+      <a class="chip" href="?q=natation">Natation</a>
+    </div>
+  </div>
+{% elif too_short %}
+  <div class="search-empty"><p class="h4">Tape au moins 2 caractères.</p></div>
+{% elif not total %}
+  <div class="search-empty">
+    {% icon "search" 32 %}
+    <p class="h4">Aucun résultat pour « {{ query }} »</p>
+    <p class="muted">Essaie un autre mot, une ville ou un sport.</p>
+  </div>
+{% else %}
+  <p class="search-total"><strong>{{ total }}</strong> résultat{{ total|pluralize }} pour « {{ query }} »</p>
+  <nav class="cluster search-jump" aria-label="Rubriques trouvées">
+    {% for section in found %}
+      <a class="chip" href="#rubrique-{{ section.key }}">{% icon section.icon 14 %} {{ section.title }} <span class="search-jump__count">{{ section.total }}</span></a>
+    {% endfor %}
+  </nav>
+  {% for section in found %}
+    <section class="search-section" id="rubrique-{{ section.key }}" aria-labelledby="titre-{{ section.key }}">
+      <header class="search-section__head">
+        <h2 class="h3" id="titre-{{ section.key }}">{{ section.title }} <span class="muted">· {{ section.total }}</span></h2>
+        {% if section.more_url and section.total > section.items|length %}<a class="btn btn--soft btn--sm" href="{{ section.more_url }}">Tout voir {% icon "arrow-right" 14 %}</a>{% endif %}
+      </header>
+      <div class="{{ section.grid }}">
+        {% for item in section.items %}
+          {% if section.key == "coachs" %}{% include section.template with coach=item %}
+          {% elif section.key == "espaces" %}{% include section.template with facility=item %}
+          {% elif section.key == "produits" %}{% include section.template with product=item %}
+          {% elif section.key == "forfaits" %}{% include section.template with offer=item %}
+          {% elif section.key == "communautes" %}{% include section.template with community=item %}
+          {% elif section.key == "evenements" %}{% include section.template with event=item %}
+          {% elif section.key == "membres" %}{% include section.template with member=item %}
+          {% else %}{% include section.template with post=item %}{% endif %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+{% endif %}

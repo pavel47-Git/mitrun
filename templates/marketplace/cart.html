@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mon panier · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Panier</span>
+      <h1 class="h1 section-head__title">Mon panier.</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Ton panier est découpé par boutique : chaque vendeur prépare, expédie et encaisse sa commande séparément.</p>
+    </div>
+  </header>
+
+  {% if groups %}
+    <div class="cart__layout">
+      <div class="cart__groups">
+        {% for group in groups %}
+          <section class="card card--surface cart-group" aria-labelledby="cart-shop-{{ group.shop.pk }}">
+            <header class="cart-group__head">
+              <span class="tile__icon">{% icon "store" 18 %}</span>
+              <div>
+                <h2 class="card__title" id="cart-shop-{{ group.shop.pk }}"><a href="{{ group.shop.get_absolute_url }}">{{ group.shop.name }}</a></h2>
+                <p class="muted">{{ group.shop.city }} · {{ group.count }} article{{ group.count|pluralize }}</p>
+              </div>
+            </header>
+
+            <ul class="cart-lines" role="list">
+              {% for line in group.lines %}
+                <li class="cart-line{% if line.unavailable %} is-unavailable{% endif %}">
+                  <a class="cart-line__thumb" href="{{ line.product.get_absolute_url }}"><img src="{{ line.product.photo.url }}" alt="" width="96" height="96" loading="lazy"></a>
+                  <div class="cart-line__main">
+                    <p class="cart-line__name"><a href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a></p>
+                    <p class="cart-line__meta">{{ line.product.category_label }} · {{ line.product.get_condition_display }} · {{ line.product.price|xaf }} l'unité</p>
+                    {% if line.unavailable %}
+                      <p class="cart-line__warn">{% icon "alert" 14 %} {% if line.product.stock == 0 %}Rupture de stock{% else %}Plus proposé à la vente{% endif %} : non inclus dans la commande.</p>
+                    {% elif line.too_many %}
+                      <p class="cart-line__warn">{% icon "alert" 14 %} Il n'en reste que {{ line.product.stock }} : la quantité sera ajustée.</p>
+                    {% endif %}
+                  </div>
+                  <div class="cart-line__side">
+                    {% if not line.unavailable %}
+                      <form class="cart-line__qty" method="post" action="{% url 'marketplace:cart_update' line.pk %}" data-autosubmit>
+                        {% csrf_token %}
+                        <label class="visually-hidden" for="qty-{{ line.pk }}">Quantité de {{ line.product.name }}</label>
+                        <input class="qty__input" id="qty-{{ line.pk }}" type="number" name="quantity" value="{{ line.quantity }}" min="0" max="{{ line.product.stock }}" inputmode="numeric">
+                        <button class="btn btn--soft btn--sm js-hide" type="submit">OK</button>
+                      </form>
+                      <p class="cart-line__total">{{ line.line_total|xaf }}</p>
+                    {% endif %}
+                    <form method="post" action="{% url 'marketplace:cart_remove' line.pk %}">
+                      {% csrf_token %}
+                      <button class="btn btn--ghost btn--sm" type="submit" aria-label="Retirer {{ line.product.name }} du panier">{% icon "close" 14 %} Retirer</button>
+                    </form>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+
+            <footer class="cart-group__foot">
+              <p class="cart-group__subtotal">Sous-total <strong>{{ group.subtotal|xaf }}</strong></p>
+              {% if group.orderable %}
+                <a class="btn btn--primary btn--arrow" href="{% url 'marketplace:checkout' %}?boutique={{ group.shop.pk }}">Commander chez {{ group.shop.name|truncatechars:24 }} <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></a>
+              {% else %}
+                <span class="muted">Aucun article disponible dans cette boutique.</span>
+              {% endif %}
+            </footer>
+          </section>
+        {% endfor %}
+      </div>
+
+      <aside class="card card--invert cart-summary" aria-labelledby="cart-summary-title">
+        <span class="index">Récapitulatif</span>
+        <h2 class="card__title" id="cart-summary-title">{{ cart_items_count }} article{{ cart_items_count|pluralize }} disponible{{ cart_items_count|pluralize }}</h2>
+        <p class="cart-summary__total"><strong>{{ cart_total|amount }}</strong> XAF</p>
+        <p class="cart-summary__text">{{ groups|length }} boutique{{ groups|length|pluralize }} : {{ groups|length }} commande{{ groups|length|pluralize }} et {{ groups|length }} paiement{{ groups|length|pluralize }}, chacun avec son reçu.</p>
+        <ul class="buy-panel__trust" role="list">
+          <li>{% icon "shield" 16 %} Mobile Money ou carte, paiement sécurisé</li>
+          <li>{% icon "check" 16 %} Annulation possible tant que la commande n'est pas expédiée</li>
+        </ul>
+        <a class="btn btn--soft btn--block" href="{% url 'marketplace:product_list' %}">{% icon "arrow-left" 16 %} Continuer mes achats</a>
+      </aside>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      {% icon "cart" 32 %}
+      <p class="h4">Ton panier est vide</p>
+      <p>Chaussures, maillots, ballons, musculation : trouve ton équipement dans la boutique.</p>
+      <a class="btn btn--primary" href="{% url 'marketplace:product_list' %}">Voir la boutique</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

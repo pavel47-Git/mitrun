@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{{ member.display_name }} (@{{ member.username }}) · MITRUN{% endblock %}
+{% block meta_description %}{% if member.profile.bio %}{{ member.profile.bio|truncatechars:160 }}{% else %}Profil MITRUN de {{ member.display_name }}.{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/offers.css' %}"><link rel="stylesheet" href="{% static 'css/social.css' %}">{% endblock %}
+
+{% block content %}
+{% with profile=member.profile %}
+<div class="container profile">
+  <section class="profile-cover on-media" aria-hidden="true">
+    {% if profile.banner %}
+      <img class="profile-cover__img" src="{{ profile.banner.url }}" alt="" decoding="async">
+    {% else %}
+      <img class="profile-cover__img photo-mono" src="{% static 'img/photos/piste.jpg' %}" alt="" decoding="async">
+    {% endif %}
+  </section>
+
+  <section class="profile-head" aria-labelledby="profile-name">
+    {% include "partials/_avatar.html" with person=member avatar_class="avatar--profile" %}
+
+    <div class="profile-head__main">
+      <div class="profile-head__id">
+        <h1 class="h1 profile-head__name" id="profile-name">{{ member.display_name }}{% if is_verified %} <span class="badge badge--verified profile-head__badge">{% icon "verified" 14 %} Vérifié</span>{% endif %}{% if is_boosted %} <span class="badge badge--boost profile-head__badge">{% icon "bolt" 14 %} Boosté</span>{% endif %}</h1>
+        <p class="profile-head__handle">@{{ member.username }}{% if member.is_staff %} · <span class="text-brand">Équipe MITRUN</span>{% endif %}</p>
+        {% if pro_profiles %}
+          <ul class="pro-badges" role="list" aria-label="Activités professionnelles validées">
+            {% for pro in pro_profiles %}
+              <li class="pro-badge">{% icon pro.icon 16 %} {{ pro.activity.label }}<span class="pro-badge__detail"> · {{ pro.headline }}</span></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+
+      <div class="profile-head__actions">
+        {% if is_owner %}
+          <a class="btn btn--ghost" href="{% url 'profiles:edit' %}">{% icon "settings" 18 %} Modifier mon profil</a>
+          <a class="btn btn--primary btn--arrow" href="{% url 'accounts:dashboard' %}">Mon espace <span class="btn__arrow">{% icon "arrow-up-right" 16 %}</span></a>
+        {% else %}
+          {% include "profiles/_follow_button.html" with target=member following=is_following %}
+          {% optional_url "messaging:start" member.username as message_url %}
+          {% if message_url %}<a class="btn btn--ghost" href="{{ message_url }}" data-requires-auth>{% icon "message" 18 %} {% if coach %}Contacter{% else %}Écrire{% endif %}</a>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div class="profile-body">
+    <aside class="profile-about">
+      <div class="card card--surface">
+        <span class="eyebrow">À propos</span>
+        {% if profile.bio %}
+          <p class="profile-about__bio">{{ profile.bio|linebreaksbr }}</p>
+        {% elif is_owner %}
+          <p class="profile-about__bio muted">Ajoute une bio pour te présenter à la communauté.</p>
+        {% endif %}
+        <ul class="profile-meta" role="list">
+          {% if profile.location %}<li>{% icon "map-pin" 18 %} {{ profile.location }}</li>{% endif %}
+          {% if profile.website %}<li>{% icon "arrow-up-right" 18 %} <a class="link" href="{{ profile.website }}" rel="nofollow noopener ugc" target="_blank">{{ profile.website|cut:"https://"|cut:"http://"|truncatechars:40 }}</a></li>{% endif %}
+          <li>{% icon "calendar" 18 %} Membre depuis {{ member.date_joined|date:"F Y" }}</li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="profile-main">
+      <div class="bento profile-stats">
+        {% for stat in stats %}
+          {% if stat.key == "posts" %}
+            <a class="card card--brand stat-card {% if stats|length == 3 %}span-4{% else %}span-6{% endif %}" href="#publications">
+              <div class="card__top"><span class="index">{{ stat.label }}</span><span class="corner">{% icon "arrow-up-right" 18 %}</span></div>
+              <span class="stat__value">{{ stat.value }}</span>
+            </a>
+          {% elif stat.key == "followers" %}
+            <a class="card stat-card {% if stats|length == 3 %}span-4{% else %}span-6{% endif %}" href="{% url 'profiles:followers' member.username %}">
+              <div class="card__top"><span class="index">{{ stat.label }}</span><span class="corner">{% icon "arrow-up-right" 18 %}</span></div>
+              <span class="stat__value" data-followers-count>{{ stat.value }}</span>
+            </a>
+          {% elif stat.key == "following" %}
+            <a class="card stat-card {% if stats|length == 3 %}span-4{% else %}span-6{% endif %}" href="{% url 'profiles:following' member.username %}">
+              <div class="card__top"><span class="index">{{ stat.label }}</span><span class="corner">{% icon "arrow-up-right" 18 %}</span></div>
+              <span class="stat__value">{{ stat.value }}</span>
+            </a>
+          {% else %}
+            <div class="card card--invert stat-card {% if stats|length == 3 %}span-4{% else %}span-6{% endif %}">
+              <div class="card__top"><span class="index">{{ stat.label }}</span></div>
+              <span class="stat__value">{{ stat.value }}</span>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% if coach %}
+        <section class="card card--surface coach-facts" aria-labelledby="coach-title">
+          <div class="card__top">
+            <h2 class="card__title" id="coach-title">{% icon "stopwatch" 20 %} Coach {{ coach.get_discipline_display|lower }}</h2>
+            {% if is_verified %}<span class="badge badge--verified">{% icon "verified" 14 %} Vérifié</span>{% endif %}
+          </div>
+          <dl class="coach-facts__grid">
+            <div><dt>Discipline</dt><dd>{{ coach.get_discipline_display }}</dd></div>
+            <div><dt>Expérience</dt><dd>{{ coach.experience_years }} an{{ coach.experience_years|pluralize }}</dd></div>
+            {% if coach.zone %}<div><dt>Zone</dt><dd>{{ coach.zone }}</dd></div>{% endif %}
+            {% if coach.city %}<div><dt>Ville</dt><dd>{{ coach.city }}</dd></div>{% endif %}
+            {% if coach.hourly_rate %}<div><dt>Tarif indicatif</dt><dd>{{ coach.hourly_rate|xaf }} / h</dd></div>{% endif %}
+          </dl>
+          {% if coach.description %}<p class="coach-facts__text">{{ coach.description|linebreaksbr }}</p>{% endif %}
+          {% if coach.links %}
+            <ul class="coach-facts__links" role="list">
+              {% for link in coach.links %}<li><a class="link" href="{{ link }}" target="_blank" rel="noopener noreferrer nofollow">{{ link|cut:"https://"|cut:"http://"|truncatechars:40 }}</a></li>{% endfor %}
+            </ul>
+          {% endif %}
+        </section>
+
+        {% include "offers/_strip.html" %}
+        {% include "reviews/_section.html" %}
+      {% endif %}
+
+      {% include "posts/_profile_feed.html" %}
+
+      <section class="card card--surface profile-followers" aria-labelledby="followers-title">
+        <div class="card__top">
+          <h2 class="card__title" id="followers-title">Abonnés récents</h2>
+          <a class="btn btn--soft btn--sm" href="{% url 'profiles:followers' member.username %}">Tout voir</a>
+        </div>
+        {% if followers_preview %}
+          <ul class="mini-members" role="list">
+            {% for person in followers_preview %}
+              <li>
+                <a class="mini-member" href="{% url 'profiles:detail' person.username %}">
+                  {% include "partials/_avatar.html" with avatar_class="avatar--lg" %}
+                  <span class="mini-member__name">{{ person.display_name }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted">{% if is_owner %}Personne ne te suit encore. Partage ton profil pour te faire connaître.{% else %}Sois le premier à suivre {{ member.display_name }}.{% endif %}</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}
+
+{% block modals %}{% include "posts/_story_viewer.html" %}{% endblock %}

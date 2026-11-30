@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{% if community %}Modifier {{ community.name }}{% else %}Créer une communauté{% endif %} · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <a class="eyebrow" href="{% if community %}{{ community.get_absolute_url }}{% else %}{% url 'communities:list' %}{% endif %}">{% if community %}{{ community.name }}{% else %}Communautés{% endif %}</a>
+      <h1 class="h1 section-head__title">{% if community %}Modifier la communauté{% else %}Créer une communauté{% endif %}</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Une photo carrée obligatoire, une bannière panoramique si tu veux. Publique : on rejoint en un clic. Privée : tu valides chaque membre.</p>
+    </div>
+  </header>
+
+  <form class="profile-edit__grid" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <section class="card card--surface media-editor" aria-labelledby="media-title">
+      <h2 class="card__title" id="media-title">Photo et bannière</h2>
+      <div class="media-editor__banner on-media">
+        {% if community and community.banner %}
+          <img id="community-banner-preview" src="{{ community.banner.url }}" alt="Aperçu de la bannière">
+        {% else %}
+          <img id="community-banner-preview" class="photo-mono" src="{% static 'img/photos/communaute.jpg' %}" alt="Bannière par défaut">
+        {% endif %}
+        <label class="btn btn--soft btn--sm media-editor__change" for="{{ form.banner.id_for_label }}">{% icon "plus" 16 %} Bannière (3:1)</label>
+      </div>
+      <div class="media-editor__avatar-row">
+        <span class="community-photo-edit">
+          {% if community and community.photo %}
+            <img id="community-photo-preview" src="{{ community.photo.url }}" alt="Aperçu de la photo">
+          {% else %}
+            <img id="community-photo-preview" class="is-empty" src="{% static 'img/photos/communaute.jpg' %}" alt="Aucune photo choisie">
+          {% endif %}
+        </span>
+        <div>
+          <label class="btn btn--primary btn--sm" for="{{ form.photo.id_for_label }}">{% icon "plus" 16 %} {% if community %}Changer la photo{% else %}Choisir la photo{% endif %}</label>
+          <p class="field__help">{{ form.photo.help_text }} {{ form.banner.help_text }}</p>
+        </div>
+      </div>
+      <div class="visually-hidden">{{ form.photo }}{{ form.banner }}</div>
+      {% for error in form.photo.errors %}<p class="field__errors" role="alert">{{ error }}</p>{% endfor %}
+      {% for error in form.banner.errors %}<p class="field__errors" role="alert">{{ error }}</p>{% endfor %}
+      {% if community and community.banner %}{% field form.remove_banner %}{% endif %}
+    </section>
+
+    <section class="card card--surface" aria-labelledby="info-title">
+      <h2 class="card__title" id="info-title">La communauté</h2>
+      <div class="form profile-edit__fields">
+        {% include "partials/_form_errors.html" %}
+        {% field form.name %}
+        {% field form.sport %}
+        <fieldset class="visibility-choice">
+          <legend class="field__label">{{ form.visibility.label }}</legend>
+          {% for choice in form.visibility %}
+            <label class="visibility-choice__item">
+              {{ choice.tag }}
+              <span><strong>{{ choice.choice_label }}</strong>{% if choice.data.value == "public" %}Tout le monde rejoint en un clic.{% else %}Tu valides chaque demande.{% endif %}</span>
+            </label>
+          {% endfor %}
+        </fieldset>
+        {% field form.description %}
+        <div class="cluster">
+          <button class="btn btn--primary btn--lg btn--arrow" type="submit">{% if community %}Enregistrer{% else %}Créer la communauté{% endif %} <span class="btn__arrow">{% icon "check" 18 %}</span></button>
+          <a class="btn btn--soft btn--lg" href="{% if community %}{{ community.get_absolute_url }}{% else %}{% url 'communities:list' %}{% endif %}">Annuler</a>
+        </div>
+      </div>
+    </section>
+  </form>
+</div>
+{% endblock %}

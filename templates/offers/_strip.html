@@ -1,0 +1,19 @@
+{% load mitrun_tags %}
+{# Forfaits et abonnements d'un coach ou d'un espace. Paramètres : pro_offers, is_owner. #}
+{% if pro_offers or is_owner %}
+<section class="card card--surface offers-strip" id="offres" aria-labelledby="offers-strip-title">
+  <div class="card__top">
+    <h2 class="card__title" id="offers-strip-title">{% icon "bolt" 20 %} Forfaits et abonnements</h2>
+    {% if is_owner %}<a class="btn btn--soft btn--sm" href="{% url 'offers:mine' %}">Gérer mes offres</a>{% endif %}
+  </div>
+  {% if pro_offers %}
+    <div class="offers-strip__list">
+      {% for offer in pro_offers %}
+        {% include "offers/_offer_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">Aucune offre proposée pour l'instant. Crée un forfait ou un abonnement depuis « Mes offres ».</p>
+  {% endif %}
+</section>
+{% endif %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mes produits · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <a class="eyebrow" href="{% url 'marketplace:my_shop' %}">{{ shop.name }}</a>
+      <h1 class="h1 section-head__title">Mes produits</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Masque un produit en un clic sans le supprimer. À stock 0, il s'affiche « Rupture de stock » et ne peut plus être acheté.</p>
+      <div class="cluster">
+        <a class="btn btn--primary btn--sm btn--arrow" href="{% url 'marketplace:product_create' %}">Nouveau produit <span class="btn__arrow">{% icon "plus" 14 %}</span></a>
+        <a class="btn btn--soft btn--sm" href="{% url 'marketplace:orders_received' %}">Commandes reçues</a>
+      </div>
+    </div>
+  </header>
+
+  {% if products %}
+    <ul class="manage-list" role="list">
+      {% for product in products %}
+        <li class="manage-row product-row">
+          <img class="product-row__thumb" src="{{ product.photo.url }}" alt="" width="72" height="72" loading="lazy">
+          <div class="manage-row__main">
+            <p class="manage-row__title"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></p>
+            <p class="manage-row__meta">{{ product.category_label }} · {{ product.get_condition_display }} · {{ product.price|xaf }} · {{ product.extra|add:1 }} photo{{ product.extra|add:1|pluralize }} · {{ product.sold_count }} vendu{{ product.sold_count|pluralize }}</p>
+          </div>
+          <span class="stock {% if product.stock == 0 %}stock--out{% elif product.stock <= 3 %}stock--low{% else %}stock--ok{% endif %}">{% if product.stock == 0 %}Rupture de stock{% else %}{{ product.stock }} en stock{% endif %}</span>
+          <span class="badge {% if product.is_visible %}badge--verified{% else %}badge--neutral{% endif %}">{% if product.is_visible %}Visible{% else %}Masqué{% endif %}</span>
+          <div class="manage-row__actions">
+            <a class="btn btn--soft btn--sm" href="{% url 'marketplace:product_edit' product.pk %}">Modifier</a>
+            <form method="post" action="{% url 'marketplace:product_toggle' product.pk %}">
+              {% csrf_token %}
+              <button class="btn btn--sm {% if product.is_visible %}btn--ghost{% else %}btn--primary{% endif %}" type="submit">{% if product.is_visible %}Masquer{% else %}Afficher{% endif %}</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state">
+      {% icon "store" 32 %}
+      <p class="h4">Aucun produit pour l'instant</p>
+      <p>Une photo carrée, une catégorie, l'état, le prix et le stock : ton produit est en ligne en une minute.</p>
+      <a class="btn btn--primary" href="{% url 'marketplace:product_create' %}">Ajouter mon premier produit</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

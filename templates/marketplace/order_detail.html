@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Commande {{ order.reference }} · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <a class="eyebrow" href="{% if is_seller %}{% url 'marketplace:orders_received' %}{% else %}{% url 'marketplace:my_orders' %}{% endif %}">{% if is_seller %}Commandes reçues{% else %}Mes commandes{% endif %}</a>
+      <h1 class="h1 section-head__title">{{ order.reference }}</h1>
+      <p class="muted">Passée le {{ order.created_at|date:"j F Y à H:i" }} chez <a class="link" href="{{ order.shop.get_absolute_url }}">{{ order.shop.name }}</a>{% if is_seller %} par @{{ order.buyer.username }}{% endif %}</p>
+    </div>
+    <div class="section-head__aside">
+      {% include "marketplace/_order_status.html" %}
+    </div>
+  </header>
+
+  <div class="order__layout">
+    <div class="order__main">
+      {% if order.status == "cancelled" or order.status == "refunded" %}
+        <section class="card order-banner order-banner--closed" aria-label="Commande annulée">
+          {% icon "alert" 20 %}
+          <div>
+            <p class="card__title">{{ order.get_status_display }}{% if order.cancelled_by %} · par {{ order.get_cancelled_by_display|lower }}{% endif %}</p>
+            <p>{% if order.cancel_reason %}{{ order.cancel_reason }}{% endif %}{% if order.status == "refunded" %} Le montant payé est intégralement remboursé.{% endif %}</p>
+          </div>
+        </section>
+      {% elif order.status == "pending" %}
+        <section class="card order-banner" aria-label="Paiement en attente">
+          {% icon "info" 20 %}
+          <div>
+            <p class="card__title">En attente de paiement</p>
+            <p>Les articles sont réservés 30 minutes. Passé ce délai, la commande est annulée automatiquement.</p>
+          </div>
+          {% if is_buyer and order.payment and order.payment.is_pending %}<a class="btn btn--primary btn--sm" href="{% url 'payments:checkout' order.payment.reference %}">Payer {{ order.total|xaf }}</a>{% endif %}
+        </section>
+      {% else %}
+        <ol class="track" aria-label="Suivi de la commande">
+          {% for step in order.steps %}
+            <li class="track__step{% if step.done %} is-done{% endif %}">
+              <span class="track__dot">{% if step.done %}{% icon "check" 14 %}{% else %}{{ forloop.counter }}{% endif %}</span>
+              <span class="track__label">{{ step.label }}</span>
+              <span class="track__date">{% if step.at %}{{ step.at|date:"j M, H:i" }}{% else %}—{% endif %}</span>
+            </li>
+          {% endfor %}
+        </ol>
+        {% if order.tracking_note %}<p class="order__tracking">{% icon "info" 16 %} {{ order.tracking_note }}</p>{% endif %}
+      {% endif %}
+
+      <section class="card card--surface" aria-labelledby="items-title">
+        <h2 class="card__title" id="items-title">Articles</h2>
+        <ul class="recap-lines recap-lines--light" role="list">
+          {% for item in order.items.all %}
+            <li>
+              {% if item.product %}<img src="{{ item.product.photo.url }}" alt="" width="56" height="56" loading="lazy">{% else %}<span class="recap-lines__ph">{% icon "store" 18 %}</span>{% endif %}
+              <span class="recap-lines__name">
+                {% if item.product %}<a href="{{ item.product.get_absolute_url }}">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}
+                <small>{{ item.quantity }} × {{ item.unit_price|xaf }}</small>
+              </span>
+              <strong>{{ item.line_total|xaf }}</strong>
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="recap-total"><span>Total</span><strong>{{ order.total|amount }} XAF</strong></p>
+        {% if is_buyer and order.status == "delivered" %}
+          <p class="muted with-icon">{% icon "star" 14 %} Satisfait ? Note les produits depuis leur page, ton avis portera la mention « Client vérifié ».</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <aside class="order__aside">
+      <section class="card card--surface" aria-labelledby="delivery-title">
+        <h2 class="card__title" id="delivery-title">{% icon "map-pin" 18 %} Livraison</h2>
+        <dl class="order__facts">
+          <div><dt>Adresse</dt><dd>{{ order.address }}, {{ order.city }}</dd></div>
+          <div><dt>Téléphone</dt><dd><a class="link" href="tel:{{ order.phone|cut:' ' }}">{{ order.phone }}</a></dd></div>
+          {% if order.note %}<div><dt>Note</dt><dd>« {{ order.note }} »</dd></div>{% endif %}
+          {% if is_buyer %}<div><dt>Boutique</dt><dd>{{ order.shop.name }} · <a class="link" href="tel:{{ order.shop.phone|cut:' ' }}">{{ order.shop.phone }}</a></dd></div>{% endif %}
+        </dl>
+        {% if receipt %}
+          <a class="btn btn--soft btn--block" href="{% url 'finance:receipt_detail' receipt.number %}">{% icon "shield" 16 %} Reçu {{ receipt.number }}</a>
+        {% endif %}
+      </section>
+
+      {% if is_buyer %}
+        {% if order.status == "shipped" %}
+          <section class="card card--brand order-action" aria-label="Réception">
+            <p class="card__title">Tu as reçu ta commande ?</p>
+            <form method="post" action="{% url 'marketplace:order_confirm' order.reference %}">
+              {% csrf_token %}
+              <button class="btn btn--ink btn--block" type="submit">{% icon "check" 16 %} Confirmer la réception</button>
+            </form>
+            <p class="order-action__note">Commande expédiée : elle ne peut plus être annulée ni retournée.</p>
+          </section>
+        {% elif order.buyer_can_cancel %}
+          <section class="card card--surface order-action" aria-label="Annuler la commande">
+            <p class="card__title">Annuler la commande</p>
+            <form class="form" method="post" action="{% url 'marketplace:order_cancel' order.reference %}">
+              {% csrf_token %}
+              {% field cancel_form.reason %}
+              <button class="btn btn--danger btn--sm" type="submit">{% if order.status == "paid" %}Annuler et être remboursé{% else %}Annuler la commande{% endif %}</button>
+            </form>
+          </section>
+        {% endif %}
+      {% endif %}
+
+      {% if is_seller %}
+        {% include "marketplace/_seller_actions.html" with next=request.get_full_path %}
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{{ event.title }} · {{ event.city }} · MITRUN{% endblock %}
+{% block meta_description %}{{ event.get_sport_display }} à {{ event.city }}, {{ event.starts_at|date:"j F Y" }} : {{ event.description|truncatechars:130 }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/events.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section event">
+  {% if event.status == "draft" %}
+    <p class="facility__draft">{% icon "info" 18 %} Brouillon : seul toi le vois. Publie-le depuis « Mes événements ».</p>
+  {% elif event.status == "cancelled" %}
+    <p class="event__banner event__banner--cancelled">{% icon "alert" 18 %} Événement annulé{% if event.cancel_reason %} : {{ event.cancel_reason }}{% endif %}. Les inscrits ont été remboursés.</p>
+  {% elif event.status == "finished" %}
+    <p class="event__banner">{% icon "check" 18 %} Cet événement est terminé.</p>
+  {% endif %}
+
+  <section class="event-hero on-media" aria-labelledby="event-title">
+    {% if event.cover %}
+      <img class="event-hero__img" src="{{ event.cover.url }}" alt="" decoding="async">
+    {% else %}
+      <img class="event-hero__img photo-mono" src="{% static 'img/photos/evenement.jpg' %}" alt="" decoding="async">
+    {% endif %}
+    <div class="event-hero__body">
+      <span class="event-date event-date--lg" aria-hidden="true">
+        <strong>{{ event.starts_at|date:"d" }}</strong>
+        <span>{{ event.starts_at|date:"M" }}</span>
+      </span>
+      <div>
+        <span class="glass-chip">{{ event.get_sport_display }}</span>
+        <h1 class="display event-hero__title" id="event-title">{{ event.title }}</h1>
+        <p class="event-hero__meta">{% icon "calendar" 18 %} {{ event.starts_at|date:"l j F Y · G\hi" }}{% if event.ends_at %} – {{ event.ends_at|date:"G\hi" }}{% endif %}</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="event__layout">
+    <div class="event__main">
+      <div class="bento event__facts">
+        <div class="card card--brand stat-card span-4">
+          <span class="index">Prix</span>
+          <div><span class="stat__value">{% if event.price %}{{ event.price|amount }}{% else %}0{% endif %}</span><span class="stat__label">{% if event.price %}XAF par personne{% else %}Gratuit{% endif %}</span></div>
+        </div>
+        <div class="card stat-card span-4">
+          <span class="index">Places</span>
+          <div><span class="stat__value">{{ places_left }}<small>/{{ event.capacity }}</small></span><span class="stat__label">restante{{ places_left|pluralize }}</span></div>
+        </div>
+        <div class="card card--invert stat-card span-4">
+          <span class="index">Lieu</span>
+          <div><span class="stat__value event__city">{{ event.city }}</span><span class="stat__label">{{ event.venue }}</span></div>
+        </div>
+      </div>
+
+      <section class="card card--surface" aria-labelledby="program-title">
+        <h2 class="card__title" id="program-title">Le programme</h2>
+        <p class="event__description">{{ event.description|linebreaksbr }}</p>
+        <a class="event__organizer" href="{% url 'profiles:detail' event.organizer.username %}">
+          {% include "partials/_avatar.html" with person=event.organizer avatar_class="avatar--lg" %}
+          <span><strong>{{ event.organizer.display_name }}</strong><small>Organisateur</small></span>
+          <span class="corner">{% icon "arrow-up-right" 18 %}</span>
+        </a>
+      </section>
+
+      {% if attendees %}
+        <section class="card card--surface" aria-labelledby="attendees-title">
+          <h2 class="card__title" id="attendees-title">{% icon "users" 20 %} Ils participent · {{ taken }}</h2>
+          <ul class="avatar-row" role="list">
+            {% for item in attendees %}
+              <li><a href="{% url 'profiles:detail' item.member.username %}" title="{{ item.member.display_name }}">{% include "partials/_avatar.html" with person=item.member avatar_class="avatar--lg" %}</a></li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+    </div>
+
+    <aside class="event__aside">
+      <div class="card card--surface register-card">
+        <p class="register-card__price">{% if event.price %}<strong>{{ event.price|amount }}</strong> XAF{% else %}<strong>Gratuit</strong>{% endif %}</p>
+        <div class="register-card__places">
+          <span class="places-bar places-bar--lg" aria-hidden="true"><span data-width="{{ fill_percent }}"></span></span>
+          <span>{% if places_left %}{{ places_left }} place{{ places_left|pluralize }} sur {{ event.capacity }}{% else %}Complet{% endif %}</span>
+        </div>
+
+        {% if is_owner %}
+          <a class="btn btn--primary btn--block" href="{% url 'events:registrations' event.pk %}">{% icon "users" 18 %} Gérer les inscriptions</a>
+          {% if event.status == "draft" or event.status == "published" %}<a class="btn btn--soft btn--block" href="{% url 'events:edit' event.pk %}">{% icon "edit" 18 %} Modifier</a>{% endif %}
+        {% elif registration %}
+          {% if registration.status == "confirmed" %}
+            <p class="register-card__ok">{% icon "check" 18 %} Tu es inscrit. Rappel la veille dans tes notifications.</p>
+          {% else %}
+            <p class="register-card__pending">{% icon "info" 18 %} Inscription en attente de paiement : ta place est retenue 30 minutes.</p>
+            {% if registration.payment and registration.payment.is_pending %}<a class="btn btn--primary btn--block" href="{% url 'payments:checkout' registration.payment.reference %}">Payer {{ registration.price|xaf }}</a>{% endif %}
+          {% endif %}
+          {% if can_cancel %}
+            <form method="post" action="{% url 'events:cancel_registration' registration.pk %}">
+              {% csrf_token %}
+              <button class="btn btn--ghost btn--sm btn--block" type="submit">Me désinscrire{% if registration.status == "confirmed" and registration.price %} (remboursé){% endif %}</button>
+            </form>
+          {% else %}
+            <p class="register-card__note">Moins de 24 h avant le début : contacte l'organisateur pour annuler.</p>
+          {% endif %}
+        {% elif event.status == "published" and event.is_upcoming %}
+          {% if places_left %}
+            <form method="post" action="{% url 'events:register' event.slug %}">
+              {% csrf_token %}
+              <button class="btn btn--primary btn--lg btn--block btn--arrow" type="submit" data-requires-auth>{% if event.price %}S'inscrire et payer{% else %}S'inscrire gratuitement{% endif %} <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></button>
+            </form>
+            <p class="register-card__note">{% if event.price %}MTN Mobile Money, Orange Money ou carte, reçu numéroté. {% endif %}Désinscription libre jusqu'à 24 h avant{% if event.price %}, avec remboursement{% endif %}.</p>
+          {% else %}
+            <p class="register-card__full">{% icon "alert" 18 %} Complet</p>
+          {% endif %}
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

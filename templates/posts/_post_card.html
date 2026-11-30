@@ -1,0 +1,75 @@
+{% load mitrun_tags posts_tags %}
+{# Carte d'une publication du fil. Paramètres : post (décorée par services.decorate), detail (page de la publication). #}
+<article class="post-card{% if post.sponsored %} is-sponsored{% endif %}" id="publication-{{ post.pk }}" aria-labelledby="post-{{ post.pk }}-author">
+  {% if post.is_share %}
+    <p class="post-card__shared">{% icon "repost" 14 %} <a href="{% url 'profiles:detail' post.author.username %}">{{ post.author.display_name }}</a> a repartagé</p>
+  {% endif %}
+
+  <header class="post-card__head">
+    <div class="post-card__who">
+      <a href="{% url 'profiles:detail' post.author.username %}" tabindex="-1" aria-hidden="true">{% include "partials/_avatar.html" with person=post.author %}</a>
+      <span class="post-card__id">
+        <a class="post-card__name" id="post-{{ post.pk }}-author" href="{% url 'profiles:detail' post.author.username %}">{{ post.author.display_name }}</a>
+        <span class="post-card__meta">@{{ post.author.username }} · <a href="{{ post.get_absolute_url }}"><time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|since }}</time></a>{% if post.edited_at %} · modifiée{% endif %}</span>
+      </span>
+    </div>
+    <div class="post-card__badges">
+      {% if post.sponsored %}<span class="badge badge--boost">Sponsorisé</span>{% elif post.is_offer %}<span class="badge badge--verified">Offre pro</span>{% endif %}
+      {% if post.is_hidden %}<span class="badge badge--danger">Masquée</span>{% endif %}
+    </div>
+    <div class="dropdown post-card__menu" data-dropdown>
+      <button class="icon-btn" type="button" data-dropdown-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Actions sur la publication">
+        {% icon "more" 20 %}
+      </button>
+      <div class="dropdown__menu" role="menu" data-dropdown-menu>
+        <button class="dropdown__item" role="menuitem" type="button" data-copy="{{ request.scheme }}://{{ request.get_host }}{{ post.get_absolute_url }}" data-copy-message="Lien copié.">{% icon "link" 18 %} Copier le lien</button>
+        {% if post.can_edit %}
+          <a class="dropdown__item" role="menuitem" href="{% url 'posts:edit' post.pk %}" data-modal-url="{% url 'posts:edit' post.pk %}">{% icon "edit" 18 %} Modifier</a>
+        {% endif %}
+        {% if post.can_delete %}
+          <a class="dropdown__item dropdown__item--danger" role="menuitem" href="{% url 'posts:delete' post.pk %}" data-modal-url="{% url 'posts:delete' post.pk %}">{% icon "trash" 18 %} Supprimer</a>
+        {% endif %}
+        {% if not post.can_edit %}
+          <a class="dropdown__item" role="menuitem" href="{% url 'reports:create' 'publication' post.pk %}" data-modal-url="{% url 'reports:create' 'publication' post.pk %}" data-requires-auth>{% icon "flag" 18 %} Signaler</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% if post.text %}
+    <div class="post-card__text{% if not detail and post.text|length > 420 %} is-clamped{% endif %}" data-clamp>{{ post.text|rich_text }}</div>
+    {% if not detail and post.text|length > 420 %}<button class="post-card__more" type="button" data-clamp-toggle>Voir plus</button>{% endif %}
+  {% endif %}
+
+  {% if post.is_share %}
+    {% if post.original_visible %}
+      {% include "posts/_post_embed.html" with original=post.shared_from %}
+    {% else %}
+      <p class="post-embed post-embed--gone">{% icon "info" 16 %} Cette publication n'est plus disponible.</p>
+    {% endif %}
+  {% else %}
+    {% include "posts/_post_media.html" with items=post.media.all %}
+    {% if post.cta %}{% include "posts/_offer_block.html" with cta=post.cta %}{% endif %}
+  {% endif %}
+
+  <footer class="post-card__actions">
+    <form method="post" action="{% url 'posts:like' post.pk %}" data-like>
+      {% csrf_token %}
+      <button class="post-action{% if post.liked %} is-on{% endif %}" type="submit" aria-pressed="{% if post.liked %}true{% else %}false{% endif %}" aria-label="J'aime" data-requires-auth>
+        <svg class="post-action__heart" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>
+        <span data-like-count>{{ post.like_count }}</span>
+      </button>
+    </form>
+    {% if detail %}
+      <a class="post-action" href="#commentaires">{% icon "message" 20 %} <span data-comment-count>{{ post.comment_count }}</span></a>
+    {% else %}
+      <button class="post-action" type="button" aria-expanded="false" aria-controls="comments-{{ post.pk }}" data-comments-toggle="{% url 'posts:comments' post.pk %}">{% icon "message" 20 %} <span data-comment-count>{{ post.comment_count }}</span><span class="visually-hidden"> commentaires</span></button>
+    {% endif %}
+    {% with target=post.shared_from|default:post %}
+      <a class="post-action" href="{% url 'posts:share' post.pk %}" data-modal-url="{% url 'posts:share' post.pk %}" data-requires-auth aria-label="Partager">{% icon "repost" 20 %} <span>{{ target.share_count }}</span></a>
+    {% endwith %}
+    <button class="post-action post-action--end" type="button" data-copy="{{ request.scheme }}://{{ request.get_host }}{{ post.get_absolute_url }}" data-copy-message="Lien copié." aria-label="Copier le lien">{% icon "share" 18 %}<span class="hide-mobile"> Copier le lien</span></button>
+  </footer>
+
+  {% if not detail %}<div class="post-card__comments" id="comments-{{ post.pk }}" data-comments-panel hidden></div>{% endif %}
+</article>

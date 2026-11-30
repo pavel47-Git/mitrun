@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mes réservations · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Réservations</span>
+      <h1 class="h1 section-head__title">Mes réservations</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Annulation gratuite jusqu'à 24 h avant le créneau, avec remboursement automatique. Ensuite, seul le gestionnaire peut annuler.</p>
+      <nav class="cluster" aria-label="Filtrer">
+        <a class="chip{% if tab != 'historique' %} is-active{% endif %}" href="?vue=a-venir">À venir</a>
+        <a class="chip{% if tab == 'historique' %} is-active{% endif %}" href="?vue=historique">Historique</a>
+      </nav>
+    </div>
+  </header>
+
+  {% if page.object_list %}
+    <ul class="booking-list" role="list">
+      {% for booking in page.object_list %}
+        <li class="booking-row">
+          <div class="booking-row__date">
+            <span>{{ booking.start_at|date:"D" }}</span>
+            <strong>{{ booking.start_at|date:"d" }}</strong>
+            <span>{{ booking.start_at|date:"M" }}</span>
+          </div>
+          <div class="booking-row__main">
+            <p class="booking-row__title"><a href="{{ booking.facility.get_absolute_url }}">{{ booking.facility.name }}</a></p>
+            <p class="booking-row__meta">{{ booking.start_at|time:"H:i" }} – {{ booking.end_at|time:"H:i" }} · {{ booking.hours }} h · {{ booking.price|xaf }}</p>
+            {% if booking.manager_message %}<p class="booking-row__msg">« {{ booking.manager_message }} »</p>{% endif %}
+          </div>
+          <span class="badge {% if booking.status == 'confirmed' %}badge--verified{% elif booking.status == 'pending' %}badge--booked{% elif booking.status == 'completed' %}badge--neutral{% else %}badge--danger{% endif %}">
+            {% if booking.status == "pending" and not booking.is_paid %}À payer{% elif booking.status == "pending" %}Payée · en attente{% else %}{{ booking.get_status_display }}{% endif %}
+          </span>
+          <div class="booking-row__actions">
+            {% if booking.status == "pending" and not booking.is_paid and booking.payment %}
+              <a class="btn btn--primary btn--sm" href="{% url 'payments:checkout' booking.payment.reference %}">Payer</a>
+            {% endif %}
+            {% if booking.payment.receipt %}
+              <a class="btn btn--soft btn--sm" href="{% url 'finance:receipt_detail' booking.payment.receipt.number %}">Reçu</a>
+            {% endif %}
+            {% if booking.is_open %}
+              {% if booking.hours_before_start >= 24 %}
+                <form method="post" action="{% url 'bookings:cancel' booking.pk %}">
+                  {% csrf_token %}
+                  <button class="btn btn--ghost btn--sm" type="submit">Annuler</button>
+                </form>
+              {% else %}
+                <span class="booking-row__hint">Moins de 24 h : contacte le gestionnaire</span>
+              {% endif %}
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state">
+      {% icon "calendar" 32 %}
+      <p class="h4">{% if tab == "historique" %}Aucune réservation passée{% else %}Aucune réservation à venir{% endif %}</p>
+      <a class="btn btn--primary" href="{% url 'facilities:list' %}">Trouver un espace</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

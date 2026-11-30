@@ -1,0 +1,28 @@
+{% load static mitrun_tags %}
+{# Carte d'une communauté. Toute la carte mène à la fiche. Paramètre : community (avec member_count, my_status). #}
+<article class="community-card is-link">
+  <div class="community-card__banner on-media">
+    {% if community.banner %}
+      <img src="{{ community.banner.url }}" alt="" loading="lazy" decoding="async">
+    {% else %}
+      <img class="photo-mono" src="{{ community.photo.url }}" alt="" loading="lazy" decoding="async">
+    {% endif %}
+    <span class="glass-chip community-card__sport">{{ community.get_sport_display }}</span>
+    {% if community.is_private %}<span class="glass-chip community-card__private">{% icon "shield" 14 %} Privée</span>{% endif %}
+  </div>
+  <div class="community-card__body">
+    <img class="community-card__photo" src="{{ community.photo.url }}" alt="" width="72" height="72" loading="lazy">
+    <h3 class="community-card__name"><a class="card__link" href="{{ community.get_absolute_url }}">{{ community.name }}</a></h3>
+    <p class="community-card__text">{{ community.description|truncatechars:110 }}</p>
+    <div class="community-card__foot">
+      <span class="community-card__count">{% icon "users" 16 %} {{ community.member_count }} membre{{ community.member_count|pluralize }}</span>
+      {% if community.my_status == "active" %}
+        <span class="badge badge--verified">Membre</span>
+      {% elif community.my_status == "pending" %}
+        <span class="badge badge--booked">Demande envoyée</span>
+      {% else %}
+        <span class="btn btn--primary btn--sm">{% if community.is_private %}Demander{% else %}Rejoindre{% endif %}</span>
+      {% endif %}
+    </div>
+  </div>
+</article>

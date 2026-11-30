@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Découvrir Mitrun · L'écosystème du sport au Cameroun{% endblock %}
+{% block meta_description %}L'idée de MITRUN, ses auteurs, ce que propose la plateforme, les bienfaits du sport et un modèle où seuls les professionnels paient, quand MITRUN leur rapporte.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home.css' %}"><link rel="stylesheet" href="{% static 'css/about.css' %}">{% endblock %}
+
+{% block content %}
+{# Héros #}
+<section class="container section about-hero" aria-labelledby="about-title">
+  <div class="about-hero__copy" data-reveal>
+    <span class="pill">{% include "partials/_logo_mark.html" %} Découvrir Mitrun</span>
+    <h1 class="display about-hero__title" id="about-title">Le sport camerounais,<br><span class="mark">réuni.</span></h1>
+    <p class="lead">Coachs, espaces, boutique, communautés, événements et fil social : une seule plateforme pour pratiquer, progresser et vivre de son sport.</p>
+  </div>
+  <figure class="about-hero__photo on-media" data-reveal data-reveal-delay="1">
+    <img class="photo-mono" src="{% site_asset 'about_photo' 'img/photos/communaute.jpg' %}" alt="Des jeunes jouent au football sur un terrain de sable" loading="eager" decoding="async">
+    <figcaption class="glass-chip">Fait au Cameroun, pour le Cameroun</figcaption>
+  </figure>
+</section>
+
+{# L'idée #}
+<section class="container section about-story" aria-labelledby="story-title">
+  <header class="section-head">
+    <div data-reveal>
+      <span class="eyebrow">01 / L'idée</span>
+      <h2 class="h1 section-head__title" id="story-title">Pourquoi<br><span class="muted">MITRUN ?</span></h2>
+    </div>
+  </header>
+  <div class="about-story__text" data-reveal>
+    {% for paragraph in story %}<p>{{ paragraph|linebreaksbr }}</p>{% endfor %}
+  </div>
+</section>
+
+{# Les auteurs #}
+{% if authors %}
+  <section class="container section" aria-labelledby="authors-title">
+    <header class="section-head">
+      <div data-reveal>
+        <span class="eyebrow">02 / Les auteurs</span>
+        <h2 class="h1 section-head__title" id="authors-title">Qui est<br><span class="muted">derrière ?</span></h2>
+      </div>
+    </header>
+    <ul class="about-authors" role="list">
+      {% for author in authors %}
+        <li class="card card--surface about-author" data-reveal data-reveal-delay="{{ forloop.counter0 }}">
+          <span class="about-author__initial" aria-hidden="true">{{ author.name|slice:":1" }}</span>
+          <p class="card__title">{{ author.name }}</p>
+          {% if author.role %}<p class="muted">{{ author.role }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
+{# Ce que propose le site #}
+<section class="container section" aria-labelledby="features-title">
+  <header class="section-head">
+    <div data-reveal>
+      <span class="eyebrow">03 / La plateforme</span>
+      <h2 class="h1 section-head__title" id="features-title">Tout ton sport,<br><span class="muted">au même endroit.</span></h2>
+    </div>
+  </header>
+  <div class="about-features">
+    {% for icon_name, title, text in features %}
+      <article class="card {% cycle 'card--surface' 'card--brand' 'card--surface' 'card--invert' 'card--surface' 'card--surface' %} about-feature" data-reveal data-reveal-delay="{{ forloop.counter0 }}">
+        <span class="tile__icon">{% icon icon_name 22 %}</span>
+        <h3 class="card__title">{{ title }}</h3>
+        <p class="card__text">{{ text }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# Les bienfaits du sport #}
+<section class="container section" aria-labelledby="benefits-title">
+  <header class="section-head">
+    <div data-reveal>
+      <span class="eyebrow">04 / Les bienfaits</span>
+      <h2 class="h1 section-head__title" id="benefits-title">Bouger,<br><span class="muted">ça change tout.</span></h2>
+    </div>
+    <div class="section-head__aside" data-reveal data-reveal-delay="1">
+      <p>L'Organisation mondiale de la santé recommande au moins 150 minutes d'activité modérée par semaine pour un adulte.</p>
+    </div>
+  </header>
+  <ul class="about-benefits" role="list">
+    {% for icon_name, title, text in benefits %}
+      <li class="about-benefit" data-reveal data-reveal-delay="{{ forloop.counter0 }}">
+        <span class="about-benefit__icon">{% icon icon_name 22 %}</span>
+        <div>
+          <p class="card__title">{{ title }}</p>
+          <p class="muted">{{ text }}</p>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{# Le modèle social et économique #}
+<section class="container section" id="modele" aria-labelledby="model-title">
+  <header class="section-head">
+    <div data-reveal>
+      <span class="eyebrow">05 / Le modèle</span>
+      <h2 class="h1 section-head__title" id="model-title">Gratuit pour les sportifs.<br><span class="muted">Juste pour les pros.</span></h2>
+    </div>
+    <div class="section-head__aside" data-reveal data-reveal-delay="1">
+      <p>Ce sont les professionnels qui financent la plateforme, et seulement quand elle leur rapporte. Tous les montants sont en XAF, arrondis à l'unité.</p>
+    </div>
+  </header>
+  <div class="bento about-model">
+    <div class="card card--brand stat-card span-4" data-reveal>
+      <span class="index">Commission</span>
+      <div><span class="stat__value">{{ platform.commission_rate|floatformat:"0" }} %</span><span class="stat__label">sur chaque transaction d'un pro, après la période offerte</span></div>
+    </div>
+    <div class="card card--surface stat-card span-4" data-reveal data-reveal-delay="1">
+      <span class="index">Démarrage offert</span>
+      <div><span class="stat__value">{{ platform.shop_free_sales }}</span><span class="stat__label">ventes sans commission pour chaque boutique · {{ platform.coach_free_visits }} visites pour un coach ou un espace</span></div>
+    </div>
+    <div class="card card--invert stat-card span-4" data-reveal data-reveal-delay="2">
+      <span class="index">Sportifs</span>
+      <div><span class="stat__value">0 XAF</span><span class="stat__label">l'inscription et l'usage sont gratuits</span></div>
+    </div>
+    <div class="card card--surface stat-card span-4" data-reveal>
+      <span class="index">Booster</span>
+      <div><span class="stat__value">{{ platform.booster_price|amount }}</span><span class="stat__label">XAF / {{ platform.month_days }} jours pour passer en tête des résultats</span></div>
+    </div>
+    <div class="card card--surface stat-card span-4" data-reveal data-reveal-delay="1">
+      <span class="index">Badge Vérifié</span>
+      <div><span class="stat__value">{{ platform.verified_price|amount }}</span><span class="stat__label">XAF / {{ platform.month_days }} jours après contrôle par l'équipe</span></div>
+    </div>
+    <div class="card card--brand stat-card span-4" data-reveal data-reveal-delay="2">
+      <span class="index">Parrainage</span>
+      <div><span class="stat__value">{{ platform.referral_rate|floatformat:"0" }} %</span><span class="stat__label">de la première transaction du filleul, jusqu'à {{ platform.referral_cap|amount }} XAF</span></div>
+    </div>
+  </div>
+</section>
+
+{# Compteurs #}
+<section class="container section" aria-labelledby="counters-title">
+  <h2 class="visually-hidden" id="counters-title">MITRUN en chiffres</h2>
+  <ul class="about-counters" role="list">
+    {% for counter in counters %}
+      <li data-reveal data-reveal-delay="{{ forloop.counter0 }}">
+        <span class="stat__value" data-count-to="{{ counter.value }}">{{ counter.value }}</span>
+        <span class="stat__label">{{ counter.label }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

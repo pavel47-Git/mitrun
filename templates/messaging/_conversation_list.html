@@ -1,0 +1,25 @@
+{% load mitrun_tags messaging_tags %}
+{# Liste des discussions (privées et communautés). Paramètres : conversations, active. #}
+{% for c in conversations %}
+  <li>
+    <a class="chat-item{% if active and active.pk == c.pk %} is-active{% endif %}{% if c.unread %} is-unread{% endif %}" href="{{ c.get_absolute_url }}" data-chat-item data-search="{{ c.title|lower }} {{ c.subtitle|lower }}"{% if active and active.pk == c.pk %} aria-current="page"{% endif %}>
+      {% if c.is_direct %}
+        {% include "partials/_avatar.html" with person=c.other avatar_class="avatar--lg" %}
+      {% else %}
+        <img class="chat-item__photo" src="{{ c.community.photo.url }}" alt="" width="48" height="48" loading="lazy">
+      {% endif %}
+      <span class="chat-item__body">
+        <span class="chat-item__top">
+          <strong class="chat-item__title">{{ c.title }}</strong>
+          <time class="chat-item__time">{{ c.last_message_at|short_time }}</time>
+        </span>
+        <span class="chat-item__bottom">
+          <span class="chat-item__preview">{% if c.last %}{% if c.last.sender_id == user.pk %}Toi : {% elif not c.is_direct %}{{ c.last.sender.display_name }} : {% endif %}{{ c.last.preview }}{% elif c.is_direct %}Nouvelle discussion{% else %}{% icon "users" 12 %} Chat de la communauté{% endif %}</span>
+          {% if c.unread %}<span class="chat-item__badge" aria-label="{{ c.unread }} non lu{{ c.unread|pluralize }}">{{ c.unread }}</span>{% endif %}
+        </span>
+      </span>
+    </a>
+  </li>
+{% empty %}
+  <li class="chat-list__empty">Aucune discussion. Écris à un membre depuis son profil ou rejoins une communauté.</li>
+{% endfor %}

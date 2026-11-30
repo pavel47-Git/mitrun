@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+
+{% block title %}Accès refusé · MITRUN{% endblock %}
+
+{% block content %}
+{% include "partials/_error.html" with code="403" title="Accès refusé" text="Vous n'avez pas les droits nécessaires pour cette action, ou votre session a expiré. Rechargez la page puis réessayez." %}
+{% endblock %}

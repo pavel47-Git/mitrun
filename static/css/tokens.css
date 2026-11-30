@@ -1,0 +1,119 @@
+/* ==========================================================================
+   MITRUN — jetons de design
+   Toutes les couleurs du site sont définies ici (mode sombre, par défaut)
+   et dans theme-light.css (mode clair). Aucune couleur en dur ailleurs.
+   Les blocs posés sur une photo ou une vidéo portent la classe .on-media
+   et gardent toujours les couleurs sombres.
+   ========================================================================== */
+
+:root,
+.on-media {
+  color-scheme: dark;
+
+  --c-bg: #050505;
+  --c-surface: #0f120f;
+  --c-surface-2: #161a16;
+  --c-surface-3: #20251f;
+  --c-ghost: #131713;
+  --c-border: rgb(244 246 242 / 0.07);
+  --c-border-strong: rgb(244 246 242 / 0.16);
+
+  --c-text: #f4f6f2;
+  --c-text-2: #8c958a;
+  --c-text-3: #5f675d;
+
+  --c-brand: #b8ff4f;
+  --c-brand-hover: #a8f23a;
+  --c-brand-ink: #0b0f06;
+  --c-brand-text: #b8ff4f;
+  --c-brand-soft: rgb(184 255 79 / 0.12);
+  --c-brand-glow: rgb(184 255 79 / 0.35);
+
+  --c-danger: #ff6b6b;
+  --c-danger-soft: rgb(255 107 107 / 0.14);
+  --c-booked: #ff9f1c;
+  --c-booked-soft: rgb(255 159 28 / 0.16);
+  --c-info: #8fd0ff;
+  --c-info-soft: rgb(143 208 255 / 0.14);
+  /* Accents secondaires des tableaux de bord : ambre et violet pour hiérarchiser les catégories */
+  --c-amber: #ffb547;
+  --c-amber-soft: rgb(255 181 71 / 0.14);
+  --c-violet: #a78bfa;
+  --c-violet-soft: rgb(167 139 250 / 0.16);
+
+  --c-scrim: rgb(5 5 5 / 0.72);
+  --c-glass: rgb(15 18 15 / 0.7);
+  --c-glass-border: rgb(244 246 242 / 0.1);
+  --c-invert-bg: #f4f6f2;
+  --c-invert-text: #050505;
+  --c-media-fade: linear-gradient(180deg, rgb(5 5 5 / 0) 35%, rgb(5 5 5 / 0.92) 100%);
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.45);
+  --shadow-2: 0 14px 34px -14px rgb(0 0 0 / 0.7);
+  --shadow-3: 0 34px 90px -24px rgb(0 0 0 / 0.85);
+}
+
+:root {
+  /* Typographie : Archivo, graisses 100 à 900, largeur variable */
+  --font-sans: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --stretch-condensed: 68%;
+  --stretch-semi: 84%;
+  --stretch-normal: 100%;
+  --stretch-wide: 115%;
+
+  --fs-2xs: 0.6875rem;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-h4: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --fs-h3: clamp(1.625rem, 1.3rem + 1.3vw, 2.5rem);
+  --fs-h2: clamp(2.25rem, 1.5rem + 3vw, 4.25rem);
+  --fs-h1: clamp(3rem, 1.6rem + 6vw, 7.75rem);
+  --fs-mega: clamp(4.5rem, 1rem + 14vw, 15rem);
+
+  --lh-tight: 0.88;
+  --lh-snug: 1.15;
+  --lh-body: 1.6;
+
+  /* Arrondis généreux : 16 à 32 px, boutons en pilule */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --r-pill: 999px;
+
+  /* Espacements (base 4 px) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+  --s-9: 56px;
+  --s-10: 72px;
+  --s-11: 96px;
+  --s-12: 128px;
+
+  --container: 1320px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-h: 72px;
+  --section-y: clamp(56px, 8vw, 112px);
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 150ms;
+  --dur: 260ms;
+  --dur-slow: 640ms;
+
+  --z-back: 40;
+  --z-header: 50;
+  --z-dropdown: 55;
+  --z-drawer: 60;
+  --z-modal: 80;
+  --z-toast: 90;
+}

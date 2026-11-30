@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Paiement sécurisé · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/finance.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section pay">
+  {% include "payments/_summary.html" with step=2 %}
+
+  <section class="gateway" aria-labelledby="gateway-title">
+    <header class="gateway__bar">
+      <span>{% icon "shield" 18 %} Passerelle de paiement sécurisée</span>
+      <span class="badge badge--neutral">Simulation</span>
+    </header>
+    <div class="gateway__body">
+      <span class="gateway__method gateway__method--{{ method.2 }}">{% icon "phone" 18 %} {{ payment.get_method_display }}{% if payment.masked_phone %} · {{ payment.masked_phone }}{% endif %}</span>
+      <h1 class="gateway__amount" id="gateway-title">{{ payment.amount|xaf }}</h1>
+      <p class="gateway__object">{{ payment.description }}</p>
+      {% if payment.is_mobile_money %}
+        <p class="gateway__hint">En réel, une demande de confirmation arriverait sur ton téléphone. Ici, choisis le résultat de la transaction.</p>
+      {% else %}
+        <p class="gateway__hint">En réel, ta banque te demanderait de confirmer. Ici, choisis le résultat de la transaction.</p>
+      {% endif %}
+
+      <form method="post" class="gateway__actions">
+        {% csrf_token %}
+        <button class="btn btn--primary btn--lg btn--block" type="submit" name="outcome" value="success">{% icon "check" 18 %} Paiement réussi</button>
+        <button class="btn btn--ghost btn--lg btn--block gateway__fail" type="submit" name="outcome" value="failure">{% icon "alert" 18 %} Paiement échoué</button>
+        <button class="btn btn--soft btn--lg btn--block" type="submit" name="outcome" value="cancel">Annuler</button>
+      </form>
+      <a class="gateway__back" href="{% url 'payments:checkout' payment.reference %}">{% icon "arrow-left" 16 %} Changer de moyen de paiement</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

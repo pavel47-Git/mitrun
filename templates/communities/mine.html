@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mes communautés · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Communautés</span>
+      <h1 class="h1 section-head__title">Mes communautés</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Tes groupes et tes demandes en cours. Ouvre le chat d'un groupe en un clic.</p>
+      <div class="cluster">
+        <a class="btn btn--primary btn--sm" href="{% url 'communities:create' %}">{% icon "plus" 16 %} Créer une communauté</a>
+        <a class="btn btn--soft btn--sm" href="{% url 'communities:list' %}">Explorer</a>
+      </div>
+    </div>
+  </header>
+
+  {% if memberships %}
+    <ul class="manage-list" role="list">
+      {% for item in memberships %}
+        <li class="manage-row">
+          <img class="community-thumb" src="{{ item.community.photo.url }}" alt="" width="56" height="56" loading="lazy">
+          <div class="manage-row__main">
+            <p class="manage-row__title"><a href="{{ item.community.get_absolute_url }}">{{ item.community.name }}</a></p>
+            <p class="manage-row__meta">{{ item.community.get_sport_display }} · {{ item.community.get_visibility_display }}</p>
+          </div>
+          <span class="badge {% if item.status == 'pending' %}badge--booked{% elif item.role == 'owner' %}badge--boost{% else %}badge--verified{% endif %}">{% if item.status == "pending" %}Demande envoyée{% else %}{{ item.get_role_display }}{% endif %}</span>
+          <div class="manage-row__actions">
+            {% if item.status == "active" %}
+              <a class="btn btn--primary btn--sm" href="{% url 'communities:chat' item.community.slug %}">{% icon "message" 16 %} Chat</a>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state">
+      {% icon "users" 32 %}
+      <p class="h4">Tu ne fais partie d'aucune communauté</p>
+      <a class="btn btn--primary" href="{% url 'communities:list' %}">Trouver ma communauté</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

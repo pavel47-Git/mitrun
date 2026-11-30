@@ -1,0 +1,2 @@
+{# Pastille de statut d'une commande. Paramètre : order. #}
+<span class="badge {% if order.status == 'pending' %}badge--booked{% elif order.status == 'paid' %}badge--verified{% elif order.status == 'shipped' %}badge--boost{% elif order.status == 'delivered' %}badge--neutral{% else %}badge--danger{% endif %}">{{ order.get_status_display }}</span>

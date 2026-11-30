@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Vérifier un reçu · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/finance.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section verify">
+  <section class="verify-card" aria-labelledby="lookup-title">
+    <span class="verify-card__icon">{% icon "search" 32 %}</span>
+    <span class="eyebrow">Vérification publique</span>
+    <h1 class="h1" id="lookup-title">Vérifier un reçu</h1>
+    <p class="lead">Scannez le QR code du reçu, ou saisissez son numéro et le code de vérification imprimé dessous.</p>
+    <form class="form verify-card__form" method="get" novalidate>
+      {% include "partials/_form_errors.html" %}
+      <div class="form__row">
+        {% field form.number %}
+        {% field form.code %}
+      </div>
+      <button class="btn btn--primary btn--lg btn--arrow" type="submit">Vérifier <span class="btn__arrow">{% icon "arrow-right" 18 %}</span></button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% load static mitrun_tags %}
+<div class="modal__panel" data-modal-size="split">
+  <div class="modal__visual on-media">
+    <img class="modal__visual-img photo-mono" src="{% site_asset 'auth_image' 'img/photos/auth.jpg' %}" alt="" decoding="async">
+    {% include "partials/_logo_mark.html" %}
+    <div>
+      <p class="modal__slogan">Content de<br><span class="accent">te revoir.</span></p>
+      <p class="modal__visual-text">Tes réservations, tes coachs et ta communauté t'attendent.</p>
+    </div>
+  </div>
+
+  <div class="modal__content">
+    <div class="modal__header">
+      <div>
+        <span class="eyebrow">Connexion</span>
+        <h2 class="modal__title">Se connecter</h2>
+      </div>
+      {% if in_modal %}
+        <button class="icon-btn icon-btn--soft" type="button" data-modal-close aria-label="Fermer">{% icon "close" %}</button>
+      {% endif %}
+    </div>
+    <div class="modal__body">
+      <form class="form" method="post" action="{% url 'accounts:login' %}"{% if in_modal %} data-modal-form{% endif %} novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% include "partials/_form_errors.html" %}
+        {% field form.identifier %}
+        {% field form.password %}
+        <button class="btn btn--primary btn--lg btn--block" type="submit">Se connecter</button>
+        <p class="auth-switch">
+          Pas encore membre ?
+          <a href="{{ register_url }}"{% if in_modal %} data-modal-url="{{ register_url }}"{% endif %}>Créer un compte gratuit</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>

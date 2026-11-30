@@ -1,0 +1,1 @@
+{% load static mitrun_tags %}{% site_asset "logo" as uploaded_logo %}<span class="logo-mark{% if logo_class %} {{ logo_class }}{% endif %}" aria-hidden="true"><img class="logo-mark__img" src="{% if logo_src %}{{ logo_src }}{% elif uploaded_logo %}{{ uploaded_logo }}{% else %}{% static 'img/logo-mitrun.png' %}{% endif %}" alt="" width="243" height="213" decoding="async"></span>

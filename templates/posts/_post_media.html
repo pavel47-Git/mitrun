@@ -1,0 +1,23 @@
+{# Médias d'une publication : 1 à 4 vignettes dans le fil (+N au-delà), tout sur la page de la publication. Paramètres : items, post, detail. #}
+{% if items %}
+  {% with count=items|length %}
+    <div class="post-media post-media--{% if detail %}all{% elif count >= 4 %}4{% else %}{{ count }}{% endif %}">
+      {% for item in items %}
+        {% if detail or forloop.counter <= 4 %}
+          <figure class="post-media__item">
+            {% if item.is_video %}
+              <video src="{{ item.file.url }}" controls preload="metadata" playsinline aria-label="Vidéo {{ forloop.counter }} de la publication"></video>
+            {% elif detail %}
+              <img src="{{ item.file.url }}" alt="Photo {{ forloop.counter }} de la publication de {{ post.author.display_name }}" loading="lazy" decoding="async">
+            {% else %}
+              <a href="{{ post.get_absolute_url }}" aria-label="Voir la photo {{ forloop.counter }}">
+                <img src="{{ item.file.url }}" alt="" loading="lazy" decoding="async">
+                {% if forloop.counter == 4 and count > 4 %}<span class="post-media__more">+{{ count|add:"-4" }}</span>{% endif %}
+              </a>
+            {% endif %}
+          </figure>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endwith %}
+{% endif %}

@@ -1,0 +1,193 @@
+/* ==========================================================================
+   MITRUN — Découvrir Mitrun (à propos) et Contact
+   ========================================================================== */
+
+.about-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+}
+
+.about-hero__copy {
+  display: grid;
+  gap: var(--s-5);
+  justify-items: start;
+}
+
+.about-hero__title {
+  font-size: clamp(2.6rem, 6.4vw, 5.6rem);
+}
+
+.about-hero__photo {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+}
+
+.about-hero__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about-hero__photo figcaption {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+}
+
+.about-story__text {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 68ch;
+  font-size: var(--fs-lg);
+  line-height: 1.6;
+  color: var(--c-text-2);
+}
+
+.about-story__text p:first-child::first-letter {
+  float: left;
+  margin: 6px 10px 0 0;
+  font-size: 4.2rem;
+  font-weight: 850;
+  line-height: 0.8;
+  color: var(--c-brand-text);
+}
+
+.about-authors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--s-4);
+}
+
+.about-author {
+  display: grid;
+  gap: 6px;
+}
+
+.about-author__initial {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--s-2);
+  border-radius: 20px;
+  background: var(--c-brand);
+  color: var(--c-brand-ink);
+  font-size: 1.8rem;
+  font-weight: 850;
+}
+
+.about-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.about-feature {
+  display: grid;
+  gap: var(--s-3);
+  min-height: 220px;
+  align-content: space-between;
+}
+
+.about-benefits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.about-benefit {
+  display: flex;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--c-border);
+}
+
+.about-benefit__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--c-brand-soft);
+  color: var(--c-brand-text);
+}
+
+.about-model .stat-card {
+  min-height: 190px;
+}
+
+.about-counters {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--s-4);
+  padding: var(--s-6);
+  border-radius: var(--r-xl);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+}
+
+.about-counters li {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}
+
+/* --- Contact ------------------------------------------------------------------- */
+
+.contact-page__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
+}
+
+.contact-page__aside {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.contact-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.contact-page__note {
+  font-size: var(--fs-sm);
+  opacity: 0.8;
+}
+
+@media (max-width: 960px) {
+  .about-hero,
+  .contact-page__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-counters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .about-features,
+  .about-benefits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-counters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

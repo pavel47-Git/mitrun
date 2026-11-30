@@ -1,0 +1,77 @@
+{% load mitrun_tags %}
+{% optional_url "messaging:inbox" as messages_url %}
+{% optional_url "marketplace:cart" as cart_url %}
+
+<a class="icon-btn" href="{% url 'notifications:list' %}" aria-label="Notifications" data-notif-link data-notif-count-url="{% url 'notifications:count' %}">
+  {% icon "bell" %}
+  <span class="icon-btn__badge" data-notif-badge{% if not unread_notifications %} hidden{% endif %}>{% if unread_notifications > 99 %}99+{% else %}{{ unread_notifications }}{% endif %}</span>
+</a>
+{% if messages_url %}
+  <a class="icon-btn hide-mobile" href="{{ messages_url }}" aria-label="Messages{% if unread_conversations %}, {{ unread_conversations }} discussion{{ unread_conversations|pluralize }} non lue{{ unread_conversations|pluralize }}{% endif %}" data-messages-link>
+    {% icon "message" %}
+    <span class="icon-btn__badge" data-messages-badge{% if not unread_conversations %} hidden{% endif %}>{{ unread_conversations }}</span>
+  </a>
+{% endif %}
+{% if cart_url %}
+  <a class="icon-btn" href="{{ cart_url }}" aria-label="Panier, {{ cart_count }} article{{ cart_count|pluralize }}" data-cart-open>
+    {% icon "cart" %}
+    <span class="icon-btn__badge" data-cart-badge{% if not cart_count %} hidden{% endif %}>{% if cart_count > 99 %}99+{% else %}{{ cart_count }}{% endif %}</span>
+  </a>
+{% endif %}
+
+<div class="dropdown" data-dropdown>
+  <button class="account-btn" type="button" data-dropdown-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Menu du compte">
+    {% include "partials/_avatar.html" with person=user avatar_class="avatar--sm" %}
+    <span class="account-btn__text hide-mobile">
+      <span class="account-btn__name">{{ user.display_name|truncatechars:16 }}</span>
+      {% if not user.is_personal_mode %}<span class="account-btn__mode">{{ user.get_role_display }}</span>{% endif %}
+    </span>
+    {% icon "chevron-down" 16 "hide-mobile" %}
+  </button>
+  <div class="dropdown__menu" role="menu" data-dropdown-menu>
+    <div class="dropdown__head">
+      <div class="dropdown__name">{{ user.display_name }}</div>
+      <div class="dropdown__meta">@{{ user.username }}</div>
+    </div>
+
+    {% if account_modes|length > 1 %}
+      <p class="dropdown__label">Changer de compte</p>
+      {% for mode in account_modes %}
+        <form method="post" action="{% url 'pro:switch' %}">
+          {% csrf_token %}
+          <input type="hidden" name="role" value="{{ mode.role }}">
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="dropdown__item{% if mode.active %} is-current{% endif %}" role="menuitemradio" aria-checked="{% if mode.active %}true{% else %}false{% endif %}" type="submit">
+            {% icon mode.icon 18 %} {{ mode.label }}
+            {% if mode.active %}<span class="dropdown__check">{% icon "check" 16 %}</span>{% endif %}
+          </button>
+        </form>
+      {% endfor %}
+      <hr class="dropdown__sep">
+    {% endif %}
+
+    <a class="dropdown__item" role="menuitem" href="{% url 'accounts:dashboard' %}">{% icon "grid" 18 %} Mon espace</a>
+    <a class="dropdown__item" role="menuitem" href="{% url 'profiles:detail' user.username %}">{% icon "user" 18 %} Mon profil public</a>
+    {% if messages_url %}<a class="dropdown__item" role="menuitem" href="{{ messages_url }}">{% icon "message" 18 %} Messages{% if unread_conversations %} <span class="badge badge--verified">{{ unread_conversations }}</span>{% endif %}</a>{% endif %}
+    <a class="dropdown__item" role="menuitem" href="{% url 'notifications:list' %}">{% icon "bell" 18 %} Notifications{% if unread_notifications %} <span class="badge badge--verified">{{ unread_notifications }}</span>{% endif %}</a>
+    {% optional_url "marketplace:my_orders" as orders_url %}
+    {% if orders_url %}<a class="dropdown__item" role="menuitem" href="{{ orders_url }}">{% icon "cart" 18 %} Mes commandes</a>{% endif %}
+    <a class="dropdown__item" role="menuitem" href="{% url 'finance:my_receipts' %}">{% icon "shield" 18 %} Mes reçus</a>
+    {% if account_modes|length > 1 %}
+      {% optional_url "pro_space:home" as pro_space_url %}
+      {% if pro_space_url %}<a class="dropdown__item" role="menuitem" href="{{ pro_space_url }}">{% icon "grid" 18 %} Espace pro</a>{% endif %}
+      <a class="dropdown__item" role="menuitem" href="{% url 'finance:pro_options' %}">{% icon "verified" 18 %} Booster &amp; Vérifié</a>
+    {% endif %}
+    <a class="dropdown__item" role="menuitem" href="{% url 'pro:apply' %}" data-modal-url="{% url 'pro:apply' %}">{% icon "bolt" 18 %} {% if account_modes|length > 1 %}Ajouter une activité pro{% else %}Devenir pro{% endif %}</a>
+    {% if user.is_staff %}
+      <hr class="dropdown__sep">
+      <a class="dropdown__item" role="menuitem" href="{% url 'backoffice:dashboard' %}">{% icon "shield" 18 %} Back-office</a>
+      <a class="dropdown__item" role="menuitem" href="{% url 'admin:index' %}">{% icon "settings" 18 %} Administration Django</a>
+    {% endif %}
+    <hr class="dropdown__sep">
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button class="dropdown__item dropdown__item--danger" role="menuitem" type="submit">{% icon "logout" 18 %} Se déconnecter</button>
+    </form>
+  </div>
+</div>

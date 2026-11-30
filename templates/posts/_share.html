@@ -1,0 +1,22 @@
+{% load mitrun_tags %}
+<div class="modal__panel">
+  <div class="modal__header">
+    <div>
+      <span class="eyebrow">Repartager</span>
+      <h2 class="modal__title">Partager sur ton profil</h2>
+    </div>
+    {% if in_modal %}<button class="icon-btn icon-btn--soft" type="button" data-modal-close aria-label="Fermer">{% icon "close" %}</button>{% endif %}
+  </div>
+  <div class="modal__body">
+    <form class="form" method="post" action="{% url 'posts:share' post.pk %}"{% if in_modal %} data-modal-form{% endif %} novalidate>
+      {% csrf_token %}
+      {% if error %}<p class="form__errors" role="alert">{{ error }}</p>{% endif %}
+      {% field form.text %}
+      {% include "posts/_post_embed.html" %}
+      <div class="cluster">
+        <button class="btn btn--primary" type="submit">{% icon "repost" 18 %} Repartager</button>
+        <button class="btn btn--soft" type="button" data-copy="{{ request.scheme }}://{{ request.get_host }}{{ original.get_absolute_url }}" data-copy-message="Lien copié.">{% icon "link" 18 %} Copier le lien</button>
+      </div>
+    </form>
+  </div>
+</div>

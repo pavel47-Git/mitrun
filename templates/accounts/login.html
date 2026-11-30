@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Connexion · MITRUN{% endblock %}
+
+{% block content %}
+<div class="container auth-page">
+  <div class="modal modal--split auth-card">
+    {% include "accounts/_login_panel.html" %}
+  </div>
+</div>
+{% endblock %}

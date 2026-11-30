@@ -1,0 +1,21 @@
+{% load static mitrun_tags %}
+{# Carte d'espace sportif : photo toujours affichée (couverture ou image par défaut), toute la carte est cliquable. #}
+<article class="facility-card is-link">
+  <div class="facility-card__media">
+    {% if facility.cover %}
+      <img src="{{ facility.cover.url }}" alt="" loading="lazy" decoding="async">
+    {% else %}
+      <img class="photo-mono" src="{% static 'img/photos/espace.jpg' %}" alt="" loading="lazy" decoding="async">
+    {% endif %}
+    <span class="glass-chip facility-card__kind">{{ facility.get_kind_display }}</span>
+    {% if facility.is_boosted %}<span class="badge badge--sponsored facility-card__sponsored">Sponsorisé</span>{% endif %}
+  </div>
+  <div class="facility-card__body">
+    <h3 class="facility-card__name"><a class="card__link" href="{{ facility.get_absolute_url }}">{{ facility.name }}</a></h3>
+    <p class="facility-card__meta">{% icon "map-pin" 16 %} {{ facility.city }} · {{ facility.capacity }} pers.</p>
+    <div class="facility-card__foot">
+      <p class="facility-card__price"><strong>{{ facility.hourly_price|xaf }}</strong> / heure</p>
+      <span class="btn btn--primary btn--sm facility-card__cta">Réserver</span>
+    </div>
+  </div>
+</article>

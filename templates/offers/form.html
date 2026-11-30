@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{% if offer %}Modifier l'offre{% else %}Nouvelle offre{% endif %} · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/offers.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <a class="eyebrow" href="{% url 'offers:mine' %}">Mes offres</a>
+      <h1 class="h1 section-head__title">{% if offer %}Modifier l'offre{% else %}Nouvelle offre{% endif %}</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Coach : forfait de séances ou abonnement mensuel. Espace : abonnement mensuel ou package de cours. Prix minimum : 100 XAF.</p>
+    </div>
+  </header>
+
+  <form class="profile-edit__grid" method="post" enctype="multipart/form-data" novalidate data-offer-form>
+    {% csrf_token %}
+    <section class="card card--surface media-editor" aria-labelledby="photo-title">
+      <h2 class="card__title" id="photo-title">Photo (facultative)</h2>
+      <div class="facility-cover-preview on-media">
+        {% if offer and offer.photo %}
+          <img id="offer-photo-preview" src="{{ offer.photo.url }}" alt="Aperçu de la photo">
+        {% else %}
+          <img id="offer-photo-preview" class="photo-mono" src="{% static 'img/photos/pompes.jpg' %}" alt="Image par défaut">
+        {% endif %}
+        <label class="btn btn--soft btn--sm media-editor__change" for="{{ form.photo.id_for_label }}">{% icon "plus" 16 %} Choisir une photo</label>
+      </div>
+      <p class="field__help">{{ form.photo.help_text }}</p>
+      <div class="visually-hidden">{{ form.photo }}</div>
+      {% for error in form.photo.errors %}<p class="field__errors" role="alert">{{ error }}</p>{% endfor %}
+      {% if offer and offer.photo %}{% field form.remove_photo %}{% endif %}
+    </section>
+
+    <section class="card card--surface" aria-labelledby="offer-info">
+      <h2 class="card__title" id="offer-info">L'offre</h2>
+      <div class="form profile-edit__fields">
+        {% include "partials/_form_errors.html" %}
+        <div class="form__row">
+          {% field form.activity %}
+          {% field form.kind %}
+        </div>
+        <div data-offer-for="facility_manager">{% field form.facility %}</div>
+        {% field form.title %}
+        {% field form.description %}
+        <div class="form__row">
+          {% field form.price %}
+          {% field form.validity_days %}
+        </div>
+        <div class="form__row">
+          <div data-offer-kind="session_pack package">{% field form.sessions %}</div>
+          <div data-offer-kind="package">{% field form.with_coach %}</div>
+        </div>
+        <div class="cluster">
+          <button class="btn btn--primary btn--lg btn--arrow" type="submit">{% if offer %}Enregistrer{% else %}Publier l'offre{% endif %} <span class="btn__arrow">{% icon "check" 18 %}</span></button>
+          <a class="btn btn--soft btn--lg" href="{% url 'offers:mine' %}">Annuler</a>
+        </div>
+      </div>
+    </section>
+  </form>
+</div>
+{% endblock %}

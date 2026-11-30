@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Espaces sportifs à réserver · MITRUN{% endblock %}
+{% block meta_description %}Terrains, salles, piscines et courts à réserver à l'heure au Cameroun, avec paiement Mobile Money et reçu.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  {% include "partials/_page_banner.html" with page="espaces" %}
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Espaces sportifs</span>
+      <h1 class="h1 section-head__title">Réserve ton terrain.</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Terrains, salles, piscines et courts à l'heure. Annulation gratuite jusqu'à 24 h avant, remboursement automatique.</p>
+    </div>
+  </header>
+
+  <form class="filters" method="get" role="search" aria-label="Rechercher un espace">
+    <div class="field filters__search">
+      <label class="visually-hidden" for="facility-q">Recherche</label>
+      <input id="facility-q" type="search" name="q" value="{{ query }}" placeholder="Nom, quartier, adresse">
+    </div>
+    <div class="field">
+      <label class="visually-hidden" for="facility-type">Type</label>
+      <select id="facility-type" name="type">
+        <option value="">Tous les types</option>
+        {% for value, label in kinds %}<option value="{{ value }}"{% if value == kind %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label class="visually-hidden" for="facility-city">Ville</label>
+      <input id="facility-city" type="text" name="ville" value="{{ city }}" placeholder="Ville">
+    </div>
+    <button class="btn btn--primary" type="submit">{% icon "search" 18 %} Rechercher</button>
+    {% if filtered %}<a class="btn btn--soft" href="{% url 'facilities:list' %}">Effacer</a>{% endif %}
+  </form>
+
+  {% if page.object_list %}
+    <p class="results-count">{{ page.paginator.count }} espace{{ page.paginator.count|pluralize }}</p>
+    <div class="facility-grid">
+      {% for facility in page.object_list %}
+        {% include "facilities/_facility_card.html" %}
+      {% endfor %}
+    </div>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}{% if kind %}type={{ kind }}&amp;{% endif %}{% if city %}ville={{ city|urlencode }}&amp;{% endif %}page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+        <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}{% if kind %}type={{ kind }}&amp;{% endif %}{% if city %}ville={{ city|urlencode }}&amp;{% endif %}page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      {% icon "pitch" 32 %}
+      <p class="h4">{% if filtered %}Aucun espace ne correspond à ta recherche{% else %}Les premiers espaces arrivent{% endif %}</p>
+      <p>{% if filtered %}Essaie un autre type ou une autre ville.{% else %}Tu gères un terrain ou une salle ? Fais ta demande pour le publier.{% endif %}</p>
+      {% if not filtered %}<a class="btn btn--primary" href="{% url 'pro:apply' %}?activite=facility_manager">Publier mon espace</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

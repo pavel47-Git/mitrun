@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Reçu {{ receipt.number }} · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/finance.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section receipt-page">
+  <div class="receipt-page__actions no-print">
+    <a class="btn btn--soft btn--sm" href="{% url 'finance:my_receipts' %}">{% icon "arrow-left" 16 %} Mes reçus</a>
+    <div class="cluster">
+      <button class="btn btn--ghost btn--sm" type="button" data-print>{% icon "grid" 16 %} Imprimer</button>
+      <a class="btn btn--primary btn--sm" href="{% url 'finance:receipt_download' receipt.number %}">{% icon "arrow-up-right" 16 %} Télécharger</a>
+    </div>
+  </div>
+  {% include "finance/_receipt_ticket.html" %}
+</div>
+{% endblock %}

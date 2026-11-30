@@ -1,0 +1,27 @@
+{% load mitrun_tags %}
+{# Publications du profil, en onglets. Paramètres : member, is_owner, profile_tab, profile_tabs, tab_page, has_stories. #}
+<section class="profile-feed" id="publications" aria-labelledby="profile-feed-title">
+  <header class="profile-feed__head">
+    <h2 class="h3" id="profile-feed-title">Publications</h2>
+    <div class="cluster">
+      {% if has_stories %}
+        <button class="btn btn--soft btn--sm" type="button" data-story-open="{{ member.username }}" data-story-wall id="stories">{% icon "play" 16 %} Revoir les stories</button>
+      {% endif %}
+      {% if is_owner %}
+        <a class="btn btn--primary btn--sm" href="{% url 'posts:create' %}" data-modal-url="{% url 'posts:create' %}">{% icon "edit" 16 %} Publier</a>
+      {% endif %}
+    </div>
+  </header>
+  <nav class="feed-tabs" aria-label="Contenus du profil" data-profile-tabs>
+    {% for value, label in profile_tabs %}
+      <a class="feed-tabs__item{% if value == profile_tab %} is-active{% endif %}" href="?onglet={{ value }}#publications" data-tab-url="{% url 'posts:profile_tab' member.username value %}"{% if value == profile_tab %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <div class="feed-list" data-feed data-profile-panel>
+    {% if profile_tab == "photos" or profile_tab == "videos" %}
+      {% include "posts/_media_grid.html" with media=tab_page.media next_url=tab_next_url tab=profile_tab %}
+    {% else %}
+      {% include "posts/_post_list.html" with posts=tab_page.posts next_url=tab_next_url tab=profile_tab %}
+    {% endif %}
+  </div>
+</section>

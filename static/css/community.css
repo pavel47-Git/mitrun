@@ -1,0 +1,401 @@
+/* ==========================================================================
+   MITRUN — communautés et annuaire des membres
+   ========================================================================== */
+
+.community-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.community-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.community-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-2);
+}
+
+.community-card__banner {
+  position: relative;
+  aspect-ratio: 3 / 1.25;
+  overflow: hidden;
+  background: #0b0d0a;
+}
+
+.community-card__banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 900ms var(--ease);
+}
+
+.community-card:hover .community-card__banner img {
+  transform: scale(1.05);
+}
+
+.community-card__sport {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  height: 28px;
+  padding-inline: 12px;
+  font-size: var(--fs-2xs);
+}
+
+.community-card__private {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  height: 28px;
+  padding-inline: 12px;
+  gap: 4px;
+  font-size: var(--fs-2xs);
+}
+
+.community-card__body {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  padding: 0 var(--s-5) var(--s-5);
+}
+
+.community-card__photo {
+  width: 72px;
+  height: 72px;
+  margin-top: -36px;
+  border-radius: 20px;
+  object-fit: cover;
+  border: 4px solid var(--c-surface);
+  position: relative;
+}
+
+.community-card__name {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.community-card__text {
+  font-size: var(--fs-sm);
+  color: var(--c-text-2);
+}
+
+.community-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin-top: auto;
+  padding-top: var(--s-3);
+}
+
+.community-card__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--c-text-2);
+}
+
+/* --- Fiche d'une communauté ---------------------------------------------------------- */
+
+.community-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 340px;
+  padding: clamp(20px, 4vw, 40px);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  isolation: isolate;
+  background: #0b0d0a;
+  color: #f4f6f2;
+}
+
+.community-hero__banner {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.community-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, rgba(5, 5, 5, 0.9) 0%, rgba(5, 5, 5, 0.35) 60%, rgba(5, 5, 5, 0.15) 100%);
+}
+
+.community-hero__body {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-5);
+  flex-wrap: wrap;
+}
+
+.community-hero__photo {
+  width: 132px;
+  height: 132px;
+  border-radius: 32px;
+  object-fit: cover;
+  border: 4px solid rgba(255, 255, 255, 0.85);
+  box-shadow: var(--shadow-3);
+}
+
+.community-hero__id {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.community-hero__title {
+  font-size: clamp(2.2rem, 6vw, 4.6rem);
+}
+
+.community-hero__meta {
+  color: rgba(244, 246, 242, 0.8);
+}
+
+.community-hero__meta a {
+  font-weight: 700;
+  color: #fff;
+}
+
+.community__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  gap: var(--s-4);
+  margin-top: var(--s-4);
+  align-items: start;
+}
+
+.community__main {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.community__description {
+  margin-top: var(--s-2);
+  color: var(--c-text-2);
+}
+
+.community__aside {
+  position: sticky;
+  top: calc(var(--header-h) + 24px);
+}
+
+.join-card {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.join-card__text {
+  font-size: var(--fs-sm);
+  opacity: 0.8;
+}
+
+.member-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+
+.member-chip {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: var(--s-3) var(--s-2);
+  border-radius: var(--r-lg);
+  text-align: center;
+  transition: background var(--dur) var(--ease);
+}
+
+.member-chip:hover {
+  background: var(--c-surface-2);
+}
+
+.member-chip__name {
+  font-size: var(--fs-xs);
+  font-weight: 650;
+}
+
+.member-chip__role {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  color: var(--c-brand-text);
+}
+
+/* --- Formulaire, gestion, mes communautés ------------------------------------------- */
+
+.community-photo-edit {
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin-top: -48px;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 4px solid var(--c-surface);
+  background: var(--c-surface-2);
+  position: relative;
+}
+
+.community-photo-edit img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.community-photo-edit img.is-empty {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.visibility-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.visibility-choice .field__label {
+  grid-column: 1 / -1;
+}
+
+.visibility-choice__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-border-strong);
+  cursor: pointer;
+}
+
+.visibility-choice__item:has(input:checked) {
+  border-color: var(--c-brand);
+  background: var(--c-brand-soft);
+}
+
+.visibility-choice__item input {
+  margin-top: 3px;
+  accent-color: var(--c-brand);
+}
+
+.visibility-choice__item span {
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-xs);
+  color: var(--c-text-2);
+}
+
+.visibility-choice__item strong {
+  font-size: var(--fs-sm);
+  color: var(--c-text);
+}
+
+.manage-section {
+  display: grid;
+  gap: var(--s-3);
+  margin-bottom: var(--s-7);
+}
+
+.community-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+/* --- Annuaire des membres ------------------------------------------------------------- */
+
+.member-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.member-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  padding: var(--s-5) var(--s-4);
+  border-radius: var(--r-xl);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  text-align: center;
+}
+
+.member-card__who {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.member-card__name {
+  margin-top: var(--s-2);
+  font-weight: 700;
+}
+
+.member-card__meta {
+  font-size: var(--fs-xs);
+  color: var(--c-text-3);
+}
+
+.member-card__actions {
+  justify-content: center;
+}
+
+@media (max-width: 1024px) {
+  .community-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .member-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .community__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .community__aside {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .community-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .member-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .community-hero__photo {
+    width: 96px;
+    height: 96px;
+    border-radius: 24px;
+  }
+
+  .visibility-choice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

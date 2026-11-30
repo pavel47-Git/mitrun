@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Commande chez {{ shop.name }} · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <a class="eyebrow" href="{% if from_cart %}{% url 'marketplace:cart' %}{% else %}{{ source_product.get_absolute_url }}{% endif %}">{% if from_cart %}Panier{% else %}Retour au produit{% endif %}</a>
+      <h1 class="h1 section-head__title">Livraison &amp; paiement.</h1>
+    </div>
+    <div class="section-head__aside">
+      <ol class="steps" aria-label="Étapes de la commande">
+        <li class="is-current">Livraison</li>
+        <li>Paiement</li>
+        <li>Reçu</li>
+      </ol>
+    </div>
+  </header>
+
+  <div class="checkout__layout">
+    <form class="card card--surface checkout__form form" method="post" novalidate>
+      {% csrf_token %}
+      {% if from_cart %}
+        <input type="hidden" name="boutique" value="{{ shop.pk }}">
+      {% else %}
+        <input type="hidden" name="produit" value="{{ source_product.pk }}">
+        <input type="hidden" name="quantite" value="{{ source_quantity }}">
+      {% endif %}
+      <h2 class="card__title">Où livrer ta commande ?</h2>
+      {% include "partials/_form_errors.html" %}
+      {% field form.address %}
+      <div class="form__row">
+        {% field form.city %}
+        {% field form.phone %}
+      </div>
+      {% field form.note %}
+      <p class="checkout__hint">{% icon "info" 16 %} Le stock est réservé pendant 30 minutes, le temps de payer. Tu pourras annuler et être remboursé tant que la boutique n'a pas expédié.</p>
+      <button class="btn btn--primary btn--lg btn--arrow" type="submit">Payer {{ total|xaf }} <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></button>
+    </form>
+
+    <aside class="card card--invert checkout__recap" aria-labelledby="recap-title">
+      <span class="index">Récapitulatif</span>
+      <h2 class="card__title" id="recap-title">{% icon "store" 18 %} {{ shop.name }}</h2>
+      <ul class="recap-lines" role="list">
+        {% for row in summary %}
+          <li>
+            <img src="{{ row.product.photo.url }}" alt="" width="56" height="56" loading="lazy">
+            <span class="recap-lines__name">{{ row.product.name }}<small>{{ row.quantity }} × {{ row.product.price|xaf }}</small></span>
+            <strong>{{ row.total|xaf }}</strong>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="recap-total"><span>Total à payer</span><strong>{{ total|amount }} XAF</strong></p>
+      <p class="checkout__methods">MTN Mobile Money · Orange Money · carte bancaire</p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

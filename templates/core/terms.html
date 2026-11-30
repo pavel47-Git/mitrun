@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load mitrun_tags %}
+
+{% block title %}Conditions générales · MITRUN{% endblock %}
+
+{% block content %}
+<div class="container section legal">
+  <header class="legal__head">
+    <span class="eyebrow">Version {{ version }}</span>
+    <h1 class="h1">Conditions générales d'utilisation</h1>
+    <p class="lead">Elles s'appliquent à tous les membres de MITRUN. En créant un compte, vous les approuvez ; la date et la version approuvées sont enregistrées.</p>
+  </header>
+
+  <div class="legal__layout">
+    <nav class="legal__toc" aria-label="Sommaire">
+      <ol>
+        <li><a href="#objet">Objet</a></li>
+        <li><a href="#compte">Compte et accès</a></li>
+        <li><a href="#usage">Règles d'usage</a></li>
+        <li><a href="#contenus">Contenus publiés</a></li>
+        <li><a href="#transactions">Réservations, achats et paiements</a></li>
+        <li><a href="#parrainage">Parrainage</a></li>
+        <li><a href="#donnees">Données personnelles</a></li>
+        <li><a href="#responsabilite">Responsabilité</a></li>
+        <li><a href="#modification">Modification et contact</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <h2 id="objet">1. Objet</h2>
+      <p>MITRUN est une plateforme web qui met en relation, au Cameroun, des sportifs, des coachs, des gestionnaires d'espaces sportifs, des vendeurs d'équipement et des organisateurs d'événements. Les présentes conditions fixent les règles d'utilisation du site par ses membres.</p>
+
+      <h2 id="compte">2. Compte et accès</h2>
+      <ul>
+        <li>L'inscription est gratuite pour les sportifs. Elle demande un pseudo, une adresse e-mail valide et un mot de passe d'au moins 8 caractères.</li>
+        <li>Vous êtes responsable de la confidentialité de votre mot de passe. Après 5 tentatives de connexion échouées, l'accès au compte est bloqué pendant 15 minutes.</li>
+        <li>Un membre peut ajouter des activités professionnelles. Elles ne deviennent actives qu'après validation manuelle par l'équipe MITRUN et acceptation des conditions professionnelles.</li>
+        <li>L'équipe peut suspendre un compte en cas de non-respect des présentes conditions.</li>
+      </ul>
+
+      <h2 id="usage">3. Règles d'usage</h2>
+      <p>Vous vous engagez à utiliser MITRUN de façon loyale : pas de fausse identité, pas de harcèlement, pas de contenu illégal, haineux, violent ou trompeur, pas d'envoi automatisé ni de tentative de contournement des protections du site. Tout membre peut signaler un contenu ; l'équipe modère les signalements.</p>
+
+      <h2 id="contenus">4. Contenus publiés</h2>
+      <p>Vous restez propriétaire de vos publications, stories, photos, vidéos et messages. Vous autorisez MITRUN à les afficher sur la plateforme le temps de leur publication. Vous garantissez disposer des droits nécessaires sur ce que vous publiez. Les stories sont visibles 24 heures à l'accueil puis restent consultables sur votre profil jusqu'à leur suppression.</p>
+
+      <h2 id="transactions">5. Réservations, achats et paiements</h2>
+      <ul>
+        <li>Les montants sont exprimés en francs CFA (XAF), arrondis à l'unité.</li>
+        <li>Dans la version actuelle du site, les paiements (MTN Mobile Money, Orange Money, carte) sont <strong>simulés</strong> : aucun débit réel n'est effectué.</li>
+        <li>Chaque paiement réussi produit un reçu numéroté, vérifiable par QR code.</li>
+        <li>Une réservation peut être annulée gratuitement par le client jusqu'à 24 heures avant le créneau, avec remboursement automatique. Une commande déjà expédiée ne peut pas être retournée.</li>
+        <li>Le professionnel reste seul responsable de la prestation ou du produit qu'il propose.</li>
+      </ul>
+
+      <h2 id="parrainage">6. Parrainage</h2>
+      <p>Chaque membre dispose d'un code de parrainage. Lorsqu'un filleul réalise sa première transaction réussie, le parrain reçoit une récompense de 2 % de son montant, plafonnée à 50 000 XAF, une seule fois par filleul.</p>
+
+      <h2 id="donnees">7. Données personnelles</h2>
+      <p>MITRUN collecte les données nécessaires au fonctionnement du service (identité de compte, coordonnées, contenus, historique des transactions). Elles ne sont pas revendues. Vous pouvez demander la consultation, la rectification ou la suppression de vos données en écrivant à <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>. Un journal technique des connexions et des actions sensibles est conservé pour la sécurité du service.</p>
+
+      <h2 id="responsabilite">8. Responsabilité</h2>
+      <p>MITRUN fournit un outil de mise en relation et ne garantit pas le résultat des prestations proposées par les professionnels. La pratique sportive comporte des risques : consultez un médecin avant toute reprise d'activité intense.</p>
+
+      <h2 id="modification">9. Modification et contact</h2>
+      <p>Ces conditions peuvent évoluer ; la version en vigueur est indiquée en haut de cette page. Pour toute question : <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+    </article>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "backoffice/base.html" %}
+{% load mitrun_tags %}
+
+{% block bo_title %}{{ section.label }}{% endblock %}
+
+{% block bo_content %}
+<header class="bo-head">
+  <div>
+    <span class="eyebrow">{{ section.label }}</span>
+    <h1 class="bo-head__title">{{ section.label }} <span class="bo-head__count">{{ total }}</span></h1>
+    {% if section.hint %}<p class="muted">{{ section.hint }}</p>{% endif %}
+  </div>
+  <div class="cluster">
+    {% if section.readonly %}<span class="badge badge--neutral">{% icon "lock" 14 %} Lecture seule</span>{% endif %}
+    {% if section.can_create %}
+      <a class="btn btn--primary btn--arrow" href="{% url 'backoffice:create' section.key %}">Ajouter <span class="btn__arrow">{% icon "plus" 16 %}</span></a>
+    {% elif section.create_note %}
+      <p class="bo-note">{% icon "info" 16 %} {{ section.create_note }}</p>
+    {% endif %}
+  </div>
+</header>
+
+<form class="card card--surface bo-filters" method="get" role="search" aria-label="Rechercher et filtrer">
+  <div class="bo-filters__search">
+    {% icon "search" 18 %}
+    <label class="visually-hidden" for="bo-q">Rechercher</label>
+    <input class="input" id="bo-q" type="search" name="q" value="{{ query }}" placeholder="Rechercher dans {{ section.label|lower }}…" maxlength="100">
+  </div>
+  {% for item in filters %}
+    <div class="bo-filters__item">
+      <label class="bo-filters__label" for="bo-f-{{ item.name }}">{{ item.label }}</label>
+      <select class="bo-select" id="bo-f-{{ item.name }}" name="{{ item.name }}" data-native data-bo-autosubmit>
+        <option value="">Tous</option>
+        {% for value, label in item.options %}<option value="{{ value }}"{% if value == item.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+  {% endfor %}
+  {% if periods %}
+    <div class="bo-filters__item">
+      <label class="bo-filters__label" for="bo-f-periode">Période</label>
+      <select class="bo-select" id="bo-f-periode" name="periode" data-native data-bo-autosubmit>
+        <option value="">Depuis le début</option>
+        {% for value, label in periods %}<option value="{{ value }}"{% if value == period %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+  {% endif %}
+  <div class="bo-filters__actions">
+    <button class="btn btn--soft" type="submit">Filtrer</button>
+    {% if filtered %}<a class="btn btn--ghost" href="{% url 'backoffice:list' section.key %}">Effacer</a>{% endif %}
+  </div>
+</form>
+
+{% if rows %}
+  <div class="card card--surface bo-table-wrap">
+    <table class="bo-table">
+      <caption class="visually-hidden">{{ section.label }}, page {{ page.number }} sur {{ page.paginator.num_pages }}</caption>
+      <thead>
+        <tr>
+          {% for column in section.columns %}<th scope="col">{{ column.label }}</th>{% endfor %}
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            {% for label, cell in row.cells %}
+              {% if forloop.first %}
+                <th scope="row" data-label="{{ label }}"><a class="bo-table__main" href="{{ row.url }}">{{ cell }}</a></th>
+              {% else %}
+                <td data-label="{{ label }}">{{ cell }}</td>
+              {% endif %}
+            {% endfor %}
+            <td class="bo-table__actions">
+              {% for action in row.actions %}
+                <form method="post" action="{% url 'backoffice:action' section.key row.obj.pk action.name %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button class="btn btn--sm {% if action.style == 'primary' %}btn--primary{% elif action.style == 'danger' %}btn--ghost bo-danger{% else %}btn--soft{% endif %}" type="submit">{% icon action.icon 14 %} {{ action.label }}</button>
+                </form>
+              {% endfor %}
+              <a class="icon-btn icon-btn--sm icon-btn--soft" href="{{ row.url }}" aria-label="Ouvrir la fiche">{% icon "arrow-up-right" 16 %}</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="pager bo-pager" aria-label="Pagination">
+      {% if prev_query %}<a class="btn btn--soft btn--sm" href="{{ prev_query }}" rel="prev">{% icon "chevron-left" 16 %} Précédente</a>{% else %}<span></span>{% endif %}
+      <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }} · {{ total }} élément{{ total|pluralize }}</span>
+      {% if next_query %}<a class="btn btn--soft btn--sm" href="{{ next_query }}" rel="next">Suivante {% icon "chevron-right" 16 %}</a>{% else %}<span></span>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="empty-state">
+    {% icon section.icon 32 %}
+    <p class="h4">{% if filtered %}Aucun résultat{% else %}Rien pour l'instant{% endif %}</p>
+    <p>{% if filtered %}Essaie d'autres mots ou retire un filtre.{% else %}Les {{ section.label|lower }} apparaîtront ici.{% endif %}</p>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mes reçus · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/finance.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Paiements</span>
+      <h1 class="h1 section-head__title">Mes reçus</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Chaque paiement réussi donne un reçu numéroté, vérifiable par tous grâce à son QR code.</p>
+      <a class="btn btn--ghost btn--sm" href="{% url 'finance:receipt_lookup' %}">{% icon "search" 16 %} Vérifier un reçu</a>
+    </div>
+  </header>
+
+  {% if page.object_list %}
+    <ul class="receipt-list" role="list">
+      {% for receipt in page.object_list %}
+        {% with payment=receipt.payment %}
+        <li>
+          <a class="receipt-row" href="{% url 'finance:receipt_detail' receipt.number %}">
+            <span class="receipt-row__icon">{% icon "shield" 20 %}</span>
+            <span class="receipt-row__main">
+              <span class="receipt-row__title">{{ receipt.object_label }}</span>
+              <span class="receipt-row__meta">{{ receipt.number }} · {{ receipt.issued_at|date:"d/m/Y" }} · {% if payment.payer_id == user.pk %}payé{% else %}reçu de @{{ payment.payer.username }}{% endif %}</span>
+            </span>
+            {% if receipt.is_refunded %}<span class="badge badge--danger">Remboursé</span>{% endif %}
+            <span class="receipt-row__amount">{% if payment.payer_id == user.pk %}−{% else %}+{% endif %}{{ receipt.amount|xaf }}</span>
+          </a>
+        </li>
+        {% endwith %}
+      {% endfor %}
+    </ul>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+        <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      {% icon "shield" 32 %}
+      <p class="h4">Aucun reçu pour l'instant</p>
+      <p>Tes reçus apparaîtront ici après ton premier paiement.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

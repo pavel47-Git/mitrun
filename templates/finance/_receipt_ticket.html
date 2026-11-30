@@ -1,0 +1,53 @@
+{% load mitrun_tags %}
+{# Le reçu lui-même (page, impression et téléchargement). #}
+<article class="receipt" aria-labelledby="receipt-title">
+  <header class="receipt__head">
+    <div class="receipt__brand">
+      {% include "partials/_logo_mark.html" %}
+      <div>
+        <p class="receipt__brand-name">MITRUN</p>
+        <p class="receipt__brand-sub">Reçu de paiement</p>
+      </div>
+    </div>
+    <div class="receipt__number">
+      <p id="receipt-title">N° {{ receipt.number }}</p>
+      {% if receipt.is_refunded %}
+        <span class="badge badge--danger">Remboursé</span>
+      {% else %}
+        <span class="badge badge--verified">Payé</span>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="receipt__amount">
+    <span>Montant payé</span>
+    <strong>{{ receipt.amount|xaf }}</strong>
+  </div>
+
+  <dl class="receipt__rows">
+    <div><dt>Objet</dt><dd>{{ receipt.object_label }}</dd></div>
+    <div><dt>Date</dt><dd>{{ receipt.issued_at|date:"d/m/Y à H:i" }}</dd></div>
+    <div><dt>Payeur</dt><dd>{{ payment.payer.display_name }} (@{{ payment.payer.username }})</dd></div>
+    <div><dt>Bénéficiaire</dt><dd>{% if payment.beneficiary %}{{ payment.beneficiary.display_name }} (@{{ payment.beneficiary.username }}){% else %}MITRUN{% endif %}</dd></div>
+    <div><dt>Moyen</dt><dd>{{ receipt.method_label }}{% if payment.masked_phone %} · {{ payment.masked_phone }}{% endif %}</dd></div>
+    <div><dt>Référence</dt><dd>{{ payment.reference }}</dd></div>
+    {% if show_commission and payment.beneficiary %}
+      <div><dt>Commission MITRUN</dt><dd>{% if receipt.commission %}{{ receipt.commission|xaf }}{% else %}0 XAF · démarrage offert{% endif %}</dd></div>
+      <div class="receipt__net"><dt>Net pour le pro</dt><dd>{{ receipt.net|xaf }}</dd></div>
+    {% endif %}
+    {% if receipt.is_refunded %}
+      <div><dt>Remboursé le</dt><dd>{{ payment.refunded_at|date:"d/m/Y à H:i" }}</dd></div>
+    {% endif %}
+  </dl>
+
+  <footer class="receipt__foot">
+    <div class="receipt__qr">{{ qr_svg }}</div>
+    <div class="receipt__verify">
+      <p class="receipt__verify-title">Vérifier ce reçu</p>
+      <p>Scannez le QR code ou saisissez le numéro et le code sur la page « Vérifier un reçu ».</p>
+      <p class="receipt__code">Code : <strong>{{ receipt.verification_code }}</strong></p>
+      <p class="receipt__url">{{ verify_url }}</p>
+    </div>
+  </footer>
+  <p class="receipt__legal">Paiement simulé (MITRUN v3) · montants en francs CFA (XAF) · document généré automatiquement.</p>
+</article>

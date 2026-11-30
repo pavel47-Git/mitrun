@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mes abonnements · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/offers.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Abonnements</span>
+      <h1 class="h1 section-head__title">Mes abonnements</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Tes forfaits, abonnements et packages, avec les dates de validité et les séances restantes.</p>
+      <a class="btn btn--ghost btn--sm" href="{% url 'offers:list' %}">{% icon "search" 16 %} Voir les offres</a>
+    </div>
+  </header>
+
+  {% if active %}
+    <div class="subs-grid">
+      {% for purchase in active %}
+        <article class="sub-card">
+          <div class="sub-card__top">
+            <span class="badge badge--verified">Active</span>
+            <span class="sub-card__days">{{ purchase.days_left }} jour{{ purchase.days_left|pluralize }} restant{{ purchase.days_left|pluralize }}</span>
+          </div>
+          <h2 class="sub-card__title"><a href="{{ purchase.offer.get_absolute_url }}">{{ purchase.title }}</a></h2>
+          <p class="sub-card__owner">avec {{ purchase.offer.owner.display_name }}</p>
+          {% if purchase.sessions_total %}
+            <div class="sub-card__sessions">
+              <strong>{{ purchase.sessions_remaining }}</strong>
+              <span>séance{{ purchase.sessions_remaining|pluralize }} restante{{ purchase.sessions_remaining|pluralize }} sur {{ purchase.sessions_total }}</span>
+            </div>
+            <div class="sub-card__bar"><span data-width="{% widthratio purchase.sessions_remaining purchase.sessions_total 100 %}"></span></div>
+          {% else %}
+            <div class="sub-card__sessions"><strong>∞</strong><span>accès illimité</span></div>
+          {% endif %}
+          <p class="sub-card__dates">Du {{ purchase.starts_at|date:"d/m/Y" }} au {{ purchase.ends_at|date:"d/m/Y" }}</p>
+          <div class="cluster">
+            {% if purchase.payment.receipt %}<a class="btn btn--soft btn--sm" href="{% url 'finance:receipt_detail' purchase.payment.receipt.number %}">Reçu</a>{% endif %}
+            <a class="btn btn--primary btn--sm" href="{{ purchase.offer.get_absolute_url }}">Renouveler</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      {% icon "bolt" 32 %}
+      <p class="h4">Aucun abonnement actif</p>
+      <p>Trouve un forfait chez un coach ou un abonnement dans une salle.</p>
+      <a class="btn btn--primary" href="{% url 'offers:list' %}">Voir les offres</a>
+    </div>
+  {% endif %}
+
+  {% if past %}
+    <section class="option-history" aria-labelledby="past-title">
+      <h2 class="h3" id="past-title">Historique</h2>
+      <ul class="booking-list" role="list">
+        {% for purchase in past %}
+          <li class="booking-row">
+            <div class="booking-row__main">
+              <p class="booking-row__title">{{ purchase.title }}</p>
+              <p class="booking-row__meta">{{ purchase.price|xaf }}{% if purchase.ends_at %} · jusqu'au {{ purchase.ends_at|date:"d/m/Y" }}{% endif %}</p>
+            </div>
+            <span class="badge badge--neutral">{{ purchase.get_status_display }}</span>
+            {% if purchase.payment.receipt %}<a class="btn btn--soft btn--sm" href="{% url 'finance:receipt_detail' purchase.payment.receipt.number %}">Reçu</a>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

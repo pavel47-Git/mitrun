@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Commandes reçues · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <a class="eyebrow" href="{% url 'marketplace:my_shop' %}">{{ shop.name }}</a>
+      <h1 class="h1 section-head__title">Commandes reçues</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>{% if to_ship %}<strong>{{ to_ship }} commande{{ to_ship|pluralize }} à expédier.</strong> {% endif %}Appelle l'acheteur pour la livraison, puis marque la commande comme expédiée : elle ne pourra plus être annulée.</p>
+      <nav class="cluster" aria-label="Filtrer les commandes">
+        {% for value, label in filters %}
+          <a class="chip{% if value == status %} is-active{% endif %}" href="{% if value %}?statut={{ value }}{% else %}{% url 'marketplace:orders_received' %}{% endif %}">{{ label }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </header>
+
+  {% if page.object_list %}
+    <ul class="order-list" role="list">
+      {% for order in page.object_list %}
+        <li class="card card--surface order-row order-row--seller">
+          <div class="order-row__head">
+            <div class="order-row__buyer">
+              {% include "partials/_avatar.html" with person=order.buyer %}
+              <div>
+                <p class="order-row__ref"><a href="{{ order.get_absolute_url }}">{{ order.reference }}</a> · {{ order.buyer.display_name }}</p>
+                <p class="muted">Payée le {{ order.paid_at|date:"j F à H:i"|default:"—" }} · {{ order.city }} · <a class="link" href="tel:{{ order.phone|cut:' ' }}">{{ order.phone }}</a></p>
+              </div>
+            </div>
+            {% include "marketplace/_order_status.html" %}
+          </div>
+          <p class="order-row__summary">{% for item in order.items.all %}{{ item.quantity }} × {{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+          <p class="muted order-row__addr">{% icon "map-pin" 14 %} {{ order.address }}, {{ order.city }}{% if order.note %} · « {{ order.note }} »{% endif %}</p>
+          <div class="order-row__foot">
+            <p class="order-row__total"><strong>{{ order.total|amount }}</strong> XAF</p>
+            <a class="btn btn--soft btn--sm" href="{{ order.get_absolute_url }}">Détail {% icon "arrow-right" 14 %}</a>
+          </div>
+          {% if order.status == "paid" or order.status == "shipped" %}
+            <div class="order-row__actions">
+              {% include "marketplace/_seller_actions.html" with next=request.get_full_path %}
+            </div>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?{% if status %}statut={{ status }}&amp;{% endif %}page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+        <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?{% if status %}statut={{ status }}&amp;{% endif %}page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      {% icon "cart" 32 %}
+      <p class="h4">{% if status %}Aucune commande dans cette catégorie{% else %}Aucune commande pour l'instant{% endif %}</p>
+      <p>Les commandes apparaissent ici dès qu'elles sont payées.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

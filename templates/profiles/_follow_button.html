@@ -1,0 +1,9 @@
+{% load mitrun_tags %}
+{# Bouton S'abonner (AJAX). Paramètres : target (membre suivi), following (booléen), btn_size. #}
+<form class="follow-form" method="post" action="{% url 'profiles:follow' target.username %}" data-follow>
+  {% csrf_token %}
+  <button class="btn follow-btn{% if btn_size %} {{ btn_size }}{% endif %}" type="submit" aria-pressed="{% if following %}true{% else %}false{% endif %}" data-requires-auth>
+    <span class="follow-btn__off">{% icon "plus" 18 %} S'abonner</span>
+    <span class="follow-btn__on">{% icon "check" 18 %} Abonné</span>
+  </button>
+</form>

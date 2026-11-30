@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Coachs sportifs au Cameroun · MITRUN{% endblock %}
+{% block meta_description %}Trouvez un coach validé par MITRUN : football, fitness, natation, athlétisme… par discipline, ville ou nom.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  {% include "partials/_page_banner.html" with page="coachs" %}
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Coachs</span>
+      <h1 class="h1 section-head__title">Trouve ton coach.</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Des coachs validés par l'équipe MITRUN, par discipline et par ville. Le badge Vérifié signale un profil contrôlé.</p>
+    </div>
+  </header>
+
+  <form class="filters" method="get" role="search" aria-label="Rechercher un coach">
+    <div class="field filters__search">
+      <label class="visually-hidden" for="coach-q">Nom</label>
+      <input id="coach-q" type="search" name="q" value="{{ query }}" placeholder="Nom du coach">
+    </div>
+    <div class="field">
+      <label class="visually-hidden" for="coach-discipline">Discipline</label>
+      <select id="coach-discipline" name="discipline">
+        <option value="">Toutes les disciplines</option>
+        {% for value, label in sports %}<option value="{{ value }}"{% if value == discipline %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label class="visually-hidden" for="coach-city">Ville</label>
+      <input id="coach-city" type="text" name="ville" value="{{ city }}" placeholder="Ville ou quartier">
+    </div>
+    <button class="btn btn--primary" type="submit">{% icon "search" 18 %} Rechercher</button>
+    {% if filtered %}<a class="btn btn--soft" href="{% url 'profiles:coach_list' %}">Effacer</a>{% endif %}
+  </form>
+
+  {% if page.object_list %}
+    <p class="results-count">{{ page.paginator.count }} coach{{ page.paginator.count|pluralize }}</p>
+    <div class="coach-grid">
+      {% for coach in page.object_list %}
+        {% include "profiles/_coach_card.html" %}
+      {% endfor %}
+    </div>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}{% if discipline %}discipline={{ discipline }}&amp;{% endif %}{% if city %}ville={{ city|urlencode }}&amp;{% endif %}page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+        <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}{% if discipline %}discipline={{ discipline }}&amp;{% endif %}{% if city %}ville={{ city|urlencode }}&amp;{% endif %}page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      {% icon "stopwatch" 32 %}
+      <p class="h4">{% if filtered %}Aucun coach ne correspond à ta recherche{% else %}Les premiers coachs arrivent{% endif %}</p>
+      <p>{% if filtered %}Essaie une autre discipline ou une autre ville.{% else %}Tu es coach ? Fais ta demande pour apparaître ici.{% endif %}</p>
+      {% if not filtered %}<a class="btn btn--primary" href="{% url 'pro:apply' %}?activite=coach">Devenir coach sur MITRUN</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

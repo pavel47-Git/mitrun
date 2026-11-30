@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Offres des coachs et des espaces · MITRUN{% endblock %}
+{% block meta_description %}Forfaits de séances, abonnements mensuels et packages de cours proposés par les coachs et les espaces sportifs du Cameroun.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/offers.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Offres pro</span>
+      <h1 class="h1 section-head__title">Forfaits &amp; abonnements.</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Séances avec un coach, accès mensuel à une salle, packages de cours : activation immédiate après paiement, reçu à l'appui.</p>
+    </div>
+  </header>
+
+  <nav class="offer-filters" aria-label="Filtrer les offres">
+    <div class="cluster">
+      <a class="chip{% if not audience %} is-active{% endif %}" href="?{% if kind %}type={{ kind }}{% endif %}">Toutes</a>
+      <a class="chip{% if audience == 'coach' %} is-active{% endif %}" href="?pour=coach{% if kind %}&amp;type={{ kind }}{% endif %}">{% icon "stopwatch" 14 %} Coachs</a>
+      <a class="chip{% if audience == 'espace' %} is-active{% endif %}" href="?pour=espace{% if kind %}&amp;type={{ kind }}{% endif %}">{% icon "pitch" 14 %} Espaces</a>
+    </div>
+    <div class="cluster">
+      {% for value, label in kinds %}
+        <a class="chip{% if kind == value %} is-active{% endif %}" href="?{% if audience %}pour={{ audience }}&amp;{% endif %}type={{ value }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </nav>
+
+  {% if page.object_list %}
+    <p class="results-count">{{ page.paginator.count }} offre{{ page.paginator.count|pluralize }}</p>
+    <div class="facility-grid">
+      {% for offer in page.object_list %}
+        {% include "offers/_offer_card.html" %}
+      {% endfor %}
+    </div>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?{% if audience %}pour={{ audience }}&amp;{% endif %}{% if kind %}type={{ kind }}&amp;{% endif %}page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+        <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?{% if audience %}pour={{ audience }}&amp;{% endif %}{% if kind %}type={{ kind }}&amp;{% endif %}page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      {% icon "bolt" 32 %}
+      <p class="h4">{% if filtered %}Aucune offre dans cette catégorie{% else %}Les premières offres arrivent{% endif %}</p>
+      <p>Tu es coach ou tu gères un espace ? Propose tes forfaits depuis ton espace pro.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% load mitrun_tags %}
+{# Fil de commentaires d'une publication et formulaire (réponse ciblée). Paramètres : post, comments, comment_form. #}
+<div class="comments" data-comments>
+  <ul class="comment-list" role="list" data-comment-list>
+    {% for comment in comments %}
+      {% include "posts/_comment.html" with is_reply=False %}
+    {% empty %}
+      <li class="comments__empty" data-comments-empty>Aucun commentaire. Lance la discussion !</li>
+    {% endfor %}
+  </ul>
+  {% if user.is_authenticated %}
+    <form class="comment-form" method="post" action="{% url 'posts:comment' post.pk %}" data-comment-form>
+      {% csrf_token %}
+      <div class="comment-form__reply" data-reply-banner hidden>
+        Réponse à <strong data-reply-name></strong>
+        <button class="comment__action" type="button" data-reply-cancel>Annuler</button>
+      </div>
+      <input type="hidden" name="reply_to" value="" data-reply-input>
+      <div class="comment-form__row">
+        {% include "partials/_avatar.html" with person=user avatar_class="avatar--sm" %}
+        <label class="visually-hidden" for="comment-text-{{ post.pk }}">Ton commentaire</label>
+        <textarea id="comment-text-{{ post.pk }}" name="text" rows="1" maxlength="1000" placeholder="Écrire un commentaire…" required data-autogrow></textarea>
+        <button class="icon-btn comment-form__send" type="submit" aria-label="Publier le commentaire">{% icon "arrow-up-right" 18 %}</button>
+      </div>
+    </form>
+  {% else %}
+    <p class="comments__login"><a class="link" href="{% url 'accounts:login' %}?next={{ post.get_absolute_url|urlencode }}" data-modal-url="{% url 'accounts:login' %}?next={{ post.get_absolute_url|urlencode }}">Connecte-toi</a> pour commenter.</p>
+  {% endif %}
+</div>

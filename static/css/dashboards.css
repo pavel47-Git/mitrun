@@ -1,0 +1,943 @@
+/* ==========================================================================
+   MITRUN — tableaux de bord (back-office, espace pro, espace athlète)
+   Esthétique « Neo-Fintech » : fond noir profond, cartes Bento très arrondies,
+   chiffres géants en vert lime, accents ambre et violet par catégorie,
+   barres en capsules et courbes spline, voyant « Live » pulsant.
+   Toutes les couleurs passent par les jetons : le mode clair suit tout seul.
+   ========================================================================== */
+
+/* Couleurs propres aux tableaux de bord : cartes gris anthracite sur fond noir
+   (comme les maquettes), surfaces internes un cran plus claires, hachures. */
+:root {
+  --dash-card: var(--c-surface-2);
+  --dash-inner: var(--c-surface-3);
+  --dash-hatch: rgb(255 255 255 / 0.08);
+  --dash-band: rgb(255 255 255 / 0.04);
+  --dash-ink: #0b0f06;
+}
+
+:root[data-theme="light"] {
+  --dash-card: var(--c-surface);
+  --dash-inner: var(--c-surface-2);
+  --dash-hatch: rgb(20 23 18 / 0.08);
+  --dash-band: rgb(20 23 18 / 0.04);
+}
+
+/* --- Grille Bento ---------------------------------------------------------- */
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.dash-span-3 { grid-column: span 3; }
+.dash-span-4 { grid-column: span 4; }
+.dash-span-5 { grid-column: span 5; }
+.dash-span-6 { grid-column: span 6; }
+.dash-span-7 { grid-column: span 7; }
+.dash-span-8 { grid-column: span 8; }
+.dash-span-12 { grid-column: 1 / -1; }
+
+/* --- Carte ------------------------------------------------------------------ */
+
+.dash-card {
+  --tone: var(--c-brand);
+  --tone-text: var(--c-brand-text);
+  --tone-soft: var(--c-brand-soft);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+  padding: var(--s-6);
+  border: 1px solid var(--c-border);
+  border-radius: 24px;
+  background: var(--dash-card);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.dash-card--amber {
+  --tone: var(--c-amber);
+  --tone-text: var(--c-amber);
+  --tone-soft: var(--c-amber-soft);
+}
+
+.dash-card--violet {
+  --tone: var(--c-violet);
+  --tone-text: var(--c-violet);
+  --tone-soft: var(--c-violet-soft);
+}
+
+/* Halo discret de la couleur de catégorie, en haut à droite */
+.dash-card::before {
+  content: "";
+  position: absolute;
+  inset: -40% -30% auto auto;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--tone-soft), transparent);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.dash-card--hero {
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(184 255 79 / 0.08), transparent 55%),
+    var(--dash-card);
+  border-color: rgb(184 255 79 / 0.16);
+}
+
+.dash-card--flat::before {
+  display: none;
+}
+
+/* Cartes pleines (vert lime, violet, ambre, blanc) : chiffres en encre sombre,
+   identiques en mode sombre et clair, comme les cartes de catégorie des maquettes. */
+.dash-card--fill-lime,
+.dash-card--fill-violet,
+.dash-card--fill-amber,
+.dash-card--fill-white {
+  --tone: var(--dash-ink);
+  --tone-text: var(--dash-ink);
+  --tone-soft: rgb(11 15 6 / 0.12);
+  border-color: transparent;
+  color: var(--dash-ink);
+}
+
+.dash-card--fill-lime { background: #b8ff4f; }
+.dash-card--fill-violet { background: #a78bfa; }
+.dash-card--fill-amber { background: #ffb547; }
+.dash-card--fill-white { background: #f4f6f2; }
+
+.dash-card--fill-lime::before,
+.dash-card--fill-violet::before,
+.dash-card--fill-amber::before,
+.dash-card--fill-white::before {
+  display: none;
+}
+
+[class*="dash-card--fill-"] .dash-label,
+[class*="dash-card--fill-"] .dash-caption,
+[class*="dash-card--fill-"] .dash-kpi small {
+  color: rgb(11 15 6 / 0.68);
+}
+
+[class*="dash-card--fill-"] .dash-label::before {
+  background: var(--dash-ink);
+  box-shadow: none;
+}
+
+[class*="dash-card--fill-"] .dash-kpi {
+  color: var(--dash-ink);
+}
+
+[class*="dash-card--fill-"] .dash-stats > div {
+  background: rgb(11 15 6 / 0.08);
+}
+
+[class*="dash-card--fill-"] .dash-stats dt,
+[class*="dash-card--fill-"] .dash-link {
+  color: rgb(11 15 6 / 0.68);
+}
+
+[class*="dash-card--fill-"] .dash-stats dd {
+  color: var(--dash-ink);
+}
+
+/* Graphique posé sur une carte pleine : barres et axes à l'encre sombre (maquette « Balance ») */
+[class*="dash-card--fill-"] .chart__bar {
+  fill: var(--dash-ink);
+}
+
+[class*="dash-card--fill-"] .chart__bar--empty {
+  fill: rgb(11 15 6 / 0.22);
+}
+
+[class*="dash-card--fill-"] .chart__grid {
+  stroke: rgb(11 15 6 / 0.14);
+}
+
+[class*="dash-card--fill-"] .chart__axis,
+[class*="dash-card--fill-"] .chart-card__total {
+  fill: rgb(11 15 6 / 0.6);
+  color: var(--dash-ink);
+}
+
+[class*="dash-card--fill-"] .dash-delta {
+  background: rgb(11 15 6 / 0.1);
+  color: var(--dash-ink);
+}
+
+/* Flèche dans un rond sombre, en coin des cartes pleines */
+.dash-corner {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--dash-ink);
+  color: #f4f6f2;
+  transition: transform var(--dur) var(--ease);
+}
+
+a.dash-card:hover .dash-corner {
+  transform: rotate(45deg);
+}
+
+/* Chiffre des cartes pleines : une seule ligne (montant + unité), hauteur égale d'une carte à l'autre */
+.dash-kpi.dash-kpi--card {
+  flex-wrap: nowrap;
+  font-size: clamp(2rem, 1.1rem + 1.55vw, 3.2rem);
+  white-space: nowrap;
+}
+
+/* Pastilles d'évolution : largeur de leur texte, jamais étirées */
+.dash-card > .dash-delta {
+  align-self: flex-start;
+}
+
+a.dash-card {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+a.dash-card:hover {
+  border-color: var(--c-border-strong);
+  transform: translateY(-2px);
+}
+
+.dash-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.dash-card__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Étiquette de catégorie avec pastille de couleur */
+.dash-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dash-label::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 0 4px var(--tone-soft);
+}
+
+.dash-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--c-text-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dash-link:hover {
+  color: var(--tone-text);
+}
+
+/* --- Chiffres clés géants --------------------------------------------------- */
+
+.dash-kpi {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: clamp(2.4rem, 1.5rem + 2.4vw, 4.2rem);
+  font-weight: 800;
+  font-stretch: 70%;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--c-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-kpi--xl {
+  font-size: clamp(3rem, 1.6rem + 3.8vw, 6rem);
+}
+
+.dash-kpi--md {
+  font-size: clamp(1.9rem, 1.3rem + 1.4vw, 2.8rem);
+}
+
+.dash-kpi--tone {
+  color: var(--tone-text);
+}
+
+.dash-kpi small {
+  font-size: 0.32em;
+  font-weight: 700;
+  font-stretch: 100%;
+  letter-spacing: 0.02em;
+  color: var(--c-text-2);
+}
+
+.dash-caption {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-sm);
+}
+
+/* Évolution par rapport à la période précédente */
+.dash-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--c-surface-3);
+  color: var(--c-text-2);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dash-delta.is-up {
+  background: var(--c-brand-soft);
+  color: var(--c-brand-text);
+}
+
+.dash-delta.is-down {
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+}
+
+/* Mini-statistiques sous un chiffre clé */
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--s-3);
+  margin: 0;
+}
+
+.dash-stats--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Bandeau d'indicateurs de l'espace pro : une seule ligne tant que la place le permet */
+.dash-grid .kpis {
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+}
+
+.dash-grid .kpi {
+  border-radius: 20px;
+}
+
+.dash-grid .kpi:not(.kpi--brand) {
+  background: var(--dash-card);
+}
+
+.dash-stats > div {
+  display: grid;
+  gap: 4px;
+  padding: var(--s-3) var(--s-4);
+  border-radius: 16px;
+  background: var(--dash-inner);
+  min-width: 0;
+}
+
+.dash-stats dt {
+  color: var(--c-text-2);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dash-stats dd {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dash-stats .is-lime { color: var(--c-brand-text); }
+.dash-stats .is-amber { color: var(--c-amber); }
+.dash-stats .is-violet { color: var(--c-violet); }
+
+/* --- Voyant « Live » -------------------------------------------------------- */
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px 9px 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: #b8ff4f;
+  color: rgb(11 15 6 / 0.72);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.live-pill strong {
+  color: var(--dash-ink);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.live-pill time,
+.live-pill [data-updated-at] {
+  color: var(--dash-ink);
+  font-weight: 700;
+}
+
+.live-pill__dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dash-ink);
+}
+
+.live-pill__dot::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid var(--dash-ink);
+  animation: live-ping 1.8s var(--ease) infinite;
+}
+
+@keyframes live-ping {
+  0% { transform: scale(0.4); opacity: 0.9; }
+  80%, 100% { transform: scale(1.4); opacity: 0; }
+}
+
+.live-pill.is-refreshing .live-pill__dot {
+  background: #8a5a00;
+}
+
+[data-live].is-updated {
+  animation: live-flash 900ms var(--ease);
+}
+
+@keyframes live-flash {
+  0% { color: var(--c-brand-text); }
+  100% { color: inherit; }
+}
+
+/* --- Graphiques ------------------------------------------------------------- */
+
+.viz {
+  position: relative;
+  width: 100%;
+  height: 220px;
+}
+
+.viz--sm { height: 72px; }
+.viz--md { height: 150px; }
+
+.viz svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.viz__grid {
+  stroke: var(--c-border);
+  stroke-dasharray: 3 5;
+}
+
+.viz__axis {
+  fill: var(--c-text-3);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.viz__rail {
+  fill: var(--dash-inner);
+}
+
+.viz__hatch {
+  fill: var(--dash-hatch);
+}
+
+/* Colonne mise en avant derrière le pic, point cerclé et bulle de valeur */
+.viz__band {
+  fill: var(--dash-band);
+}
+
+.viz__peak {
+  fill: var(--dash-card);
+  stroke-width: 3;
+}
+
+.viz__peak--lime { stroke: var(--c-brand); }
+.viz__peak--amber { stroke: var(--c-amber); }
+.viz__peak--violet { stroke: var(--c-violet); }
+
+.viz__pill--lime { fill: #b8ff4f; }
+.viz__pill--amber { fill: #ffb547; }
+.viz__pill--violet { fill: #a78bfa; }
+
+.viz__pill-text {
+  fill: var(--dash-ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Anneau segmenté (répartition) avec chiffre géant au centre */
+.viz--donut {
+  height: auto;
+  aspect-ratio: 1;
+  max-width: 260px;
+  margin-inline: auto;
+}
+
+.viz__donut-track {
+  fill: none;
+  stroke: var(--dash-inner);
+  stroke-width: 18;
+}
+
+.viz__donut-arc {
+  fill: none;
+  stroke-width: 18;
+  stroke-linecap: round;
+}
+
+.viz__donut-arc--lime { stroke: var(--c-brand); }
+.viz__donut-arc--amber { stroke: var(--c-amber); }
+.viz__donut-arc--violet { stroke: var(--c-violet); }
+
+.viz__donut-value {
+  fill: var(--c-text);
+  font-size: 40px;
+  font-weight: 800;
+  font-stretch: 70%;
+  letter-spacing: -0.02em;
+}
+
+.viz__donut-caption {
+  fill: var(--c-text-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Légende de l'anneau : pastille, libellé, montant, part */
+.dash-legend {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-legend li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--fs-sm);
+}
+
+.dash-legend li::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-brand);
+}
+
+.dash-legend .is-amber::before { background: var(--c-amber); }
+.dash-legend .is-violet::before { background: var(--c-violet); }
+
+.dash-legend strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-legend span:last-child {
+  min-width: 3.2em;
+  color: var(--c-text-2);
+  text-align: right;
+  font-weight: 700;
+}
+
+.viz__bar--lime { fill: var(--c-brand); }
+.viz__bar--amber { fill: var(--c-amber); }
+.viz__bar--violet { fill: var(--c-violet); }
+.viz__bar--empty { opacity: 0.35; }
+
+.viz__bar {
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.viz__bar:hover {
+  opacity: 0.8;
+}
+
+.viz__line {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.viz__line--lime { stroke: var(--c-brand); }
+.viz__line--amber { stroke: var(--c-amber); }
+.viz__line--violet { stroke: var(--c-violet); }
+
+.viz__stop--lime { stop-color: var(--c-brand); stop-opacity: 0.32; }
+.viz__stop--amber { stop-color: var(--c-amber); stop-opacity: 0.3; }
+.viz__stop--violet { stop-color: var(--c-violet); stop-opacity: 0.3; }
+.viz__stop--end { stop-opacity: 0; }
+
+.viz__dot {
+  stroke: var(--c-surface);
+  stroke-width: 3;
+}
+
+.viz__dot--lime { fill: var(--c-brand); }
+.viz__dot--amber { fill: var(--c-amber); }
+.viz__dot--violet { fill: var(--c-violet); }
+
+.viz__hit {
+  fill: transparent;
+  cursor: default;
+}
+
+.viz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--c-text-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.viz-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.viz-legend li::before {
+  content: "";
+  width: 14px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--c-brand);
+}
+
+.viz-legend .is-amber::before { background: var(--c-amber); }
+.viz-legend .is-violet::before { background: var(--c-violet); }
+
+/* Barres horizontales en capsules (répartition, top produits) */
+.hbars {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hbars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px var(--s-3);
+  font-size: var(--fs-sm);
+}
+
+.hbars__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hbars__label small {
+  color: var(--c-text-2);
+}
+
+.hbars__value {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hbars__track {
+  grid-column: 1 / -1;
+  height: 12px;
+  border-radius: var(--r-pill);
+  background-color: var(--dash-inner);
+  background-image: repeating-linear-gradient(-45deg, var(--dash-hatch) 0 3px, transparent 3px 7px);
+  overflow: hidden;
+}
+
+.hbars__track > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  min-width: 10px;
+  border-radius: inherit;
+  background: var(--c-brand);
+  transition: width var(--dur-slow) var(--ease);
+}
+
+.hbars__track > span[data-width="0"] { min-width: 0; }
+.hbars__track.is-amber > span { background: var(--c-amber); }
+.hbars__track.is-violet > span { background: var(--c-violet); }
+
+/* Jauge d'occupation */
+.meter {
+  display: grid;
+  gap: 8px;
+}
+
+.meter__track {
+  height: 16px;
+  border-radius: var(--r-pill);
+  background-color: var(--dash-inner);
+  background-image: repeating-linear-gradient(-45deg, var(--dash-hatch) 0 3px, transparent 3px 7px);
+  overflow: hidden;
+}
+
+.meter__track > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  min-width: 14px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--tone), color-mix(in srgb, var(--tone) 70%, #fff));
+  transition: width var(--dur-slow) var(--ease);
+}
+
+.meter__legend {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  color: var(--c-text-2);
+  font-size: var(--fs-xs);
+}
+
+/* --- Listes compactes ------------------------------------------------------- */
+
+.dash-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-list__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--c-border);
+  color: inherit;
+  text-decoration: none;
+}
+
+.dash-list li:last-child .dash-list__item {
+  border-bottom: 0;
+}
+
+a.dash-list__item:hover .dash-list__title {
+  color: var(--tone-text);
+}
+
+.dash-list__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--tone-soft);
+  color: var(--tone-text);
+}
+
+.dash-list__date {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--tone-soft);
+  color: var(--tone-text);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.dash-list__date strong {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.dash-list__date span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.dash-list__body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dash-list__title {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.dash-list__meta {
+  overflow: hidden;
+  color: var(--c-text-2);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-list__value {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Suivi de commande en étapes */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.steps span {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background-color: var(--dash-inner);
+  background-image: repeating-linear-gradient(-45deg, var(--dash-hatch) 0 2px, transparent 2px 5px);
+}
+
+.steps span.is-done {
+  background: var(--tone);
+}
+
+.dash-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-sm);
+}
+
+/* --- Responsive -------------------------------------------------------------- */
+
+@media (max-width: 1200px) {
+  .dash-span-3,
+  .dash-span-4 { grid-column: span 6; }
+  .dash-span-5,
+  .dash-span-7,
+  .dash-span-8 { grid-column: 1 / -1; }
+}
+
+@media (max-width: 860px) {
+  .dash-grid > * { grid-column: 1 / -1; }
+}
+
+@media (max-width: 520px) {
+  .dash-card {
+    padding: var(--s-5);
+    border-radius: 20px;
+  }
+
+  .dash-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-pill__dot::after,
+  [data-live].is-updated {
+    animation: none;
+  }
+}
+
+/* --- Espace athlète ----------------------------------------------------------- */
+
+.athlete-dash {
+  margin-block: var(--s-5);
+}
+
+.athlete-counters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+.athlete-counter {
+  justify-content: space-between;
+  min-height: 150px;
+}
+
+.athlete-group__photo {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.athlete-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.athlete-link:hover {
+  color: var(--tone-text);
+}
+
+@media (max-width: 860px) {
+  .athlete-counters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .athlete-counter {
+    min-height: 120px;
+    padding: var(--s-4);
+  }
+}

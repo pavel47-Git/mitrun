@@ -1,0 +1,29 @@
+{% load mitrun_tags %}
+<div class="modal__panel">
+  <div class="modal__header">
+    <div>
+      <span class="eyebrow">Signaler</span>
+      <h2 class="modal__title">Qu'est-ce qui ne va pas ?</h2>
+    </div>
+    {% if in_modal %}<button class="icon-btn icon-btn--soft" type="button" data-modal-close aria-label="Fermer">{% icon "close" %}</button>{% endif %}
+  </div>
+  <div class="modal__body">
+    <p class="report-target">{{ label }}</p>
+    <form class="form" method="post" action="{% url 'reports:create' kind pk %}"{% if in_modal %} data-modal-form{% endif %} novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% if error %}<p class="form__errors" role="alert">{{ error }}</p>{% endif %}
+      {% include "partials/_form_errors.html" %}
+      <fieldset class="choice-list">
+        <legend class="field__label">{{ form.reason.label }}</legend>
+        {% for choice in form.reason %}
+          <label class="choice-list__item">{{ choice.tag }} <span>{{ choice.choice_label }}</span></label>
+        {% endfor %}
+        {% for error in form.reason.errors %}<p class="field__errors" role="alert">{{ error }}</p>{% endfor %}
+      </fieldset>
+      {% field form.details %}
+      <p class="field__help">Ton signalement reste anonyme pour l'auteur. L'équipe masque les contenus contraires aux conditions générales.</p>
+      <button class="btn btn--danger btn--block" type="submit">Envoyer le signalement</button>
+    </form>
+  </div>
+</div>

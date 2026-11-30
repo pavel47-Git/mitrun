@@ -1,0 +1,14 @@
+{% load mitrun_tags %}
+{# Bannière d'une page de liste, si l'équipe en a configuré une (back-office). Paramètre : page. #}
+{% site_banner page as banner %}
+{% if banner %}
+  <section class="page-banner on-media"{% if banner.title %} aria-label="{{ banner.title }}"{% endif %}>
+    <img class="page-banner__img" src="{{ banner.url }}" alt="" decoding="async">
+    {% if banner.title or banner.text %}
+      <div class="page-banner__body">
+        {% if banner.title %}<p class="page-banner__title">{{ banner.title }}</p>{% endif %}
+        {% if banner.text %}<p class="page-banner__text">{{ banner.text }}</p>{% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endif %}

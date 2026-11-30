@@ -1,0 +1,58 @@
+{% load static mitrun_tags %}
+<div class="modal__panel" data-modal-size="split">
+  <div class="modal__visual on-media">
+    <img class="modal__visual-img photo-mono" src="{% site_asset 'auth_image' 'img/photos/footballeur.jpg' %}" alt="" decoding="async">
+    {% include "partials/_logo_mark.html" %}
+    <div>
+      <p class="modal__slogan">Ton sport.<br><span class="accent">Ta tribu.</span></p>
+      <ul class="modal__perks" role="list">
+        <li>{% icon "check" 16 %} Gratuit pour les sportifs</li>
+        <li>{% icon "check" 16 %} Coachs et espaces vérifiés</li>
+        <li>{% icon "check" 16 %} Un reçu pour chaque paiement</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="modal__content">
+    <div class="modal__header">
+      <div>
+        <span class="eyebrow">Inscription</span>
+        <h2 class="modal__title">Créer mon compte</h2>
+      </div>
+      {% if in_modal %}
+        <button class="icon-btn icon-btn--soft" type="button" data-modal-close aria-label="Fermer">{% icon "close" %}</button>
+      {% endif %}
+    </div>
+    <div class="modal__body">
+      <form class="form" method="post" action="{% url 'accounts:register' %}"{% if in_modal %} data-modal-form{% endif %} novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% include "partials/_form_errors.html" %}
+        {% honeypot form %}
+        <div class="form__row">
+          {% field form.username %}
+          {% field form.email %}
+        </div>
+        {% field form.password %}
+        <div class="form__row">
+          {% field form.phone %}
+          {% field form.referral_code %}
+        </div>
+
+        <div class="field{% if form.accept_terms.errors %} has-error{% endif %}">
+          <label class="check" for="{{ form.accept_terms.id_for_label }}">
+            {{ form.accept_terms }}
+            <span>J'ai lu et j'approuve les {% if terms_url %}<a class="link" href="{{ terms_url }}" target="_blank" rel="noopener">conditions générales</a>{% else %}conditions générales{% endif %}<span class="field__required" aria-hidden="true">*</span></span>
+          </label>
+          {% if form.accept_terms.errors %}<ul class="field__errors" role="alert">{% for error in form.accept_terms.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+
+        <button class="btn btn--primary btn--lg btn--block" type="submit">Créer mon compte</button>
+        <p class="auth-switch">
+          Déjà membre ?
+          <a href="{{ login_url }}"{% if in_modal %} data-modal-url="{{ login_url }}"{% endif %}>Se connecter</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>

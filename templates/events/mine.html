@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mes inscriptions · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/events.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Événements</span>
+      <h1 class="h1 section-head__title">Mes inscriptions</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Tes prochains rendez-vous sportifs. Un rappel arrive dans tes notifications la veille de chaque événement.</p>
+      <a class="btn btn--soft btn--sm" href="{% url 'events:list' %}">Voir le calendrier</a>
+    </div>
+  </header>
+
+  <section class="manage-section" aria-labelledby="upcoming-title">
+    <h2 class="h3" id="upcoming-title">À venir</h2>
+    {% if upcoming %}
+      <ul class="booking-list" role="list">
+        {% for item in upcoming %}
+          {% include "events/_registration_row.html" %}
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">{% icon "trophy" 32 %}<p class="h4">Aucun événement à venir</p><a class="btn btn--primary" href="{% url 'events:list' %}">Trouver un événement</a></div>
+    {% endif %}
+  </section>
+
+  {% if history %}
+    <section class="manage-section" aria-labelledby="history-title">
+      <h2 class="h3" id="history-title">Historique</h2>
+      <ul class="booking-list" role="list">
+        {% for item in history %}
+          {% include "events/_registration_row.html" %}
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

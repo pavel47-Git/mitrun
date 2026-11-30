@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{% if header %}{{ header.title }} · {% endif %}Messages · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/chat.css' %}">{% endblock %}
+{% block body_class %}page-chat{% endblock %}
+
+{% block content %}
+<div class="chat-app{% if active %} has-active{% endif %}" data-chat-app>
+  <aside class="chat-list" aria-label="Discussions">
+    <header class="chat-list__head">
+      <h1 class="h3">Messages</h1>
+      <a class="icon-btn icon-btn--soft" href="{% url 'profiles:members' %}" aria-label="Trouver un membre">{% icon "users" 18 %}</a>
+    </header>
+    <div class="chat-list__search">
+      {% icon "search" 18 %}
+      <label class="visually-hidden" for="chat-filter">Rechercher une discussion ou un membre</label>
+      <input id="chat-filter" type="search" placeholder="Rechercher ou démarrer une discussion" autocomplete="off" value="{{ query }}" data-chat-filter data-member-url="{% url 'messaging:member_search' %}">
+    </div>
+    <div class="chat-list__scroll">
+      <ul class="chat-list__items" role="list" data-conversation-list data-list-url="{% url 'messaging:list' %}{% if active %}?actif={{ active.pk }}{% endif %}">
+        {% include "messaging/_conversation_list.html" %}
+      </ul>
+      <div data-member-results></div>
+    </div>
+  </aside>
+
+  <section class="chat-pane" aria-label="Discussion">
+    {% if active %}
+      <header class="chat-head">
+        <a class="icon-btn chat-head__back" href="{% url 'messaging:inbox' %}" aria-label="Retour aux discussions">{% icon "arrow-left" 20 %}</a>
+        <a class="chat-head__who" href="{{ header.link }}">
+          {% if header.person %}
+            {% include "partials/_avatar.html" with person=header.person avatar_class="avatar--lg" %}
+          {% elif header.community %}
+            <img class="chat-item__photo" src="{{ header.community.photo.url }}" alt="" width="48" height="48">
+          {% endif %}
+          <span>
+            <strong class="chat-head__title">{{ header.title }}</strong>
+            <span class="chat-head__subtitle">{{ header.subtitle }}</span>
+          </span>
+        </a>
+        {% if header.community %}
+          <a class="btn btn--soft btn--sm hide-mobile" href="{{ header.community.get_absolute_url }}">{% icon "users" 16 %} Communauté</a>
+        {% endif %}
+      </header>
+
+      <div class="chat-scroll" data-chat-scroll>
+        <div class="chat-thread" data-chat-thread
+             data-poll-url="{% url 'messaging:poll' active.pk %}"
+             data-last-id="{{ last_id }}"
+             data-cursor="{{ cursor }}"
+             data-read-upto="{% if read_upto %}{{ read_upto|date:'c' }}{% endif %}"
+             data-direct="{% if active.is_direct %}1{% else %}0{% endif %}"
+             data-edit-seconds="{{ edit_seconds }}">
+          {% include "messaging/_thread.html" with conversation=active %}
+          {% if not thread %}
+            <p class="chat-empty" data-chat-empty>{% if active.is_direct %}Dis bonjour à {{ header.title }} 👋{% else %}Lance la discussion du groupe !{% endif %}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <form class="chat-composer" method="post" action="{% url 'messaging:send' active.pk %}" enctype="multipart/form-data" data-chat-form data-voice-max="{{ voice_max }}">
+        {% csrf_token %}
+        <div class="chat-composer__context" data-chat-reply hidden>
+          <span class="chat-composer__context-icon">{% icon "reply" 16 %}</span>
+          <span class="chat-composer__context-body"><strong data-reply-name></strong><span data-reply-text></span></span>
+          <button class="icon-btn" type="button" aria-label="Annuler la réponse" data-reply-cancel>{% icon "close" 16 %}</button>
+        </div>
+        <div class="chat-composer__context" data-chat-editing hidden>
+          <span class="chat-composer__context-icon">{% icon "edit" 16 %}</span>
+          <span class="chat-composer__context-body"><strong>Modifier le message</strong><span>Possible pendant 1 minute après l'envoi.</span></span>
+          <button class="icon-btn" type="button" aria-label="Annuler la modification" data-edit-cancel>{% icon "close" 16 %}</button>
+        </div>
+        <div class="chat-composer__context" data-chat-attachment hidden>
+          <span class="chat-composer__context-icon">{% icon "paperclip" 16 %}</span>
+          <span class="chat-composer__context-body"><strong data-attachment-name></strong><span data-attachment-size></span></span>
+          <button class="icon-btn" type="button" aria-label="Retirer la pièce jointe" data-attachment-cancel>{% icon "close" 16 %}</button>
+        </div>
+        <input type="hidden" name="reply_to" value="" data-reply-input>
+
+        <div class="chat-composer__row" data-composer-row>
+          <label class="icon-btn chat-composer__attach" for="chat-file" aria-label="Joindre une photo, une vidéo ou un PDF" title="Photo (5 Mo), vidéo (30 Mo) ou PDF (10 Mo)">{% icon "paperclip" 20 %}</label>
+          <input class="visually-hidden" id="chat-file" type="file" name="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm,application/pdf" data-chat-file>
+          <label class="visually-hidden" for="chat-text">Ton message</label>
+          <textarea id="chat-text" name="text" rows="1" maxlength="4000" placeholder="Écris un message" data-chat-text></textarea>
+          <button class="icon-btn chat-composer__mic" type="button" aria-label="Enregistrer un message vocal (2 minutes maximum)" data-chat-mic>{% icon "mic" 20 %}</button>
+          <button class="icon-btn chat-composer__send" type="submit" aria-label="Envoyer" data-chat-send>{% icon "send" 20 %}</button>
+        </div>
+
+        <div class="chat-recorder" data-chat-recorder hidden>
+          <button class="icon-btn" type="button" aria-label="Annuler l'enregistrement" data-rec-cancel>{% icon "trash" 18 %}</button>
+          <span class="chat-recorder__dot" aria-hidden="true"></span>
+          <span class="chat-recorder__time" role="timer" data-rec-time>0:00</span>
+          <span class="chat-recorder__max">/ 2:00</span>
+          <span class="chat-recorder__wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+          <button class="icon-btn chat-composer__send" type="button" aria-label="Envoyer le message vocal" data-rec-send>{% icon "send" 20 %}</button>
+        </div>
+      </form>
+    {% else %}
+      <div class="chat-welcome">
+        <span class="chat-welcome__icon">{% icon "message" 36 %}</span>
+        <h2 class="h3">Tes discussions</h2>
+        <p class="muted">Choisis une discussion, ou cherche un membre à gauche pour lui écrire. Photos, vidéos, PDF et messages vocaux sont les bienvenus.</p>
+        <a class="btn btn--soft" href="{% url 'communities:list' %}">{% icon "users" 18 %} Rejoindre une communauté</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

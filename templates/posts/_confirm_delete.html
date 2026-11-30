@@ -1,0 +1,20 @@
+{% load mitrun_tags %}
+<div class="modal__panel">
+  <div class="modal__header">
+    <div>
+      <span class="eyebrow">Supprimer</span>
+      <h2 class="modal__title">Supprimer cette publication ?</h2>
+    </div>
+    {% if in_modal %}<button class="icon-btn icon-btn--soft" type="button" data-modal-close aria-label="Fermer">{% icon "close" %}</button>{% endif %}
+  </div>
+  <div class="modal__body">
+    <form class="form" method="post" action="{% url 'posts:delete' post.pk %}"{% if in_modal %} data-modal-form{% endif %}>
+      {% csrf_token %}
+      <p>Elle disparaîtra du fil avec ses photos, ses vidéos, ses j'aime et ses commentaires. Cette action est définitive.</p>
+      <div class="cluster">
+        <button class="btn btn--danger" type="submit">{% icon "trash" 18 %} Supprimer définitivement</button>
+        {% if in_modal %}<button class="btn btn--soft" type="button" data-modal-close>Annuler</button>{% else %}<a class="btn btn--soft" href="{{ post.get_absolute_url }}">Annuler</a>{% endif %}
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,12 @@
+{% load mitrun_tags posts_tags %}
+{# Publication d'origine affichée dans un repartage. Paramètre : original. #}
+<div class="post-embed">
+  <a class="post-embed__who" href="{% url 'profiles:detail' original.author.username %}">
+    {% include "partials/_avatar.html" with person=original.author avatar_class="avatar--sm" %}
+    <span><strong>{{ original.author.display_name }}</strong> · {{ original.created_at|since }}</span>
+  </a>
+  {% if original.text %}<div class="post-embed__text">{{ original.text|rich_text|truncatewords_html:60 }}</div>{% endif %}
+  {% include "posts/_post_media.html" with items=original.media.all post=original detail=False %}
+  {% if original.cta %}{% include "posts/_offer_block.html" with cta=original.cta %}{% endif %}
+  <a class="post-embed__open" href="{{ original.get_absolute_url }}">Voir la publication {% icon "arrow-right" 14 %}</a>
+</div>

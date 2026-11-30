@@ -1,0 +1,54 @@
+{% extends "backoffice/base.html" %}
+{% load mitrun_tags %}
+
+{% block bo_title %}Visuels du site{% endblock %}
+
+{% block bo_content %}
+<header class="bo-head">
+  <div>
+    <span class="eyebrow">Visuels du site</span>
+    <h1 class="bo-head__title">Logo, photos et vidéos.</h1>
+    <p class="muted">Remplace un visuel sans toucher au code. Tant que rien n'est envoyé, le site utilise l'image fournie avec MITRUN. Chaque fichier est contrôlé (vraie signature, taille maximale).</p>
+  </div>
+  <div class="cluster">
+    <a class="btn btn--soft" href="{% url 'backoffice:list' 'bannieres' %}">{% icon "image" 18 %} Bannières des pages</a>
+    <a class="btn btn--soft" href="{% url 'backoffice:list' 'a-la-une' %}">{% icon "star" 18 %} À la une</a>
+  </div>
+</header>
+
+<div class="bo-assets">
+  {% for card in cards %}
+    <article class="card card--surface bo-asset{% if focus == card.key %} is-focus{% endif %}" id="visuel-{{ card.key }}" aria-labelledby="asset-{{ card.key }}">
+      <div class="bo-asset__media{% if card.key == 'logo' %} bo-asset__media--logo{% endif %}">
+        {% if card.is_video %}
+          {% if card.url %}
+            <video src="{{ card.url }}" muted loop playsinline controls preload="metadata"></video>
+          {% else %}
+            <span class="bo-asset__placeholder">{% icon "video" 32 %}<small>Fond animé de MITRUN (sans vidéo)</small></span>
+          {% endif %}
+        {% elif card.url %}
+          <img src="{{ card.url }}" alt="{{ card.asset.alt|default:card.label }}" loading="lazy">
+        {% endif %}
+        <span class="badge {% if card.custom %}badge--verified{% else %}badge--neutral{% endif %} bo-asset__state">{% if card.custom %}Personnalisé{% else %}D'origine{% endif %}</span>
+      </div>
+      <div class="bo-asset__body">
+        <h2 class="card__title" id="asset-{{ card.key }}">{{ card.label }}</h2>
+        <p class="muted">{{ card.help }}</p>
+        {% if card.custom %}<p class="bo-asset__date">Modifié le {{ card.asset.updated_at|date:"d/m/Y à H:i" }}</p>{% endif %}
+        <form class="bo-asset__form" method="post" action="{% url 'backoffice:visual_upload' card.key %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% field card.form.file %}
+          {% if not card.is_video %}{% field card.form.alt %}{% endif %}
+          <button class="btn btn--primary btn--sm" type="submit">{% icon "plus" 16 %} Envoyer</button>
+        </form>
+        {% if card.custom %}
+          <form method="post" action="{% url 'backoffice:visual_reset' card.key %}">
+            {% csrf_token %}
+            <button class="btn btn--ghost btn--sm bo-danger" type="submit">{% icon "refresh" 16 %} Revenir à l'original</button>
+          </form>
+        {% endif %}
+      </div>
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}

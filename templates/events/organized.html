@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mes événements · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/events.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Espace organisateur</span>
+      <h1 class="h1 section-head__title">Mes événements</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Crée en brouillon, publie quand tout est prêt. Annuler un événement prévient et rembourse automatiquement tous les inscrits.</p>
+      <a class="btn btn--primary btn--sm btn--arrow" href="{% url 'events:create' %}">Nouvel événement <span class="btn__arrow">{% icon "plus" 14 %}</span></a>
+    </div>
+  </header>
+
+  {% if events %}
+    <ul class="manage-list" role="list">
+      {% for event in events %}
+        <li class="manage-row organized-row">
+          <div class="booking-row__date">
+            <span>{{ event.starts_at|date:"D" }}</span>
+            <strong>{{ event.starts_at|date:"d" }}</strong>
+            <span>{{ event.starts_at|date:"M" }}</span>
+          </div>
+          <div class="manage-row__main">
+            <p class="manage-row__title"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></p>
+            <p class="manage-row__meta">{{ event.starts_at|date:"G\hi" }} · {{ event.city }} · {% if event.price %}{{ event.price|xaf }}{% else %}Gratuit{% endif %} · {{ event.taken }}/{{ event.capacity }} inscrit{{ event.taken|pluralize }}</p>
+          </div>
+          <span class="badge {% if event.status == 'published' %}badge--verified{% elif event.status == 'draft' %}badge--booked{% elif event.status == 'finished' %}badge--neutral{% else %}badge--danger{% endif %}">{{ event.get_status_display }}</span>
+          <div class="manage-row__actions">
+            <a class="btn btn--soft btn--sm" href="{% url 'events:registrations' event.pk %}">{% icon "users" 16 %} Inscrits</a>
+            {% if event.status == "draft" or event.status == "published" %}
+              <a class="btn btn--soft btn--sm" href="{% url 'events:edit' event.pk %}">Modifier</a>
+            {% endif %}
+            {% if event.status == "draft" %}
+              <form method="post" action="{% url 'events:publish' event.pk %}">{% csrf_token %}<button class="btn btn--primary btn--sm" type="submit">Publier</button></form>
+            {% endif %}
+          </div>
+          {% if event.status == "draft" or event.status == "published" %}
+            <details class="organized-row__cancel">
+              <summary>Annuler l'événement</summary>
+              <form class="form" method="post" action="{% url 'events:cancel' event.pk %}">
+                {% csrf_token %}
+                <div class="field">
+                  <label for="reason-{{ event.pk }}">Motif (envoyé aux inscrits)</label>
+                  <input id="reason-{{ event.pk }}" type="text" name="reason" maxlength="255" placeholder="ex. Alerte météo, terrain indisponible"{% if event.status == "published" %} required{% endif %}>
+                </div>
+                <button class="btn btn--danger btn--sm" type="submit">Annuler et rembourser les inscrits</button>
+              </form>
+            </details>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state">
+      {% icon "trophy" 32 %}
+      <p class="h4">Aucun événement pour l'instant</p>
+      <p>Titre, sport, ville, date, places et prix éventuel : ton événement est prêt en deux minutes.</p>
+      <a class="btn btn--primary" href="{% url 'events:create' %}">Créer mon premier événement</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

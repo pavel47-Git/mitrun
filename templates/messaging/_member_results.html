@@ -1,0 +1,17 @@
+{# Résultats « Nouvelle discussion » : membres à qui écrire. Paramètre : members. #}
+{% if members %}
+  <p class="chat-list__label">Nouvelle discussion</p>
+  <ul class="chat-list__items" role="list">
+    {% for member in members %}
+      <li>
+        <a class="chat-item" href="{% url 'messaging:start' member.username %}">
+          {% include "partials/_avatar.html" with person=member avatar_class="avatar--lg" %}
+          <span class="chat-item__body">
+            <strong class="chat-item__title">{{ member.display_name }}</strong>
+            <span class="chat-item__preview">@{{ member.username }}</span>
+          </span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

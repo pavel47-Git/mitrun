@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Modifier mon profil · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section profile-edit">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Mon profil</span>
+      <h1 class="h1 section-head__title">Modifier mon profil</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Ta photo, ta bannière et ta bio sont visibles par tous les visiteurs de ton profil public.</p>
+      <a class="btn btn--ghost btn--sm" href="{% url 'profiles:detail' user.username %}">Voir mon profil public</a>
+    </div>
+  </header>
+
+  <form class="profile-edit__grid" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    {# Aperçu immédiat de la photo et de la bannière #}
+    <section class="card card--surface media-editor" aria-labelledby="media-title">
+      <h2 class="card__title" id="media-title">Photo et bannière</h2>
+
+      <div class="media-editor__banner on-media">
+        {% if profile.banner %}
+          <img id="banner-preview" src="{{ profile.banner.url }}" alt="Aperçu de la bannière">
+        {% else %}
+          <img id="banner-preview" class="photo-mono" src="{% static 'img/photos/piste.jpg' %}" alt="Aperçu de la bannière">
+        {% endif %}
+        <label class="btn btn--soft btn--sm media-editor__change" for="{{ form.banner.id_for_label }}">{% icon "plus" 16 %} Changer la bannière</label>
+      </div>
+
+      <div class="media-editor__avatar-row">
+        <span class="avatar avatar--profile media-editor__avatar">
+          {% if profile.avatar %}
+            <img id="avatar-preview" src="{{ profile.avatar.url }}" alt="Aperçu de la photo">
+          {% else %}
+            <img id="avatar-preview" alt="Aperçu de la photo" hidden>
+            <span data-avatar-fallback>{{ user.initials }}</span>
+          {% endif %}
+        </span>
+        <div class="media-editor__avatar-actions">
+          <label class="btn btn--primary btn--sm" for="{{ form.avatar.id_for_label }}">{% icon "plus" 16 %} Changer la photo</label>
+          <p class="field__help">{{ form.avatar.help_text }}</p>
+        </div>
+      </div>
+
+      <div class="visually-hidden">
+        {{ form.avatar }}
+        {{ form.banner }}
+      </div>
+      {% for error in form.avatar.errors %}<p class="field__errors" role="alert">Photo : {{ error }}</p>{% endfor %}
+      {% for error in form.banner.errors %}<p class="field__errors" role="alert">Bannière : {{ error }}</p>{% endfor %}
+
+      <div class="cluster media-editor__removes">
+        {% if profile.avatar %}{% field form.remove_avatar %}{% endif %}
+        {% if profile.banner %}{% field form.remove_banner %}{% endif %}
+      </div>
+    </section>
+
+    <section class="card card--surface" aria-labelledby="info-title">
+      <h2 class="card__title" id="info-title">Informations</h2>
+      <div class="form profile-edit__fields">
+        {% include "partials/_form_errors.html" %}
+        {% field form.display_name %}
+        {% field form.bio %}
+        <div class="form__row">
+          {% field form.city %}
+          {% field form.country %}
+        </div>
+        {% field form.website %}
+        <div class="cluster">
+          <button class="btn btn--primary btn--lg btn--arrow" type="submit">Enregistrer <span class="btn__arrow">{% icon "check" 18 %}</span></button>
+          <a class="btn btn--soft btn--lg" href="{% url 'profiles:detail' user.username %}">Annuler</a>
+        </div>
+      </div>
+    </section>
+  </form>
+</div>
+{% endblock %}

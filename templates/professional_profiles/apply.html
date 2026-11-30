@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Devenir pro · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container auth-page">
+  <div class="modal modal--xl auth-card">
+    {% include "professional_profiles/_apply_panel.html" %}
+  </div>
+</div>
+{% endblock %}

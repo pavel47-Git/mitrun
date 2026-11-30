@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{{ shop.name }} · Boutique à {{ shop.city }} · MITRUN{% endblock %}
+{% block meta_description %}{{ shop.name }}, boutique de sport à {{ shop.city }} : {{ shop.description|truncatechars:140 }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  {% if not is_open %}
+    <p class="facility__draft">{% icon "info" 18 %} Boutique fermée : elle n'apparaît pas dans le catalogue. Rouvre-la depuis « Ma boutique ».</p>
+  {% endif %}
+
+  <section class="shop-head" aria-labelledby="shop-title">
+    <div class="shop-head__id">
+      {% include "partials/_avatar.html" with person=shop.owner avatar_class="avatar--xl" %}
+      <div>
+        <span class="eyebrow">Boutique · {{ shop.city }}</span>
+        <h1 class="h1 shop-head__title" id="shop-title">{{ shop.name }}{% if seller_verified %} <span class="badge badge--verified">{% icon "verified" 14 %} Vérifié</span>{% endif %}</h1>
+        <p class="shop-head__by">Tenue par <a class="link" href="{% url 'profiles:detail' shop.owner.username %}">{{ shop.owner.display_name }}</a></p>
+      </div>
+    </div>
+    {% if shop.description %}<p class="shop-head__text">{{ shop.description|linebreaksbr }}</p>{% endif %}
+    <ul class="shop-head__stats" role="list">
+      <li><strong>{{ page.paginator.count }}</strong><span>produit{{ page.paginator.count|pluralize }}</span></li>
+      <li><strong>{{ sold }}</strong><span>article{{ sold|pluralize }} vendu{{ sold|pluralize }}</span></li>
+      <li><strong>{% if rating_average %}{{ rating_average }}/5{% else %}—{% endif %}</strong><span>{{ rating_count }} avis produit{{ rating_count|pluralize }}</span></li>
+    </ul>
+    <div class="cluster">
+      <a class="btn btn--soft btn--sm" href="tel:{{ shop.phone|cut:' ' }}">{% icon "phone" 16 %} {{ shop.phone }}</a>
+      {% if is_owner %}
+        <a class="btn btn--soft btn--sm" href="{% url 'marketplace:my_shop' %}">{% icon "settings" 16 %} Ma boutique</a>
+        <a class="btn btn--primary btn--sm" href="{% url 'marketplace:product_create' %}">{% icon "plus" 16 %} Ajouter un produit</a>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if page.object_list %}
+    <div class="product-grid">
+      {% for product in page.object_list %}
+        {% include "marketplace/_product_card.html" %}
+      {% endfor %}
+    </div>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+        <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      {% icon "store" 32 %}
+      <p class="h4">Aucun produit en ligne</p>
+      <p>{% if is_owner %}Ajoute ton premier produit : photo carrée, catégorie, état, prix et stock.{% else %}Cette boutique prépare ses premiers produits.{% endif %}</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

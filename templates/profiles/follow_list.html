@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{{ title }} de {{ member.display_name }} · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <a class="eyebrow" href="{% url 'profiles:detail' member.username %}">@{{ member.username }}</a>
+      <h1 class="h1 section-head__title">{{ title }}</h1>
+    </div>
+    <div class="section-head__aside">
+      <div class="cluster">
+        <a class="chip{% if mode == 'followers' %} is-active{% endif %}" href="{% url 'profiles:followers' member.username %}">Abonnés</a>
+        <a class="chip{% if mode == 'following' %} is-active{% endif %}" href="{% url 'profiles:following' member.username %}">Abonnements</a>
+      </div>
+    </div>
+  </header>
+
+  {% if page.object_list %}
+    <ul class="grid grid--3 member-grid" role="list">
+      {% for person in page.object_list %}
+        <li class="card member-card is-link">
+          <div class="member-card__top">
+            {% include "partials/_avatar.html" with avatar_class="avatar--lg" %}
+            {% if user.is_authenticated and user.pk != person.pk %}
+              {% if person.pk in followed_ids %}
+                {% include "profiles/_follow_button.html" with target=person following=True btn_size="btn--sm" %}
+              {% else %}
+                {% include "profiles/_follow_button.html" with target=person following=False btn_size="btn--sm" %}
+              {% endif %}
+            {% endif %}
+          </div>
+          <div>
+            <p class="card__title"><a class="card__link" href="{% url 'profiles:detail' person.username %}">{{ person.display_name }}</a></p>
+            <p class="member-card__handle">@{{ person.username }}{% if person.profile.city %} · {{ person.profile.city }}{% endif %}</p>
+            {% if person.profile.bio %}<p class="card__text member-card__bio">{{ person.profile.bio|truncatechars:110 }}</p>{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+        <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      {% icon "users" 32 %}
+      <p class="h4">{% if mode == "followers" %}Aucun abonné pour l'instant{% else %}Aucun abonnement pour l'instant{% endif %}</p>
+      <p>Les membres apparaîtront ici.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

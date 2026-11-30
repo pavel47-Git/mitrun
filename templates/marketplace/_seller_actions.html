@@ -1,0 +1,39 @@
+{% load mitrun_tags %}
+{# Actions du vendeur sur une commande. Paramètres : order, ship_form, cancel_form, next. #}
+{% if order.status == "paid" %}
+  <section class="card card--brand order-action" aria-label="Expédier la commande {{ order.reference }}">
+    <p class="card__title">À préparer et expédier</p>
+    <form class="form" method="post" action="{% url 'marketplace:seller_order_action' order.reference 'expedier' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="field">
+        <label for="tracking-{{ order.pk }}">Informations d'expédition</label>
+        <input id="tracking-{{ order.pk }}" type="text" name="tracking_note" maxlength="255" placeholder="{{ ship_form.tracking_note.field.widget.attrs.placeholder }}">
+      </div>
+      <button class="btn btn--ink btn--block" type="submit">{% icon "check" 16 %} Marquer comme expédiée</button>
+    </form>
+  </section>
+  <details class="card card--surface order-action order-action--danger">
+    <summary>Annuler cette commande</summary>
+    <form class="form" method="post" action="{% url 'marketplace:seller_order_action' order.reference 'annuler' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="field">
+        <label for="reason-{{ order.pk }}">Motif (envoyé à l'acheteur)</label>
+        <input id="reason-{{ order.pk }}" type="text" name="reason" maxlength="255" required placeholder="ex. Article plus disponible dans cette taille">
+      </div>
+      <button class="btn btn--danger btn--sm" type="submit">Annuler et rembourser</button>
+    </form>
+    <p class="order-action__note">L'acheteur est remboursé intégralement et le stock est rendu.</p>
+  </details>
+{% elif order.status == "shipped" %}
+  <section class="card card--surface order-action" aria-label="Livraison de la commande {{ order.reference }}">
+    <p class="card__title">Expédiée le {{ order.shipped_at|date:"j F" }}</p>
+    <form method="post" action="{% url 'marketplace:seller_order_action' order.reference 'livree' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn--soft btn--block" type="submit">{% icon "check" 16 %} Marquer comme livrée</button>
+    </form>
+    <p class="order-action__note">Pas d'annulation ni de retour après l'expédition.</p>
+  </section>
+{% endif %}

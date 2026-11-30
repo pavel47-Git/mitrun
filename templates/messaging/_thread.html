@@ -1,0 +1,11 @@
+{% load messaging_tags %}
+{# Messages d'une discussion avec séparateurs de jours. Paramètres : thread, conversation, read_upto, has_older. #}
+{% if has_older and thread %}
+  <div class="chat-older"><button class="btn btn--soft btn--sm" type="button" data-chat-older="{% url 'messaging:older' conversation.pk %}?avant={{ thread.0.pk }}">Messages précédents</button></div>
+{% endif %}
+{% for m in thread %}
+  {% ifchanged m.created_at|date:"Y-m-d" %}
+    <div class="chat-day" data-day-separator="{{ m.created_at|date:'Y-m-d' }}"><span>{{ m.created_at|day_label }}</span></div>
+  {% endifchanged %}
+  {% include "messaging/_message.html" %}
+{% endfor %}

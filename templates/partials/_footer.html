@@ -1,0 +1,85 @@
+{% load static mitrun_tags %}
+{% optional_url "accounts:register" as register_url %}
+<footer class="site-footer">
+  <div class="container">
+    <section class="footer-cta on-media" id="rejoindre" aria-labelledby="footer-cta-title" data-reveal>
+      <div class="footer-cta__body">
+        <div>
+          <span class="eyebrow">Rejoindre MITRUN</span>
+          <h2 class="h1 footer-cta__title" id="footer-cta-title">Ton prochain entraînement commence ici.</h2>
+          <p class="footer-cta__text">L'inscription est gratuite pour les sportifs. Les coachs, espaces, vendeurs et organisateurs ne paient que lorsque la plateforme leur rapporte.</p>
+        </div>
+        <div class="cluster">
+          {% if register_url %}
+            <a class="btn btn--primary btn--lg btn--arrow" href="{{ register_url }}" data-modal-url="{{ register_url }}">Créer mon compte <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></a>
+          {% else %}
+            <a class="btn btn--primary btn--lg btn--arrow" href="mailto:{{ site.email }}">Écrire à l'équipe <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></a>
+          {% endif %}
+          <a class="btn btn--ghost btn--lg" href="{{ site.phone_href }}">{% icon "phone" 18 %} {{ site.phone }}</a>
+        </div>
+      </div>
+      <div class="footer-cta__media" aria-hidden="true">
+        <img class="photo-mono" src="{% static 'img/photos/pompes.jpg' %}" alt="" loading="lazy" decoding="async" width="1200" height="1000">
+        <span class="footer-cta__ring"></span>
+      </div>
+    </section>
+
+    <div class="footer-grid">
+      <div class="footer-grid__brand">
+        <a class="brand" href="{% url 'core:home' %}" aria-label="MITRUN, retour à l'accueil">
+          {% include "partials/_logo_mark.html" %}
+          <span class="brand__word">MITRUN</span>
+        </a>
+        <p>Coachs, espaces sportifs, boutique, communautés et événements : le sport camerounais réuni sur une seule plateforme.</p>
+      </div>
+
+      <nav aria-labelledby="footer-platform">
+        <p class="eyebrow eyebrow--muted footer-grid__title" id="footer-platform">Plateforme</p>
+        <ul class="footer-list">
+          {% for item in nav_items %}{% if item.url %}
+            <li><a href="{{ item.url }}">{{ item.label }}</a></li>
+          {% endif %}{% endfor %}
+          <li><a href="{% url 'core:home' %}#tout-en-un">Tout en un</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="footer-mitrun">
+        <p class="eyebrow eyebrow--muted footer-grid__title" id="footer-mitrun">Mitrun</p>
+        <ul class="footer-list">
+          {% for link in footer_links %}
+            <li><a href="{{ link.url }}">{{ link.label }}</a></li>
+          {% endfor %}
+          <li><a href="{% url 'core:home' %}#rejoindre">Nous rejoindre</a></li>
+        </ul>
+      </nav>
+
+      <div>
+        <p class="eyebrow eyebrow--muted footer-grid__title">Contact</p>
+        <ul class="footer-list">
+          <li><a class="footer-list__contact" href="{{ site.phone_href }}">{% icon "phone" 18 %} {{ site.phone }}</a></li>
+          <li><a class="footer-list__contact" href="mailto:{{ site.email }}">{% icon "mail" 18 %} {{ site.email }}</a></li>
+          <li class="footer-list__contact muted">{% icon "map-pin" 18 %} Cameroun</li>
+        </ul>
+      </div>
+    </div>
+
+    {% optional_url "core:contact" as contact_url %}
+    {% if contact_url and contact_form %}
+      <section class="footer-contact" id="contact" aria-labelledby="footer-contact-title">
+        <div class="footer-contact__intro">
+          <p class="eyebrow eyebrow--muted">Contact</p>
+          <h2 class="h3" id="footer-contact-title">Une question ? Écris-nous.</h2>
+          <p class="muted">Ton message arrive directement à l'équipe ({{ site.email }}). Réponse par e-mail.</p>
+        </div>
+        {% include "core/_contact_form.html" with form=contact_form compact=True %}
+      </section>
+    {% endif %}
+
+    <p class="footer-ghost" aria-hidden="true"><i>MITRUN<span class="hero__dot">.</span></i></p>
+
+    <div class="footer-bottom">
+      <span>© {% now "Y" %} MITRUN · Tous droits réservés</span>
+      <span class="eyebrow eyebrow--muted">By Pavel</span>
+    </div>
+  </div>
+</footer>

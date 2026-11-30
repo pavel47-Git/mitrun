@@ -1,0 +1,32 @@
+{% extends "backoffice/base.html" %}
+{% load mitrun_tags %}
+
+{% block bo_title %}Paramètres économiques{% endblock %}
+
+{% block bo_content %}
+<header class="bo-head">
+  <div>
+    <span class="eyebrow">Paramètres</span>
+    <h1 class="bo-head__title">Paramètres économiques.</h1>
+    <p class="muted">Modifiables sans code : ils s'appliquent aux prochaines transactions. Dernière modification le {{ settings_obj.updated_at|date:"d/m/Y à H:i" }}.</p>
+  </div>
+</header>
+
+<form class="bo-settings" method="post" novalidate>
+  {% csrf_token %}
+  {% include "partials/_form_errors.html" %}
+  {% for title, fields in form.groups %}
+    <fieldset class="card card--surface bo-settings__group">
+      <legend class="card__title">{{ title }}</legend>
+      <div class="bo-form__grid">
+        {% for field in fields %}{% field field %}{% endfor %}
+      </div>
+    </fieldset>
+  {% endfor %}
+  <div class="cluster bo-form__actions">
+    <button class="btn btn--primary btn--lg btn--arrow" type="submit">Enregistrer les paramètres <span class="btn__arrow">{% icon "check" 18 %}</span></button>
+    <a class="btn btn--soft btn--lg" href="{% url 'core:about' %}" target="_blank" rel="noopener">{% icon "eye" 18 %} Voir la page À propos</a>
+  </div>
+  <p class="bo-note">{% icon "info" 16 %} Chaque modification est inscrite au journal d'audit avec l'ancienne et la nouvelle valeur. Les paiements déjà réglés gardent leur taux.</p>
+</form>
+{% endblock %}

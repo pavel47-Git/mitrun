@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{{ facility.name }} · {{ facility.city }} · MITRUN{% endblock %}
+{% block meta_description %}{{ facility.get_kind_display }} à {{ facility.city }} : {{ facility.description|truncatechars:150 }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/offers.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section facility">
+  {% if not facility.is_published %}
+    <p class="facility__draft">{% icon "info" 18 %} Brouillon : cet espace n'est visible que par toi. Publie-le depuis « Mes espaces ».</p>
+  {% endif %}
+
+  <section class="facility__hero on-media">
+    {% if facility.cover %}
+      <img class="facility__cover" src="{{ facility.cover.url }}" alt="Photo de {{ facility.name }}" decoding="async">
+    {% else %}
+      <img class="facility__cover photo-mono" src="{% static 'img/photos/espace.jpg' %}" alt="" decoding="async">
+    {% endif %}
+    <div class="facility__hero-body">
+      <span class="glass-chip">{{ facility.get_kind_display }}</span>
+      <h1 class="display facility__title">{{ facility.name }}</h1>
+      <p class="facility__hero-meta">{% icon "map-pin" 18 %} {{ facility.address }}, {{ facility.city }}</p>
+    </div>
+  </section>
+
+  <div class="facility__layout">
+    <div class="facility__main">
+      <div class="bento facility__facts">
+        <div class="card card--brand stat-card span-4">
+          <span class="index">Prix</span>
+          <div><span class="stat__value">{{ facility.hourly_price|amount }}</span><span class="stat__label">XAF par heure</span></div>
+        </div>
+        <div class="card stat-card span-4">
+          <span class="index">Capacité</span>
+          <div><span class="stat__value">{{ facility.capacity }}</span><span class="stat__label">personnes</span></div>
+        </div>
+        <div class="card card--invert stat-card span-4">
+          <span class="index">Horaires</span>
+          <div><span class="stat__value facility__hours">{{ facility.opening_hour }}–{{ facility.closing_hour }}h</span><span class="stat__label">tous les jours</span></div>
+        </div>
+      </div>
+
+      <section class="card card--surface facility__about" aria-labelledby="about-title">
+        <h2 class="card__title" id="about-title">À propos de l'espace</h2>
+        <p>{{ facility.description|linebreaksbr }}</p>
+        {% if facility.equipment_list %}
+          <h3 class="facility__sub">Équipements</h3>
+          <ul class="equipment" role="list">
+            {% for item in facility.equipment_list %}<li>{% icon "check" 16 %} {{ item }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+        <div class="facility__manager">
+          <a class="review-card__who" href="{% url 'profiles:detail' facility.manager.username %}">
+            {% include "partials/_avatar.html" with person=facility.manager avatar_class="avatar--lg" %}
+            <span>
+              <span class="card__title">{{ facility.manager.display_name }}{% if manager_verified %} <span class="badge badge--verified">{% icon "verified" 12 %} Vérifié</span>{% endif %}</span>
+              <span class="review-card__meta">Gestionnaire de l'espace{% if facility.phone %} · {{ facility.phone }}{% endif %}</span>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      {% include "offers/_strip.html" %}
+      {% include "reviews/_section.html" %}
+    </div>
+
+    <aside class="facility__aside" id="reserver">
+      {% if facility.is_published %}
+        {% include "bookings/_widget.html" %}
+      {% endif %}
+      {% if is_owner %}
+        <a class="btn btn--soft btn--block" href="{% url 'facilities:edit' facility.pk %}">{% icon "settings" 18 %} Modifier cet espace</a>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

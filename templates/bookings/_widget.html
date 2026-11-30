@@ -1,0 +1,68 @@
+{% load mitrun_tags %}
+{# Widget de réservation : calendrier horizontal (jours réservés en orange), heure, durée, prix. #}
+<section class="booking-widget" aria-labelledby="booking-title"
+         data-booking
+         data-availability-url="{% url 'facilities:availability' facility.pk %}"
+         data-hourly-price="{{ facility.hourly_price }}"
+         data-max-hours="{{ max_hours }}">
+  <header class="booking-widget__head">
+    <h2 class="h4" id="booking-title">Réserver un créneau</h2>
+    <p class="booking-widget__price"><strong>{{ facility.hourly_price|xaf }}</strong> / heure</p>
+  </header>
+
+  {% if is_owner %}
+    <p class="muted">Aperçu : tu ne peux pas réserver ton propre espace.</p>
+  {% endif %}
+
+  <form method="post" action="{% url 'bookings:book' facility.pk %}" class="booking-widget__form">
+    {% csrf_token %}
+    <input type="hidden" name="date" value="" data-booking-date>
+    <input type="hidden" name="start_hour" value="" data-booking-hour>
+
+    <p class="booking-widget__label">1. Le jour</p>
+    <div class="hcal" role="listbox" aria-label="Choisir un jour" data-hcal>
+      {% for day in days %}
+        <button type="button" class="hcal__day{% if day.booked %} is-booked{% endif %}{% if day.full %} is-full{% endif %}" role="option" aria-selected="false"
+                data-day="{{ day.iso }}"{% if day.full %} disabled aria-disabled="true"{% endif %}
+                aria-label="{{ day.weekday }} {{ day.day }} {{ day.month }}{% if day.full %}, complet{% elif day.booked %}, déjà des réservations{% endif %}">
+          <span class="hcal__dow">{{ day.weekday }}</span>
+          <span class="hcal__num">{{ day.day }}</span>
+          <span class="hcal__month">{{ day.month }}</span>
+        </button>
+      {% endfor %}
+    </div>
+    <p class="legend booking-widget__legend">
+      <span class="legend__item"><span class="legend__dot"></span> Libre</span>
+      <span class="legend__item"><span class="legend__dot legend__dot--booked"></span> Déjà réservé</span>
+      <span class="legend__item"><span class="legend__dot legend__dot--selected"></span> Ton choix</span>
+    </p>
+
+    <p class="booking-widget__label">2. L'heure</p>
+    <div class="hours" data-hours aria-live="polite">
+      <p class="muted hours__hint">Choisis d'abord un jour.</p>
+    </div>
+
+    <div class="booking-widget__row">
+      <div class="field">
+        <label class="booking-widget__label" for="booking-hours">3. La durée</label>
+        <select id="booking-hours" name="hours" data-booking-duration data-native>
+          {% for n in "123456" %}<option value="{{ n }}">{{ n }} heure{{ n|pluralize }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="booking-widget__total">
+        <span>Total</span>
+        <strong data-booking-total>—</strong>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="booking-widget__label" for="booking-note">Message au gestionnaire (facultatif)</label>
+      <input id="booking-note" type="text" name="note" maxlength="300" placeholder="ex. Match entre amis, 10 joueurs">
+    </div>
+
+    <button class="btn btn--primary btn--lg btn--block btn--arrow" type="submit" data-booking-submit data-requires-auth disabled>
+      Réserver et payer <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span>
+    </button>
+    <p class="pay-note">{% icon "shield" 16 %} Annulation gratuite jusqu'à 24 h avant, remboursement automatique.</p>
+  </form>
+</section>

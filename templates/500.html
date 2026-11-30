@@ -1,0 +1,23 @@
+{% load static %}<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Erreur serveur · MITRUN</title>
+  <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+</head>
+<body>
+  <main class="container section error-page">
+    <p class="error-page__code" aria-hidden="true">500</p>
+    <h1 class="h2">Une erreur est survenue</h1>
+    <p class="lead">Le serveur n'a pas pu traiter votre demande. Réessayez dans quelques instants.</p>
+    <div class="cluster">
+      <a class="btn btn--primary" href="/">Retour à l'accueil</a>
+    </div>
+  </main>
+</body>
+</html>

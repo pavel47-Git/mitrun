@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{{ product.name }} · {{ shop.name }} · MITRUN{% endblock %}
+{% block meta_description %}{{ product.get_condition_display }} · {{ product.price|amount }} XAF · {{ product.description|truncatechars:140 }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section product">
+  <nav class="crumbs" aria-label="Fil d'Ariane">
+    <a href="{% url 'marketplace:product_list' %}">Boutique</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'marketplace:product_list' %}?categorie={{ product.category.slug }}">{{ product.category.name }}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ product.name|truncatechars:40 }}</span>
+  </nav>
+
+  {% if not purchasable %}
+    <p class="facility__draft">{% icon "info" 18 %} {% if not product.is_visible %}Produit masqué : il n'est visible que par toi.{% else %}Ce produit n'est pas visible dans le catalogue (boutique fermée ou activité vendeur suspendue).{% endif %}</p>
+  {% endif %}
+
+  <div class="product__layout">
+    <section class="gallery" aria-label="Photos du produit" data-gallery>
+      <div class="gallery__main">
+        <img class="gallery__img" src="{{ gallery.0 }}" alt="{{ product.name }}" data-gallery-main width="1200" height="1200" decoding="async">
+        <span class="glass-chip gallery__condition">{{ product.get_condition_display }}</span>
+        {% if gallery|length > 1 %}
+          <button class="icon-btn gallery__nav gallery__nav--prev" type="button" aria-label="Photo précédente" data-gallery-prev>{% icon "chevron-left" 20 %}</button>
+          <button class="icon-btn gallery__nav gallery__nav--next" type="button" aria-label="Photo suivante" data-gallery-next>{% icon "chevron-right" 20 %}</button>
+          <span class="gallery__count" data-gallery-count>1 / {{ gallery|length }}</span>
+        {% endif %}
+      </div>
+      {% if gallery|length > 1 %}
+        <div class="gallery__thumbs" role="list">
+          {% for url in gallery %}
+            <button class="gallery__thumb{% if forloop.first %} is-current{% endif %}" type="button" role="listitem" data-gallery-thumb="{{ url }}" aria-label="Photo {{ forloop.counter }}"{% if forloop.first %} aria-current="true"{% endif %}>
+              <img src="{{ url }}" alt="" loading="lazy" width="120" height="120">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="buy-panel" aria-labelledby="product-title">
+      <a class="eyebrow" href="{% url 'marketplace:product_list' %}?categorie={{ product.category.slug }}">{{ product.category_label }}</a>
+      <h1 class="h1 buy-panel__title" id="product-title">{{ product.name }}</h1>
+      <a class="buy-panel__rating" href="#avis">
+        {% if review_summary.count %}{% stars review_summary.average 16 %} <strong>{{ review_summary.average }}/5</strong> · {{ review_summary.count }} avis{% else %}{% stars 0 16 %} Pas encore d'avis{% endif %}
+      </a>
+
+      <p class="buy-panel__price"><strong>{{ product.price|amount }}</strong> XAF</p>
+
+      <dl class="buy-panel__facts">
+        <div><dt>État</dt><dd>{{ product.get_condition_display }}</dd></div>
+        <div>
+          <dt>Stock</dt>
+          <dd>
+            {% if not product.in_stock %}<span class="stock stock--out">Rupture de stock</span>
+            {% elif product.stock <= 3 %}<span class="stock stock--low">Plus que {{ product.stock }} en stock</span>
+            {% else %}<span class="stock stock--ok">{{ product.stock }} en stock</span>{% endif %}
+          </dd>
+        </div>
+        <div><dt>Vendus</dt><dd>{{ product.sold_count }}</dd></div>
+      </dl>
+
+      {% if is_owner %}
+        <div class="buy-panel__owner">
+          <p>{% icon "store" 18 %} C'est un produit de ta boutique.</p>
+          <a class="btn btn--primary btn--block" href="{% url 'marketplace:product_edit' product.pk %}">{% icon "settings" 18 %} Modifier le produit</a>
+        </div>
+      {% elif product.in_stock and purchasable %}
+        <form class="buy-panel__form" method="post" action="{% url 'marketplace:cart_add' product.pk %}" data-cart-add="drawer">
+          {% csrf_token %}
+          <div class="qty" data-qty>
+            <span class="qty__label" id="qty-label">Quantité</span>
+            <div class="qty__control" role="group" aria-labelledby="qty-label">
+              <button class="qty__btn" type="button" aria-label="Retirer un" data-qty-step="-1">−</button>
+              <input class="qty__input" type="number" name="quantity" value="1" min="1" max="{{ max_quantity }}" inputmode="numeric" aria-label="Quantité" data-qty-input>
+              <button class="qty__btn" type="button" aria-label="Ajouter un" data-qty-step="1">+</button>
+            </div>
+          </div>
+          <button class="btn btn--soft btn--lg btn--block" type="submit" data-requires-auth>{% icon "cart" 18 %} Ajouter au panier</button>
+        </form>
+        <form method="get" action="{% url 'marketplace:checkout' %}">
+          <input type="hidden" name="produit" value="{{ product.pk }}">
+          <input type="hidden" name="quantite" value="1" data-qty-mirror>
+          <button class="btn btn--primary btn--lg btn--block btn--arrow" type="submit" data-requires-auth>Acheter maintenant <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></button>
+        </form>
+      {% else %}
+        <p class="buy-panel__unavailable">{% icon "alert" 18 %} Ce produit n'est pas disponible pour le moment.</p>
+      {% endif %}
+
+      <ul class="buy-panel__trust" role="list">
+        <li>{% icon "shield" 16 %} Paiement MTN Mobile Money, Orange Money ou carte, reçu numéroté</li>
+        <li>{% icon "check" 16 %} Annulation et remboursement possibles tant que la commande n'est pas expédiée</li>
+      </ul>
+
+      <a class="seller-card" href="{{ shop.get_absolute_url }}">
+        {% include "partials/_avatar.html" with person=shop.owner avatar_class="avatar--lg" %}
+        <span class="seller-card__body">
+          <span class="seller-card__name">{{ shop.name }}{% if seller_verified %} <span class="badge badge--verified">{% icon "verified" 12 %} Vérifié</span>{% endif %}</span>
+          <span class="seller-card__meta">{% icon "map-pin" 14 %} {{ shop.city }} · {{ shop_product_count }} produit{{ shop_product_count|pluralize }}</span>
+        </span>
+        <span class="corner">{% icon "arrow-up-right" 18 %}</span>
+      </a>
+    </section>
+  </div>
+
+  <div class="product__below">
+    <section class="card card--surface product__description" aria-labelledby="description-title">
+      <h2 class="card__title" id="description-title">Description</h2>
+      <p>{{ product.description|linebreaksbr }}</p>
+    </section>
+    {% include "reviews/_section.html" %}
+  </div>
+
+  {% if similar %}
+    <section class="section-sm product__similar" aria-labelledby="similar-title">
+      <header class="section-head section-head--compact">
+        <div>
+          <span class="eyebrow">Même catégorie</span>
+          <h2 class="h2" id="similar-title">Tu aimeras aussi.</h2>
+        </div>
+        <a class="btn btn--soft btn--sm" href="{% url 'marketplace:product_list' %}?categorie={{ product.category.slug }}">Tout voir {% icon "arrow-right" 16 %}</a>
+      </header>
+      <div class="product-grid">
+        {% for product in similar %}
+          {% include "marketplace/_product_card.html" %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

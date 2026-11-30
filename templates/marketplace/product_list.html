@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{% if category %}{{ category.name }} · {% endif %}Boutique du sport · MITRUN{% endblock %}
+{% block meta_description %}Chaussures, maillots, ballons, musculation, compléments : l'équipement sportif neuf ou d'occasion vendu par les boutiques du Cameroun, avec reçu.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <section class="shop-hero on-media" aria-labelledby="shop-hero-title">
+    {% site_banner "boutique" as shop_banner %}
+    <img class="shop-hero__img" src="{% if shop_banner %}{{ shop_banner.url }}{% else %}{% static 'img/photos/boutique.jpg' %}{% endif %}" alt="" decoding="async">
+    <div class="shop-hero__body">
+      <span class="eyebrow">Boutique MITRUN</span>
+      <h1 class="display shop-hero__title" id="shop-hero-title">Équipe-toi.<br>Joue mieux.</h1>
+      <p class="shop-hero__text">Neuf, comme neuf ou reconditionné : l'équipement des boutiques du Cameroun, payé par Mobile Money, reçu à l'appui.</p>
+    </div>
+    <ul class="shop-hero__facts" role="list">
+      <li><strong>46</strong><span>catégories</span></li>
+      <li><strong>{{ page.paginator.count }}</strong><span>produit{{ page.paginator.count|pluralize }} en ligne</span></li>
+      <li><strong>MTN · Orange</strong><span>ou carte bancaire</span></li>
+    </ul>
+  </section>
+
+  <form class="filters shop-filters" method="get" role="search" aria-label="Rechercher un produit">
+    <div class="field filters__search">
+      <label class="visually-hidden" for="product-q">Recherche</label>
+      <input id="product-q" type="search" name="q" value="{{ query }}" placeholder="Chaussures, ballon, haltères, boutique…">
+    </div>
+    <div class="field">
+      <label class="visually-hidden" for="product-category">Catégorie</label>
+      <select id="product-category" name="categorie">
+        <option value="">Toutes les catégories</option>
+        {% for item in categories %}<option value="{{ item.slug }}"{% if category and item.pk == category.pk %} selected{% endif %}>{{ item.name }}{% if item.n %} ({{ item.n }}){% endif %}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label class="visually-hidden" for="product-sort">Trier</label>
+      <select id="product-sort" name="tri">
+        {% for value, label in sorts %}<option value="{{ value }}"{% if value == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn btn--primary" type="submit">{% icon "search" 18 %} Rechercher</button>
+    {% if filtered or sort %}<a class="btn btn--soft" href="{% url 'marketplace:product_list' %}">Effacer</a>{% endif %}
+  </form>
+
+  {% if popular_categories %}
+    <nav class="cluster shop-chips" aria-label="Catégories populaires">
+      <a class="chip{% if not category %} is-active{% endif %}" href="{% url 'marketplace:product_list' %}{% if query %}?q={{ query|urlencode }}{% endif %}">Tout</a>
+      {% for item in popular_categories %}
+        <a class="chip{% if category and item.pk == category.pk %} is-active{% endif %}" href="?categorie={{ item.slug }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">{{ item.name }}</a>
+      {% endfor %}
+    </nav>
+  {% endif %}
+
+  {% if page.object_list %}
+    <p class="results-count">{{ page.paginator.count }} produit{{ page.paginator.count|pluralize }}{% if category %} · {{ category.name }}{% endif %}{% if query %} · « {{ query }} »{% endif %}</p>
+    <div class="product-grid">
+      {% for product in page.object_list %}
+        {% include "marketplace/_product_card.html" %}
+      {% endfor %}
+    </div>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}{% if category %}categorie={{ category.slug }}&amp;{% endif %}{% if sort %}tri={{ sort }}&amp;{% endif %}page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+        <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}{% if category %}categorie={{ category.slug }}&amp;{% endif %}{% if sort %}tri={{ sort }}&amp;{% endif %}page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      {% icon "store" 32 %}
+      <p class="h4">{% if filtered %}Aucun produit ne correspond{% else %}Les premières boutiques arrivent{% endif %}</p>
+      <p>{% if filtered %}Essaie un autre mot ou une autre catégorie.{% else %}Tu vends de l'équipement sportif ? Ouvre ta boutique : aucune commission sur tes 10 premières ventes.{% endif %}</p>
+      {% if filtered %}<a class="btn btn--soft" href="{% url 'marketplace:product_list' %}">Voir tous les produits</a>{% else %}<a class="btn btn--primary" href="{% url 'pro:apply' %}?activite=seller" data-modal-url="{% url 'pro:apply' %}?activite=seller">Ouvrir ma boutique</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static mitrun_tags backoffice_tags %}
+
+{% block title %}{% block bo_title %}Back-office{% endblock %} · Équipe MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/backoffice.css' %}">{% block bo_css %}{% endblock %}{% endblock %}
+{% block body_class %}is-backoffice{% endblock %}
+
+{% block content %}
+{% backoffice_nav nav_active as nav %}
+<div class="bo">
+  <aside class="bo-side" aria-label="Menu du back-office">
+    <div class="bo-side__head">
+      <a class="bo-side__brand" href="{% url 'backoffice:dashboard' %}">
+        <span class="bo-side__mark">{% icon "shield" 18 %}</span>
+        <span><strong>Back-office</strong><small>Équipe MITRUN</small></span>
+      </a>
+      <button class="icon-btn icon-btn--soft bo-side__toggle" type="button" aria-expanded="false" aria-controls="bo-nav" data-bo-nav-toggle>
+        {% icon "menu" 20 %}<span class="visually-hidden">Ouvrir le menu du back-office</span>
+        {% if nav.todo_total %}<span class="icon-btn__badge">{{ nav.todo_total }}</span>{% endif %}
+      </button>
+    </div>
+
+    <nav class="bo-nav" id="bo-nav" data-bo-nav>
+      <ul class="bo-nav__list" role="list">
+        {% for item in nav.pages %}
+          <li>
+            <a class="bo-nav__link{% if item.key == nav.active %} is-active{% endif %}" href="{{ item.url }}"{% if item.key == nav.active %} aria-current="page"{% endif %}>
+              {% icon item.icon 18 %}<span>{{ item.label }}</span>{% if item.count %}<span class="bo-count">{{ item.count }}</span>{% endif %}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+
+      {% for group in nav.groups %}
+        <details class="bo-nav__group"{% if group.open %} open{% endif %}>
+          <summary class="bo-nav__summary">{% icon group.icon 16 %}<span>{{ group.label }}</span><span class="bo-nav__chevron">{% icon "chevron-down" 16 %}</span></summary>
+          <ul class="bo-nav__list" role="list">
+            {% for item in group.items %}
+              <li>
+                <a class="bo-nav__link bo-nav__link--sub{% if item.key == nav.active %} is-active{% endif %}" href="{{ item.url }}"{% if item.key == nav.active %} aria-current="page"{% endif %}>
+                  <span>{{ item.label }}</span>{% if item.count %}<span class="bo-count">{{ item.count }}</span>{% endif %}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </details>
+      {% endfor %}
+
+      <a class="bo-nav__django" href="{% url 'admin:index' %}">{% icon "settings" 16 %} Administration Django {% icon "arrow-up-right" 14 %}</a>
+    </nav>
+  </aside>
+
+  <div class="bo-main" id="bo-main">
+    {% block bo_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}

@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mon espace · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/dashboards.css' %}">{% endblock %}
+
+{% block content %}
+{% with profile=user.profile %}
+<div class="container space">
+  {# En-tête de l'espace : bannière, photo, mode actif #}
+  <section class="space-head on-media" aria-labelledby="space-title">
+    {% if profile.banner %}
+      <img class="space-head__bg" src="{{ profile.banner.url }}" alt="" decoding="async">
+    {% else %}
+      <img class="space-head__bg photo-mono" src="{% static 'img/photos/piste.jpg' %}" alt="" decoding="async">
+    {% endif %}
+    <div class="space-head__body">
+      {% include "partials/_avatar.html" with person=user avatar_class="avatar--xl" %}
+      <div class="space-head__id">
+        <span class="eyebrow">Mon espace</span>
+        <h1 class="h2" id="space-title">Salut, {{ user.display_name }}.</h1>
+        <div class="cluster">
+          <span class="chip chip--glass">{% icon "user" 14 %} Mode {{ user.get_role_display|lower }}</span>
+          <span class="chip chip--glass">@{{ user.username }}</span>
+          {% if badge_verified %}<span class="badge badge--verified">{% icon "verified" 14 %} Vérifié</span>{% endif %}
+          {% if badge_boosted %}<span class="badge badge--boost">{% icon "bolt" 14 %} Boosté</span>{% endif %}
+        </div>
+      </div>
+      <div class="space-head__actions">
+        {% optional_url "posts:create" as create_post_url %}
+        {% optional_url "posts:story_create" as create_story_url %}
+        {% if create_post_url %}<a class="btn btn--primary btn--arrow" href="{{ create_post_url }}" data-modal-url="{{ create_post_url }}">Publier <span class="btn__arrow">{% icon "edit" 16 %}</span></a>{% endif %}
+        {% if create_story_url %}<a class="btn btn--ghost" href="{{ create_story_url }}" data-modal-url="{{ create_story_url }}">{% icon "plus" 16 %} Story</a>{% endif %}
+        <a class="btn btn--ghost" href="{% url 'profiles:edit' %}">{% icon "settings" 16 %} Mon profil</a>
+      </div>
+    </div>
+  </section>
+
+  {# Vue athlète : compteurs, prochaines séances, forfaits, commandes, communautés (11.1) #}
+  {% optional_url "bookings:mine" as bookings_url %}
+  {% optional_url "offers:my_subscriptions" as subscriptions_url %}
+  {% optional_url "events:mine" as events_url %}
+  {% optional_url "messaging:inbox" as inbox_url %}
+  {% optional_url "marketplace:my_orders" as orders_url %}
+  {% optional_url "communities:list" as communities_url %}
+  <div class="dash-grid athlete-dash">
+    <section class="dash-span-12" aria-label="Mes rendez-vous">
+      <div class="athlete-counters">
+        <a class="dash-card dash-card--fill-lime athlete-counter" href="{{ bookings_url|default:'#' }}">
+          <span class="dash-card__head"><span class="dash-label">Réservations</span><span class="dash-corner" aria-hidden="true">{% icon "arrow-up-right" 16 %}</span></span>
+          <span class="dash-kpi dash-kpi--card"><span data-count-to="{{ counts.bookings }}">{{ counts.bookings }}</span><small>à venir</small></span>
+        </a>
+        <a class="dash-card dash-card--fill-violet athlete-counter" href="{{ subscriptions_url|default:'#' }}">
+          <span class="dash-card__head"><span class="dash-label">Abonnements</span><span class="dash-corner" aria-hidden="true">{% icon "arrow-up-right" 16 %}</span></span>
+          <span class="dash-kpi dash-kpi--card"><span data-count-to="{{ counts.subscriptions }}">{{ counts.subscriptions }}</span><small>actif{{ counts.subscriptions|pluralize }}</small></span>
+        </a>
+        <a class="dash-card dash-card--fill-amber athlete-counter" href="{{ events_url|default:'#' }}">
+          <span class="dash-card__head"><span class="dash-label">Événements</span><span class="dash-corner" aria-hidden="true">{% icon "arrow-up-right" 16 %}</span></span>
+          <span class="dash-kpi dash-kpi--card"><span data-count-to="{{ counts.events }}">{{ counts.events }}</span><small>à venir</small></span>
+        </a>
+        <a class="dash-card dash-card--fill-white athlete-counter" href="{{ inbox_url|default:'#' }}">
+          <span class="dash-card__head"><span class="dash-label">Messages</span><span class="dash-corner" aria-hidden="true">{% icon "arrow-up-right" 16 %}</span></span>
+          <span class="dash-kpi dash-kpi--card"><span data-count-to="{{ unread_conversations }}">{{ unread_conversations }}</span><small>non lu{{ unread_conversations|pluralize }}</small></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="dash-card dash-span-7 space-agenda" aria-labelledby="agenda-title">
+      <div class="dash-card__head">
+        <h2 class="dash-card__title with-icon" id="agenda-title">{% icon "calendar" 20 %} Mes prochains rendez-vous</h2>
+        {% if bookings_url %}<a class="dash-link" href="{{ bookings_url }}">Mes réservations {% icon "arrow-up-right" 14 %}</a>{% endif %}
+      </div>
+      {% if agenda %}
+        <ul class="dash-list" role="list">
+          {% for item in agenda %}
+            <li>
+              <a class="dash-list__item" href="{{ item.url }}">
+                <span class="dash-list__date"><strong>{{ item.at|date:"d" }}</strong><span>{{ item.at|date:"M" }}</span></span>
+                <span class="dash-list__body">
+                  <span class="dash-list__title">{{ item.title }}</span>
+                  <span class="dash-list__meta">{{ item.kind }} · {{ item.at|date:"l j F · G\hi" }} · {{ item.where }}</span>
+                </span>
+                <span class="badge {% if item.status == 'En attente' %}badge--booked{% else %}badge--verified{% endif %}">{{ item.status }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="dash-empty">Rien de prévu pour l'instant. Réserve un terrain, inscris-toi à un événement ou souscris à un forfait de coach.</p>
+      {% endif %}
+    </section>
+
+    <section class="dash-card dash-card--violet dash-span-5" aria-labelledby="subs-title">
+      <div class="dash-card__head">
+        <p class="dash-label" id="subs-title">Mes forfaits en cours</p>
+        {% if subscriptions_url %}<a class="dash-link" href="{{ subscriptions_url }}">Tout voir {% icon "arrow-up-right" 14 %}</a>{% endif %}
+      </div>
+      {% if athlete_subscriptions %}
+        <ul class="hbars" role="list">
+          {% for sub in athlete_subscriptions %}
+            <li>
+              <a class="hbars__label athlete-link" href="{{ sub.url }}">{{ sub.title }} <small>· {{ sub.pro }}</small></a>
+              <span class="hbars__value">{% if sub.total %}{{ sub.left }}/{{ sub.total }} séances{% else %}jusqu'au {{ sub.ends_at|date:"j M" }}{% endif %}</span>
+              <span class="hbars__track is-violet" aria-hidden="true"><span data-width="{% if sub.total %}{{ sub.used_percent }}{% else %}100{% endif %}"></span></span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {% optional_url "offers:list" as offers_url %}
+        <p class="dash-empty">Aucun forfait en cours.{% if offers_url %} <a class="link" href="{{ offers_url }}">Voir les offres des coachs</a>{% endif %}</p>
+      {% endif %}
+    </section>
+
+    <section class="dash-card dash-card--amber dash-span-7" aria-labelledby="orders-title">
+      <div class="dash-card__head">
+        <p class="dash-label" id="orders-title">Suivi de mes commandes</p>
+        {% if orders_url %}<a class="dash-link" href="{{ orders_url }}">Mes commandes {% icon "arrow-up-right" 14 %}</a>{% endif %}
+      </div>
+      {% if athlete_orders %}
+        <ul class="dash-list" role="list">
+          {% for order in athlete_orders %}
+            <li>
+              <a class="dash-list__item" href="{{ order.url }}">
+                <span class="dash-list__icon">{% icon "cart" 18 %}</span>
+                <span class="dash-list__body">
+                  <span class="dash-list__title">{{ order.shop }} · {{ order.total|xaf }}</span>
+                  <span class="dash-list__meta">{{ order.reference }} · {{ order.date|date:"j M" }}</span>
+                  {% if not order.closed %}<span class="steps" role="img" aria-label="Étape {{ order.step }} sur 4">{% for n in "1234" %}<span{% if forloop.counter <= order.step %} class="is-done"{% endif %}></span>{% endfor %}</span>{% endif %}
+                </span>
+                <span class="badge {% if order.closed %}badge--danger{% elif order.status_key == 'delivered' %}badge--verified{% else %}badge--booked{% endif %}">{{ order.status }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {% optional_url "marketplace:product_list" as shop_url %}
+        <p class="dash-empty">Aucune commande pour l'instant.{% if shop_url %} <a class="link" href="{{ shop_url }}">Découvrir la boutique</a>{% endif %}</p>
+      {% endif %}
+    </section>
+
+    <section class="dash-card dash-card--violet dash-span-5" aria-labelledby="groups-title">
+      <div class="dash-card__head">
+        <p class="dash-label" id="groups-title">Mes communautés</p>
+        {% if communities_url %}<a class="dash-link" href="{{ communities_url }}">Explorer {% icon "arrow-up-right" 14 %}</a>{% endif %}
+      </div>
+      {% if athlete_communities %}
+        <ul class="dash-list" role="list">
+          {% for group in athlete_communities %}
+            <li>
+              <a class="dash-list__item" href="{{ group.url }}">
+                {% if group.photo %}<img class="athlete-group__photo" src="{{ group.photo }}" alt="" loading="lazy">{% else %}<span class="dash-list__icon">{% icon "users" 18 %}</span>{% endif %}
+                <span class="dash-list__body"><span class="dash-list__title">{{ group.name }}</span><span class="dash-list__meta">{{ group.sport }} · {{ group.role }}</span></span>
+                <span class="dash-list__value">{{ group.members }} membre{{ group.members|pluralize }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="dash-empty">Tu n'as pas encore rejoint de communauté.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  {# Compteurs et parrainage #}
+  <section class="bento space-stats" aria-label="Mes chiffres">
+    <a class="card stat-card span-3" href="{% url 'profiles:followers' user.username %}">
+      <div class="card__top"><span class="index">01 /</span><span class="corner">{% icon "arrow-up-right" 18 %}</span></div>
+      <div>
+        <span class="stat__value" data-count-to="{{ stats.followers }}">{{ stats.followers }}</span>
+        <span class="stat__label">abonnés</span>
+      </div>
+    </a>
+    <a class="card stat-card span-3" href="{% url 'profiles:following' user.username %}">
+      <div class="card__top"><span class="index">02 /</span><span class="corner">{% icon "arrow-up-right" 18 %}</span></div>
+      <div>
+        <span class="stat__value" data-count-to="{{ stats.following }}">{{ stats.following }}</span>
+        <span class="stat__label">abonnements</span>
+      </div>
+    </a>
+    <div class="card card--brand stat-card span-2">
+      <div class="card__top"><span class="index">03 /</span></div>
+      <div>
+        <span class="stat__value" data-count-to="{{ stats.referrals }}">{{ stats.referrals }}</span>
+        <span class="stat__label">filleuls</span>
+      </div>
+    </div>
+    <div class="card card--invert span-4 referral">
+      <div class="card__top">
+        <span class="card__label"><span class="card__label-icon">{% icon "heart" 16 %}</span> Parrainage</span>
+      </div>
+      <div class="card__bottom">
+        <p class="referral__code">{{ user.referral_code }}</p>
+        <p class="card__text">Invite tes amis : tu reçois 2 % de leur première transaction, jusqu'à 50 000 XAF.</p>
+        <div class="cluster referral__actions">
+          <button class="btn btn--primary btn--sm" type="button" data-copy="{{ invite_url }}" data-copy-message="Lien d'invitation copié.">{% icon "check" 16 %} Copier mon lien</button>
+          <a class="btn btn--ghost btn--sm referral__code-btn" href="{% url 'finance:referral' %}">Mes filleuls</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# Activités professionnelles #}
+  <section class="space-pro" aria-labelledby="pro-title">
+    <header class="space-tiles__head">
+      <span class="eyebrow">Activités pro</span>
+      <h2 class="h2" id="pro-title">{% if pro_profiles %}Mes comptes pro.{% else %}Et si tu devenais pro ?{% endif %}</h2>
+      {% if pro_profiles %}
+        {% optional_url "pro_space:home" as pro_space_url %}
+        {% if pro_space_url %}<a class="btn btn--primary btn--arrow space-pro__open" href="{{ pro_space_url }}">Ouvrir mon espace pro <span class="btn__arrow">{% icon "arrow-up-right" 16 %}</span></a>{% endif %}
+      {% endif %}
+    </header>
+    <div class="grid grid--3">
+      {% for pro in pro_profiles %}
+        <div class="card pro-card{% if user.role == pro.activity %} card--brand{% endif %}">
+          <div class="card__top">
+            <span class="tile__icon">{% icon pro.icon 20 %}</span>
+            {% if user.role == pro.activity %}<span class="badge badge--boost">Compte actif</span>{% endif %}
+          </div>
+          <div class="card__bottom">
+            <p class="card__title">{{ pro.activity.label }}</p>
+            <p class="card__text">{{ pro.headline }}{% if pro.city %} · {{ pro.city }}{% endif %}</p>
+            <div class="cluster pro-card__links">
+              {% if pro.activity == "facility_manager" %}
+                <a class="chip" href="{% url 'facilities:mine' %}">Mes espaces</a>
+                <a class="chip" href="{% url 'bookings:received' %}">Réservations reçues</a>
+              {% endif %}
+              {% if pro.activity == "coach" %}
+                <a class="chip" href="{% url 'profiles:detail' user.username %}#avis">Mon profil coach</a>
+              {% endif %}
+              {% if pro.activity == "organizer" %}
+                <a class="chip" href="{% url 'events:organized' %}">Mes événements</a>
+                <a class="chip" href="{% url 'events:create' %}">Nouvel événement</a>
+              {% endif %}
+              {% if pro.activity == "seller" %}
+                <a class="chip" href="{% url 'marketplace:my_shop' %}">Ma boutique</a>
+                <a class="chip" href="{% url 'marketplace:my_products' %}">Mes produits</a>
+                <a class="chip" href="{% url 'marketplace:orders_received' %}">Commandes reçues</a>
+              {% endif %}
+              {% if pro.activity == "coach" or pro.activity == "facility_manager" %}
+                <a class="chip" href="{% url 'offers:mine' %}">Mes offres</a>
+              {% endif %}
+              <a class="chip" href="{% url 'reviews:mine' %}">Mes avis</a>
+            </div>
+            {% if user.role != pro.activity %}
+              <form class="pro-card__switch" method="post" action="{% url 'pro:switch' %}">
+                {% csrf_token %}
+                <input type="hidden" name="role" value="{{ pro.activity }}">
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="btn btn--soft btn--sm" type="submit">Basculer sur ce compte</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+
+      {% for application in pro_applications %}
+        <div class="card card--surface pro-card">
+          <div class="card__top">
+            <span class="badge {% if application.status == 'rejected' %}badge--danger{% else %}badge--booked{% endif %}">{{ application.get_status_display }}</span>
+            <span class="pro-card__date">{{ application.created_at|date:"d/m/Y" }}</span>
+          </div>
+          <div class="card__bottom">
+            <p class="card__title">{{ application.get_activity_display }}</p>
+            <p class="card__text">{% if application.status == 'pending' %}L'équipe examine ta demande. Tu recevras une notification.{% else %}{{ application.decision_message|truncatechars:140 }}{% endif %}</p>
+          </div>
+        </div>
+      {% endfor %}
+
+      {% if pro_profiles %}
+        <a class="card card--brand pro-card" href="{% url 'finance:pro_options' %}">
+          <div class="card__top">
+            <span class="card__label"><span class="card__label-icon">{% icon "bolt" 16 %}</span> Visibilité</span>
+            <span class="corner">{% icon "arrow-up-right" 18 %}</span>
+          </div>
+          <div class="card__bottom">
+            <p class="card__title">Booster &amp; Vérifié</p>
+            <p class="card__text">Passe en tête du fil avec le Booster et rassure tes clients avec le badge Vérifié.</p>
+          </div>
+        </a>
+      {% endif %}
+
+      <a class="card card--invert pro-card" href="{% url 'pro:apply' %}" data-modal-url="{% url 'pro:apply' %}">
+        <div class="card__top">
+          <span class="card__label"><span class="card__label-icon">{% icon "bolt" 16 %}</span> Espace pro</span>
+          <span class="corner">{% icon "arrow-up-right" 18 %}</span>
+        </div>
+        <div class="card__bottom">
+          <p class="card__title">{% if pro_profiles %}Ajouter une activité{% else %}Devenir pro{% endif %}</p>
+          <p class="card__text">Coach, gestionnaire d'espace, vendeur ou organisateur : 5 % de commission, seulement quand tu encaisses.</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  {# Raccourcis #}
+  <section class="space-tiles" aria-labelledby="tiles-title">
+    <header class="space-tiles__head">
+      <span class="eyebrow">Raccourcis</span>
+      <h2 class="h2" id="tiles-title">Tout ce que tu fais sur MITRUN.</h2>
+    </header>
+    <div class="grid grid--3">
+      {% for tile in tiles %}
+        {% if tile.url %}
+          <a class="card tile" href="{{ tile.url }}">
+            <div class="card__top">
+              <span class="tile__icon">{% icon tile.icon 20 %}</span>
+              <span class="corner">{% icon "arrow-up-right" 18 %}</span>
+            </div>
+            <div class="card__bottom">
+              <p class="card__title">{{ tile.label }}</p>
+              <p class="card__text">{{ tile.text }}</p>
+            </div>
+          </a>
+        {% else %}
+          <div class="card tile is-soon" aria-disabled="true">
+            <div class="card__top">
+              <span class="tile__icon">{% icon tile.icon 20 %}</span>
+              <span class="badge badge--neutral">Bientôt</span>
+            </div>
+            <div class="card__bottom">
+              <p class="card__title">{{ tile.label }}</p>
+              <p class="card__text">{{ tile.text }}</p>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endwith %}
+{% endblock %}

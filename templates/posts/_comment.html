@@ -1,0 +1,33 @@
+{% load mitrun_tags posts_tags %}
+{# Un commentaire et, pour un commentaire principal, ses réponses. Paramètres : comment, post, is_reply. #}
+<li class="comment{% if is_reply %} comment--reply{% endif %}" id="commentaire-{{ comment.pk }}">
+  <a class="comment__avatar" href="{% url 'profiles:detail' comment.author.username %}">{% include "partials/_avatar.html" with person=comment.author avatar_class="avatar--sm" %}</a>
+  <div class="comment__body">
+    <div class="comment__bubble">
+      <a class="comment__author" href="{% url 'profiles:detail' comment.author.username %}">{{ comment.author.display_name }}</a>
+      {% if is_reply and comment.reply_to and comment.reply_to.parent_id %}<span class="comment__to">{% icon "arrow-right" 12 %} @{{ comment.reply_to.author.username }}</span>{% endif %}
+      <p class="comment__text">{{ comment.text|rich_text }}</p>
+    </div>
+    <div class="comment__actions">
+      <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|since }}</time>
+      <form method="post" action="{% url 'posts:comment_like' comment.pk %}" data-like data-like-small>
+        {% csrf_token %}
+        <button class="comment__action{% if comment.liked %} is-on{% endif %}" type="submit" aria-pressed="{% if comment.liked %}true{% else %}false{% endif %}" data-requires-auth>J'aime<span class="comment__count" data-like-count{% if not comment.like_count %} hidden{% endif %}>{{ comment.like_count }}</span></button>
+      </form>
+      <button class="comment__action" type="button" data-reply="{{ comment.pk }}" data-reply-author="{{ comment.author.username }}" data-requires-auth>Répondre</button>
+      {% if comment.can_delete %}
+        <form method="post" action="{% url 'posts:comment_delete' comment.pk %}" data-comment-delete>
+          {% csrf_token %}
+          <button class="comment__action comment__action--danger" type="submit">Supprimer</button>
+        </form>
+      {% elif user.is_authenticated and user.pk != comment.author_id %}
+        <a class="comment__action" href="{% url 'reports:create' 'commentaire' comment.pk %}" data-modal-url="{% url 'reports:create' 'commentaire' comment.pk %}">Signaler</a>
+      {% endif %}
+    </div>
+    {% if not is_reply %}
+      <ul class="comment__replies" role="list" data-replies="{{ comment.pk }}">
+        {% for reply in comment.visible_replies %}{% include "posts/_comment.html" with comment=reply is_reply=True %}{% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</li>

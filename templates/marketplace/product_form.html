@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{% if product %}Modifier {{ product.name }}{% else %}Nouveau produit{% endif %} · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <a class="eyebrow" href="{% url 'marketplace:my_products' %}">Mes produits</a>
+      <h1 class="h1 section-head__title">{% if product %}Modifier le produit{% else %}Nouveau produit{% endif %}</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Catégorie et état obligatoires. La photo principale est recadrée au carré ; ajoute jusqu'à 8 photos pour montrer chaque détail.</p>
+    </div>
+  </header>
+
+  <form class="profile-edit__grid product-form" method="post" enctype="multipart/form-data" novalidate data-product-form>
+    {% csrf_token %}
+    <section class="card card--surface media-editor" aria-labelledby="photo-title">
+      <h2 class="card__title" id="photo-title">Photo principale</h2>
+      <div class="product-photo-preview">
+        {% if product and product.photo %}
+          <img id="product-photo-preview" src="{{ product.photo.url }}" alt="Aperçu de la photo principale">
+        {% else %}
+          <img id="product-photo-preview" class="is-empty" src="{% static 'img/photos/boutique.jpg' %}" alt="Aucune photo choisie">
+        {% endif %}
+        <label class="btn btn--soft btn--sm media-editor__change" for="{{ form.photo.id_for_label }}">{% icon "plus" 16 %} {% if product %}Changer la photo{% else %}Choisir la photo{% endif %}</label>
+      </div>
+      <p class="field__help">{{ form.photo.help_text }}</p>
+      <div class="visually-hidden">{{ form.photo }}</div>
+      {% for error in form.photo.errors %}<p class="field__errors" role="alert">{{ error }}</p>{% endfor %}
+
+      <h3 class="card__title product-form__sub">Photos supplémentaires</h3>
+      {% if product and product.images.all %}
+        <ul class="extra-photos" role="list" aria-label="Photos actuelles">
+          {% for image in product.images.all %}
+            <li class="extra-photos__item">
+              <img src="{{ image.image.url }}" alt="Photo {{ forloop.counter }}" width="120" height="120" loading="lazy">
+              <label class="extra-photos__remove">
+                <input type="checkbox" name="remove_images" value="{{ image.pk }}"{% if image.pk|stringformat:"d" in form.remove_images.value %} checked{% endif %}>
+                Retirer
+              </label>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <ul class="extra-photos extra-photos--new" role="list" aria-label="Nouvelles photos" data-extra-preview></ul>
+      <label class="dropzone" for="{{ form.extra_photos.id_for_label }}">
+        {% icon "plus" 20 %}
+        <span><strong>Ajouter des photos</strong><br>{{ form.extra_photos.help_text }}</span>
+      </label>
+      <div class="visually-hidden">{{ form.extra_photos }}</div>
+      {% for error in form.extra_photos.errors %}<p class="field__errors" role="alert">{{ error }}</p>{% endfor %}
+    </section>
+
+    <section class="card card--surface" aria-labelledby="product-info">
+      <h2 class="card__title" id="product-info">Le produit</h2>
+      <div class="form profile-edit__fields">
+        {% include "partials/_form_errors.html" %}
+        {% field form.name %}
+        <div class="form__row">
+          {% field form.category %}
+          {% field form.condition %}
+        </div>
+        <div data-other-field>
+          {% field form.category_other %}
+        </div>
+        {% field form.description %}
+        <div class="form__row">
+          {% field form.price %}
+          {% field form.stock %}
+        </div>
+        {% field form.is_visible %}
+        <div class="cluster">
+          <button class="btn btn--primary btn--lg btn--arrow" type="submit">{% if product %}Enregistrer{% else %}Mettre en ligne{% endif %} <span class="btn__arrow">{% icon "check" 18 %}</span></button>
+          <a class="btn btn--soft btn--lg" href="{% url 'marketplace:my_products' %}">Annuler</a>
+        </div>
+      </div>
+    </section>
+  </form>
+</div>
+{% endblock %}

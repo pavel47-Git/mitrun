@@ -1,0 +1,50 @@
+/* ==========================================================================
+   MITRUN — mode clair
+   Activé par l'attribut data-theme="light" sur <html> (cookie mémorisé un an,
+   appliqué côté serveur dès le chargement). Les éléments .on-media gardent
+   les couleurs sombres définies dans tokens.css.
+   ========================================================================== */
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --c-bg: #f4f5f0;
+  --c-surface: #ffffff;
+  --c-surface-2: #eef0e9;
+  --c-surface-3: #e2e6dc;
+  --c-ghost: #e7e9e1;
+  --c-border: rgb(20 23 18 / 0.09);
+  --c-border-strong: rgb(20 23 18 / 0.2);
+
+  --c-text: #141712;
+  --c-text-2: #5b6357;
+  --c-text-3: #8a9286;
+
+  --c-brand: #b8ff4f;
+  --c-brand-hover: #a8f23a;
+  --c-brand-ink: #0b0f06;
+  --c-brand-text: #3f8a00;
+  --c-brand-soft: rgb(63 138 0 / 0.1);
+  --c-brand-glow: rgb(140 220 40 / 0.35);
+
+  --c-danger: #d23b3b;
+  --c-danger-soft: rgb(210 59 59 / 0.1);
+  --c-booked: #d97700;
+  --c-booked-soft: rgb(217 119 0 / 0.12);
+  --c-info: #1f6fb2;
+  --c-info-soft: rgb(31 111 178 / 0.1);
+  --c-amber: #c46f00;
+  --c-amber-soft: rgb(196 111 0 / 0.12);
+  --c-violet: #6d4fd8;
+  --c-violet-soft: rgb(109 79 216 / 0.12);
+
+  --c-scrim: rgb(20 23 18 / 0.45);
+  --c-glass: rgb(255 255 255 / 0.78);
+  --c-glass-border: rgb(20 23 18 / 0.08);
+  --c-invert-bg: #141712;
+  --c-invert-text: #f4f5f0;
+
+  --shadow-1: 0 1px 2px rgb(20 23 18 / 0.08);
+  --shadow-2: 0 14px 34px -16px rgb(20 23 18 / 0.22);
+  --shadow-3: 0 34px 90px -28px rgb(20 23 18 / 0.3);
+}

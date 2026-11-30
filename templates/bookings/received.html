@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Réservations reçues · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Espace pro · Gestionnaire</span>
+      <h1 class="h1 section-head__title">Réservations reçues</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Confirme ou refuse chaque réservation payée. Un refus ou une annulation rembourse le client et le prévient avec ton message.</p>
+      <nav class="cluster" aria-label="Filtrer">
+        <a class="chip{% if tab == 'a-traiter' %} is-active{% endif %}" href="?vue=a-traiter">À traiter · {{ counts.pending }}</a>
+        <a class="chip{% if tab == 'a-venir' %} is-active{% endif %}" href="?vue=a-venir">Confirmées · {{ counts.upcoming }}</a>
+        <a class="chip{% if tab == 'historique' %} is-active{% endif %}" href="?vue=historique">Historique</a>
+      </nav>
+    </div>
+  </header>
+
+  {% if page.object_list %}
+    <ul class="booking-list" role="list">
+      {% for booking in page.object_list %}
+        <li class="booking-row booking-row--manager">
+          <div class="booking-row__date">
+            <span>{{ booking.start_at|date:"D" }}</span>
+            <strong>{{ booking.start_at|date:"d" }}</strong>
+            <span>{{ booking.start_at|date:"M" }}</span>
+          </div>
+          <div class="booking-row__main">
+            <p class="booking-row__title">{{ booking.facility.name }}</p>
+            <p class="booking-row__meta">{{ booking.start_at|time:"H:i" }} – {{ booking.end_at|time:"H:i" }} · {{ booking.hours }} h · {{ booking.price|xaf }} · <a href="{% url 'profiles:detail' booking.client.username %}">@{{ booking.client.username }}</a></p>
+            {% if booking.note %}<p class="booking-row__msg">Client : « {{ booking.note }} »</p>{% endif %}
+            {% if booking.manager_message %}<p class="booking-row__msg">Toi : « {{ booking.manager_message }} »</p>{% endif %}
+          </div>
+          <span class="badge {% if booking.status == 'confirmed' %}badge--verified{% elif booking.status == 'pending' %}badge--booked{% elif booking.status == 'completed' %}badge--neutral{% else %}badge--danger{% endif %}">{{ booking.get_status_display }}</span>
+
+          {% if booking.is_open %}
+            <form class="booking-row__decision" method="post" action="{% url 'bookings:manager_action' booking.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <label class="visually-hidden" for="msg-{{ booking.pk }}">Message au client</label>
+              <input id="msg-{{ booking.pk }}" type="text" name="message" maxlength="300" placeholder="{% if booking.status == 'pending' %}Message (obligatoire pour refuser){% else %}Raison de l'annulation{% endif %}">
+              {% if booking.status == "pending" %}
+                <button class="btn btn--primary btn--sm" type="submit" name="action" value="confirm">{% icon "check" 16 %} Confirmer</button>
+                <button class="btn btn--ghost btn--sm" type="submit" name="action" value="refuse">Refuser</button>
+              {% else %}
+                <button class="btn btn--ghost btn--sm" type="submit" name="action" value="cancel">Annuler et rembourser</button>
+              {% endif %}
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state">
+      {% icon "calendar" 32 %}
+      <p class="h4">Rien à afficher ici</p>
+      <p>Les réservations payées de tes espaces apparaissent dans « À traiter ».</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

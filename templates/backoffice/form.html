@@ -1,0 +1,43 @@
+{% extends "backoffice/base.html" %}
+{% load mitrun_tags %}
+
+{% block bo_title %}{% if obj %}Modifier · {{ obj|truncatechars:40 }}{% else %}Ajouter · {{ section.label }}{% endif %}{% endblock %}
+
+{% block bo_content %}
+<header class="bo-head">
+  <div>
+    <a class="eyebrow bo-back" href="{% if obj %}{% url 'backoffice:detail' section.key obj.pk %}{% else %}{% url 'backoffice:list' section.key %}{% endif %}">{% icon "arrow-left" 14 %} {% if obj %}{{ obj|truncatechars:50 }}{% else %}{{ section.label }}{% endif %}</a>
+    <h1 class="bo-head__title">{% if obj %}Modifier{% else %}Ajouter{% endif %} {{ section.singular }}</h1>
+    {% if section.hint %}<p class="muted">{{ section.hint }}</p>{% endif %}
+  </div>
+</header>
+
+<form class="card card--surface bo-form" method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% include "partials/_form_errors.html" %}
+  <div class="bo-form__grid">
+    {% for field in form %}
+      {% if field.is_hidden %}{{ field }}{% else %}
+        {% if field.field.widget.input_type == "file" %}
+          <div class="bo-form__file">
+            {% if field.value and field.value.url %}
+              <a class="bo-form__current" href="{{ field.value.url }}" target="_blank" rel="noopener">
+                <img src="{{ field.value.url }}" alt="Fichier actuel" loading="lazy">
+                <small>Fichier actuel</small>
+              </a>
+            {% endif %}
+            {% field field %}
+          </div>
+        {% else %}
+          {% field field %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="cluster bo-form__actions">
+    <button class="btn btn--primary btn--lg btn--arrow" type="submit">{% if obj %}Enregistrer{% else %}Ajouter{% endif %} <span class="btn__arrow">{% icon "check" 18 %}</span></button>
+    <a class="btn btn--soft btn--lg" href="{% if obj %}{% url 'backoffice:detail' section.key obj.pk %}{% else %}{% url 'backoffice:list' section.key %}{% endif %}">Annuler</a>
+  </div>
+  <p class="bo-note">{% icon "info" 16 %} L'enregistrement est inscrit au journal d'audit, avec les valeurs modifiées.</p>
+</form>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home.css' %}"><link rel="stylesheet" href="{% static 'css/social.css' %}"><link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/marketplace.css' %}"><link rel="stylesheet" href="{% static 'css/events.css' %}">{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+{% optional_url "accounts:dashboard" fallback="#rejoindre" as space_url %}
+{% optional_url "core:about" fallback="#tout-en-un" as about_url %}
+
+{# 1. Hero : texte à gauche, mosaïque à droite #}
+<section class="hero" aria-labelledby="hero-title">
+  <p class="hero__ghost" aria-hidden="true">MITRUN</p>
+
+  <div class="container hero__grid">
+    <div class="hero__copy intro">
+      <span class="pill">
+        {% include "partials/_logo_mark.html" %}
+        Next-gen sport ecosystem
+      </span>
+
+      <h1 class="display hero__title" id="hero-title">
+        <span class="hero__line">Creative</span>
+        <span class="hero__line">Sport</span>
+        <span class="hero__line hero__line--outline">Ecosystem<span class="hero__dot">.</span></span>
+      </h1>
+
+      <p class="lead">
+        Coachs, espaces sportifs, boutique, communautés et événements du Cameroun,
+        réunis sur une seule plateforme. Trouve, réserve et paie en quelques clics,
+        avec un reçu vérifiable.
+      </p>
+
+      <div class="cluster hero__actions">
+        <a class="btn btn--primary btn--lg btn--arrow" href="{{ space_url }}">
+          Accéder à mon espace
+          <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span>
+        </a>
+        <a class="btn btn--ghost btn--lg" href="{{ about_url }}">Découvrir Mitrun</a>
+      </div>
+
+      <div class="hero__proof">
+        <div class="avatar-stack" aria-hidden="true">
+          <span class="avatar"><img class="photo-mono" src="{% static 'img/photos/footballeur.jpg' %}" alt="" width="900" height="1100"></span>
+          <span class="avatar"><img class="photo-mono" src="{% static 'img/photos/coach.jpg' %}" alt="" width="1400" height="1000"></span>
+          <span class="avatar"><img class="photo-mono" src="{% static 'img/photos/pompes.jpg' %}" alt="" width="1200" height="1000"></span>
+          <span class="avatar avatar--count">{% icon "plus" 18 %}</span>
+        </div>
+        <p>Sportifs, coachs, gestionnaires d'espaces, vendeurs et organisateurs, au même endroit.</p>
+      </div>
+    </div>
+
+    <div class="hero__bento intro intro--late">
+      <article class="photo-card hero__photo on-media">
+        <img class="photo-card__img photo-mono" src="{% site_asset 'home_visual' 'img/photos/athlete.jpg' %}" alt="Portrait d'un athlète en débardeur, en noir et blanc" width="1000" height="1300" fetchpriority="high">
+        <div class="card__top">
+          <span class="glass-chip"><span class="glass-chip__dot">{% icon "check" 14 %}</span> Coachs vérifiés</span>
+          <span class="corner" aria-hidden="true">{% icon "arrow-up-right" 18 %}</span>
+        </div>
+        <div>
+          <span class="eyebrow">Mitrun · Cameroun</span>
+          <p class="photo-card__title hero__photo-title">On ne court<br>jamais seul.</p>
+        </div>
+      </article>
+
+      <div class="card card--brand hero__pay">
+        <div class="card__top">
+          <span class="card__label"><span class="card__label-icon">{% icon "bolt" 16 %}</span> Paiement</span>
+          <span class="corner" aria-hidden="true">{% icon "arrow-up-right" 18 %}</span>
+        </div>
+        <div class="card__bottom">
+          <p class="hero__pay-value">3 clics</p>
+          <p class="card__text">MTN Mobile Money, Orange Money ou carte. Un reçu numéroté avec QR code à chaque paiement.</p>
+        </div>
+      </div>
+
+      <div class="card card--surface hero__cal">
+        <div class="card__top">
+          <span class="card__label"><span class="card__label-icon">{% icon "calendar" 16 %}</span> Réservations</span>
+        </div>
+        <div class="minical" aria-hidden="true">
+          <span class="minical__dow">L</span><span class="minical__dow">M</span><span class="minical__dow">M</span><span class="minical__dow">J</span><span class="minical__dow">V</span><span class="minical__dow">S</span><span class="minical__dow">D</span>
+          <span class="minical__day">8</span>
+          <span class="minical__day minical__day--booked">9</span>
+          <span class="minical__day">10</span>
+          <span class="minical__day minical__day--selected">11</span>
+          <span class="minical__day minical__day--booked">12</span>
+          <span class="minical__day minical__day--dark">13</span>
+          <span class="minical__day">14</span>
+        </div>
+        <div class="legend">
+          <span class="legend__item"><span class="legend__dot"></span> Libre</span>
+          <span class="legend__item"><span class="legend__dot legend__dot--booked"></span> Réservé</span>
+          <span class="legend__item"><span class="legend__dot legend__dot--selected"></span> Ton créneau</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# Compteurs #}
+<section class="container stats" aria-label="MITRUN en chiffres">
+  <div class="bento">
+    {% for counter in counters %}
+      <div class="card stat-card span-3{% if forloop.counter == 2 %} card--brand{% elif forloop.counter == 3 %} card--invert{% endif %}" data-reveal data-reveal-delay="{{ forloop.counter0 }}">
+        <div class="card__top">
+          <span class="index">0{{ forloop.counter }} /</span>
+          {% if forloop.first %}<span class="badge badge--sponsored">En direct</span>{% endif %}
+        </div>
+        <div>
+          <span class="stat__value" data-count-to="{{ counter.value }}" data-count-suffix="{{ counter.suffix }}">{{ counter.value }}{{ counter.suffix }}</span>
+          <span class="stat__label">{{ counter.label }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{# 2. Bandeau défilant des rubriques #}
+<div class="rubriques-wrap">
+  <section class="rubriques" aria-label="Rubriques de MITRUN">
+    <div class="marquee">
+      {% for _ in "ab" %}
+        <ul class="marquee__track" role="list"{% if not forloop.first %} aria-hidden="true"{% endif %}>
+          {% for rubrique in rubriques %}
+            <li class="marquee__item">
+              <span class="rubriques__item">{{ rubrique }}</span>
+              <svg class="rubriques__star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0 14.6 9.4 24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+{# 3. Stories #}
+{% if story_rail is not None %}
+  <section class="container home-stories" aria-labelledby="home-stories-title">
+    <div class="home-stories__head">
+      <h2 class="h4" id="home-stories-title">Stories du moment</h2>
+      {% optional_url "posts:feed" as feed_url %}
+      {% if feed_url %}<a class="link home-stories__link" href="{{ feed_url }}">Voir le fil {% icon "arrow-right" 14 %}</a>{% endif %}
+    </div>
+    {% include "posts/_story_rail.html" with rail=story_rail %}
+  </section>
+{% endif %}
+
+{# 4. Tout en un #}
+<section class="container section aio-section" id="tout-en-un" aria-labelledby="aio-title">
+  <header class="section-head">
+    <div data-reveal>
+      <span class="eyebrow">01 / Tout en un</span>
+      <h2 class="h1 section-head__title" id="aio-title">Tout ton sport.<br><span class="muted">Une seule plateforme.</span></h2>
+    </div>
+    <div class="section-head__aside" data-reveal data-reveal-delay="1">
+      <p>Trouve un coach, réserve un terrain, équipe-toi et rejoins ta communauté sans changer d'application. Chaque paiement donne un reçu que tout le monde peut vérifier.</p>
+    </div>
+  </header>
+
+  <div class="aio">
+    {% for card in all_in_one %}
+      <article class="photo-card aio__card aio__card--{{ card.layout }}{% if card.url %} is-link{% endif %}" data-reveal data-reveal-delay="{{ forloop.counter0 }}">
+        <img class="photo-card__img{% if card.mono %} photo-mono{% endif %}" src="{% static card.image %}" alt="{{ card.alt }}" loading="lazy" decoding="async">
+        <div class="card__top">
+          <span class="glass-chip aio__chip">{{ card.index }} / {{ card.title }}</span>
+          {% if card.url %}
+            <span class="corner" aria-hidden="true">{% icon "arrow-up-right" 18 %}</span>
+          {% else %}
+            <span class="glass-chip aio__chip">Bientôt</span>
+          {% endif %}
+        </div>
+        <div>
+          <h3 class="photo-card__title">
+            {% if card.url %}<a class="card__link" href="{{ card.url }}">{{ card.title }}</a>{% else %}{{ card.title }}{% endif %}
+          </h3>
+          <p class="photo-card__text">{{ card.text }}</p>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+{% include "core/_home_sections.html" %}
+{% endblock %}
+
+{% block modals %}{% if story_rail is not None %}{% include "posts/_story_viewer.html" %}{% endif %}{% endblock %}

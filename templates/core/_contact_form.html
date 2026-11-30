@@ -1,0 +1,20 @@
+{% load mitrun_tags %}
+{# Formulaire de contact (page Contact et pied de page). Paramètres : form, next, compact. #}
+<form class="form contact-form{% if compact %} contact-form--compact{% endif %}" method="post" action="{% url 'core:contact' %}" novalidate data-contact-form>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next|default:request.get_full_path }}">
+  {% honeypot form %}
+  {% include "partials/_form_errors.html" %}
+  <div class="form__row">
+    {% field form.name %}
+    {% field form.email %}
+  </div>
+  {% if not compact %}
+    <div class="form__row">
+      {% field form.phone %}
+      {% field form.subject %}
+    </div>
+  {% endif %}
+  {% field form.message %}
+  <button class="btn btn--primary btn--arrow{% if not compact %} btn--lg{% endif %}" type="submit">Envoyer <span class="btn__arrow">{% icon "send" 16 %}</span></button>
+</form>

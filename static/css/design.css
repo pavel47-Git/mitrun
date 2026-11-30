@@ -1,0 +1,84 @@
+/* ==========================================================================
+   MITRUN — page de démonstration du design system (développement)
+   ========================================================================== */
+
+.ds-section + .ds-section {
+  margin-top: var(--s-11);
+}
+
+.ds-section > .eyebrow {
+  margin-bottom: var(--s-3);
+}
+
+.ds-section > h2 {
+  margin-bottom: var(--s-7);
+}
+
+.ds-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--s-4);
+}
+
+.sw-bg {
+  background: var(--c-bg);
+}
+
+.sw-surface {
+  background: var(--c-surface);
+}
+
+.sw-surface-2 {
+  background: var(--c-surface-2);
+}
+
+.sw-text {
+  background: var(--c-text);
+}
+
+.sw-text-2 {
+  background: var(--c-text-2);
+}
+
+.sw-brand {
+  background: var(--c-brand);
+}
+
+.sw-brand-text {
+  background: var(--c-brand-text);
+}
+
+.sw-danger {
+  background: var(--c-danger);
+}
+
+.sw-booked {
+  background: var(--c-booked);
+}
+
+.ds-type {
+  display: grid;
+  gap: var(--s-6);
+}
+
+.ds-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.ds-bento .card {
+  min-height: 200px;
+}
+
+
+
+
+
+
+
+
+.ds-form {
+  max-width: 720px;
+}

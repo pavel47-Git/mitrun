@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Événements sportifs au Cameroun · MITRUN{% endblock %}
+{% block meta_description %}Courses, tournois, stages et sorties : inscris-toi aux événements sportifs organisés au Cameroun, gratuits ou payants par Mobile Money.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/events.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  {% include "partials/_page_banner.html" with page="evenements" %}
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Événements</span>
+      <h1 class="h1 section-head__title">Le calendrier<br>du sport.</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Courses, tournois, stages, sorties de groupe : inscription en un clic, paiement Mobile Money si l'événement est payant, rappel la veille.</p>
+      <nav class="cluster" aria-label="Période">
+        <a class="chip{% if not past %} is-active{% endif %}" href="{% url 'events:list' %}">À venir</a>
+        <a class="chip{% if past %} is-active{% endif %}" href="?quand=passes">Terminés</a>
+      </nav>
+    </div>
+  </header>
+
+  <form class="filters" method="get" role="search" aria-label="Rechercher un événement">
+    {% if past %}<input type="hidden" name="quand" value="passes">{% endif %}
+    <div class="field filters__search">
+      <label class="visually-hidden" for="event-q">Recherche</label>
+      <input id="event-q" type="search" name="q" value="{{ query }}" placeholder="Course, tournoi, stage…">
+    </div>
+    <div class="field">
+      <label class="visually-hidden" for="event-sport">Sport</label>
+      <select id="event-sport" name="sport">
+        <option value="">Tous les sports</option>
+        {% for value, label in sports %}<option value="{{ value }}"{% if value == sport %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label class="visually-hidden" for="event-city">Ville</label>
+      <input id="event-city" type="text" name="ville" value="{{ city }}" placeholder="Ville">
+    </div>
+    <button class="btn btn--primary" type="submit">{% icon "search" 18 %} Rechercher</button>
+    {% if filtered %}<a class="btn btn--soft" href="{% url 'events:list' %}{% if past %}?quand=passes{% endif %}">Effacer</a>{% endif %}
+  </form>
+
+  {% if page.object_list %}
+    <p class="results-count">{{ page.paginator.count }} événement{{ page.paginator.count|pluralize }}</p>
+    <div class="event-grid">
+      {% for event in page.object_list %}
+        {% include "events/_event_card.html" %}
+      {% endfor %}
+    </div>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?{% if past %}quand=passes&amp;{% endif %}{% if query %}q={{ query|urlencode }}&amp;{% endif %}{% if sport %}sport={{ sport }}&amp;{% endif %}{% if city %}ville={{ city|urlencode }}&amp;{% endif %}page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+        <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?{% if past %}quand=passes&amp;{% endif %}{% if query %}q={{ query|urlencode }}&amp;{% endif %}{% if sport %}sport={{ sport }}&amp;{% endif %}{% if city %}ville={{ city|urlencode }}&amp;{% endif %}page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      {% icon "trophy" 32 %}
+      <p class="h4">{% if filtered %}Aucun événement ne correspond{% elif past %}Aucun événement terminé{% else %}Aucun événement à venir pour l'instant{% endif %}</p>
+      <p>Tu organises des courses, des tournois ou des stages ? Deviens organisateur et publie ton premier événement.</p>
+      <a class="btn btn--primary" href="{% url 'pro:apply' %}?activite=organizer" data-modal-url="{% url 'pro:apply' %}?activite=organizer">Devenir organisateur</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load mitrun_tags %}
+
+{% block title %}Conditions professionnelles · MITRUN{% endblock %}
+
+{% block content %}
+<div class="container section legal">
+  <header class="legal__head">
+    <span class="eyebrow">Version {{ version }}</span>
+    <h1 class="h1">Conditions professionnelles</h1>
+    <p class="lead">Elles s'ajoutent aux conditions générales pour les coachs, gestionnaires d'espaces, vendeurs et organisateurs. Elles sont approuvées lors de chaque demande d'activité professionnelle.</p>
+  </header>
+
+  <div class="legal__layout">
+    <nav class="legal__toc" aria-label="Sommaire">
+      <ol>
+        <li><a href="#activite">Activité professionnelle</a></li>
+        <li><a href="#commission">Commission de 5 %</a></li>
+        <li><a href="#franchise">Démarrage offert</a></li>
+        <li><a href="#options">Booster et badge Vérifié</a></li>
+        <li><a href="#obligations">Obligations du professionnel</a></li>
+        <li><a href="#fin">Suspension et contact</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <h2 id="activite">1. Activité professionnelle</h2>
+      <p>Tout membre peut demander une ou plusieurs activités : coach, gestionnaire d'espace, vendeur ou organisateur. Chaque demande est validée manuellement par l'équipe MITRUN, qui peut la refuser avec un motif. Une fois validée, l'activité apparaît dans le sélecteur « Changer de compte ».</p>
+
+      <h2 id="commission">2. Commission de 5 %</h2>
+      <p>MITRUN est gratuit pour les sportifs et se finance uniquement quand il rapporte aux professionnels. Une commission de <strong>5 % du montant brut</strong>, arrondie à l'unité, est prélevée sur chaque transaction d'un professionnel (vente, réservation, souscription, inscription à un événement). Le montant brut, la commission et le net figurent sur chaque reçu et dans l'espace « Mes revenus ».</p>
+
+      <h2 id="franchise">3. Démarrage offert</h2>
+      <ul>
+        <li><strong>Boutique :</strong> aucune commission sur les 10 premières ventes.</li>
+        <li><strong>Coach :</strong> aucune commission tant que le profil n'a pas reçu 7 visites uniques.</li>
+        <li><strong>Espace sportif :</strong> aucune commission tant que l'espace n'a pas reçu 7 visites uniques.</li>
+      </ul>
+      <p>Une visite unique correspond à un visiteur donné ; les visites du professionnel lui-même ne comptent pas.</p>
+
+      <h2 id="options">4. Booster et badge Vérifié</h2>
+      <ul>
+        <li><strong>Booster :</strong> 2 500 XAF pour 30 jours, activé au paiement. Les offres sont marquées « Sponsorisé » et mises en avant dans le fil, à l'accueil et dans les recherches. Un nouveau Booster s'ajoute à la suite du Booster en cours.</li>
+        <li><strong>Badge Vérifié :</strong> 1 250 XAF pour 30 jours. La demande est contrôlée manuellement par l'équipe ; elle est remboursée en cas de refus. Une seule demande peut être en attente à la fois.</li>
+      </ul>
+
+      <h2 id="obligations">5. Obligations du professionnel</h2>
+      <p>Le professionnel décrit honnêtement ses offres, ses prix, ses espaces et ses produits (catégorie, état, stock). Il honore les réservations et commandes confirmées, répond aux clients et respecte la réglementation applicable à son activité. Un professionnel ne peut pas souscrire à sa propre offre. Le prix minimum d'une offre est de 100 XAF.</p>
+
+      <h2 id="fin">6. Suspension et contact</h2>
+      <p>En cas de manquement, l'équipe peut retirer une offre, suspendre une activité professionnelle ou le compte. Les tarifs ci-dessus sont modifiables par l'équipe ; la version en vigueur est indiquée en haut de cette page. Contact : <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+    </article>
+  </div>
+</div>
+{% endblock %}

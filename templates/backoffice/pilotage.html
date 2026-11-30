@@ -1,0 +1,88 @@
+{% extends "backoffice/base.html" %}
+{% load static mitrun_tags %}
+
+{% block bo_title %}Pilotage{% endblock %}
+{% block bo_css %}<link rel="stylesheet" href="{% static 'css/pro_space.css' %}">{% endblock %}
+
+{% block bo_content %}
+<div data-bo-pilot>
+{{ chart_data|json_script:"bo-pilot-data" }}
+<header class="bo-head">
+  <div>
+    <span class="eyebrow">Pilotage</span>
+    <h1 class="bo-head__title">La plateforme, jour par jour.</h1>
+    <p class="muted">Paiements réussis, commissions conservées, nouveaux membres et publications.</p>
+  </div>
+  <nav class="cluster" aria-label="Période">
+    {% for days in periods %}
+      <a class="chip{% if days == data.days %} is-active{% endif %}" href="?jours={{ days }}"{% if days == data.days %} aria-current="page"{% endif %}>{{ days }} jours</a>
+    {% endfor %}
+  </nav>
+</header>
+
+<ul class="bo-kpis" role="list">
+  <li class="bo-kpi bo-kpi--brand"><span class="bo-kpi__label">Volume des paiements</span><span class="bo-kpi__value">{{ data.totals.volume|amount }}<small> XAF</small></span><span class="bo-kpi__extra">sur {{ data.days }} jours</span></li>
+  <li class="bo-kpi bo-kpi--surface"><span class="bo-kpi__label">Commissions</span><span class="bo-kpi__value">{{ data.totals.commissions|amount }}<small> XAF</small></span><span class="bo-kpi__extra">hors remboursements</span></li>
+  <li class="bo-kpi bo-kpi--surface"><span class="bo-kpi__label">Nouveaux membres</span><span class="bo-kpi__value">{{ data.totals.members|amount }}</span><span class="bo-kpi__extra">inscriptions</span></li>
+  <li class="bo-kpi bo-kpi--invert"><span class="bo-kpi__label">Publications</span><span class="bo-kpi__value">{{ data.totals.posts|amount }}</span><span class="bo-kpi__extra">sur le fil</span></li>
+</ul>
+
+<div class="bo-charts">
+  <section class="card card--surface bo-chart-card" aria-labelledby="c-volume">
+    <div class="card__top"><h2 class="card__title" id="c-volume">Volume des paiements</h2><span class="muted">XAF par jour</span></div>
+    <div class="chart" data-bo-chart="volume" role="img" aria-label="Volume des paiements réussis par jour"></div>
+  </section>
+  <section class="card card--surface bo-chart-card" aria-labelledby="c-commissions">
+    <div class="card__top"><h2 class="card__title" id="c-commissions">Commissions</h2><span class="muted">XAF par jour</span></div>
+    <div class="chart" data-bo-chart="commissions" role="img" aria-label="Commissions par jour"></div>
+  </section>
+  <section class="card card--surface bo-chart-card bo-chart-card--wide" aria-labelledby="c-growth">
+    <div class="card__top">
+      <h2 class="card__title" id="c-growth">Croissance</h2>
+      <ul class="chart-legend" role="list">
+        <li class="chart-legend__item chart-legend__item--activity">Nouveaux membres</li>
+        <li class="chart-legend__item chart-legend__item--visits">Publications</li>
+      </ul>
+    </div>
+    <div class="chart" data-bo-chart="growth" role="img" aria-label="Nouveaux membres et publications par jour"></div>
+  </section>
+</div>
+
+<div class="bo-split bo-split--even">
+  <section class="card card--surface" aria-labelledby="purposes-title">
+    <h2 class="card__title" id="purposes-title">Paiements par objet</h2>
+    {% if data.purposes %}
+      <ul class="bo-bars" role="list">
+        {% for item in data.purposes %}
+          <li>
+            <span class="bo-bars__label">{{ item.label }} <small>· {{ item.count }}</small></span>
+            <span class="bo-bars__track" aria-hidden="true"><span data-width="{{ item.share }}"></span></span>
+            <span class="bo-bars__value">{{ item.total|xaf }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}<p class="muted">Aucun paiement réussi sur la période.</p>{% endif %}
+  </section>
+
+  <section class="card card--surface" aria-labelledby="top-title">
+    <h2 class="card__title" id="top-title">Pros les plus actifs</h2>
+    {% if data.top_pros %}
+      <ol class="bo-rank" role="list">
+        {% for pro in data.top_pros %}
+          <li>
+            <span class="bo-rank__n">{{ forloop.counter }}</span>
+            <a class="bo-user" href="{% url 'profiles:detail' pro.username %}">@{{ pro.username }}</a>
+            <span class="muted">{{ pro.count }} vente{{ pro.count|pluralize }}</span>
+            <span class="bo-money">{{ pro.gross|xaf }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}<p class="muted">Pas encore de vente sur la période.</p>{% endif %}
+    <h3 class="h4 bo-subtitle">Membres par mode</h3>
+    <ul class="cluster" role="list">
+      {% for row in data.members_by_role %}<li class="chip">{{ row.label }} · {{ row.count }}</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+</div>
+{% endblock %}

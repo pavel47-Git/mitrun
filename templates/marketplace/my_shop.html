@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Ma boutique · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Espace vendeur</span>
+      <h1 class="h1 section-head__title">{% if shop %}Ma boutique.{% else %}Ouvre ta boutique.{% endif %}</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>{% if shop %}Une boutique par vendeur. Les acheteurs voient ton nom, ta ville et ton téléphone pour organiser la livraison.{% else %}Nom, ville et téléphone suffisent. Tu ajouteras ensuite tes produits : aucune commission sur tes 10 premières ventes.{% endif %}</p>
+      {% if shop %}
+        <div class="cluster">
+          <a class="btn btn--soft btn--sm" href="{{ shop.get_absolute_url }}">Voir ma boutique {% icon "arrow-up-right" 14 %}</a>
+          <a class="btn btn--primary btn--sm" href="{% url 'marketplace:product_create' %}">{% icon "plus" 14 %} Ajouter un produit</a>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if stats %}
+    <div class="bento seller-stats">
+      <a class="card card--brand stat-card span-3 is-link" href="{% url 'marketplace:orders_received' %}?statut=paid">
+        <span class="index">À expédier</span>
+        <div><span class="stat__value">{{ stats.to_ship }}</span><span class="stat__label">commande{{ stats.to_ship|pluralize }} payée{{ stats.to_ship|pluralize }}</span></div>
+      </a>
+      <a class="card stat-card span-3 is-link" href="{% url 'marketplace:my_products' %}">
+        <span class="index">Produits</span>
+        <div><span class="stat__value">{{ stats.visible }}<small>/{{ stats.products }}</small></span><span class="stat__label">visibles dans le catalogue</span></div>
+      </a>
+      <div class="card card--invert stat-card span-3">
+        <span class="index">Chiffre d'affaires</span>
+        <div><span class="stat__value">{{ stats.revenue|amount }}</span><span class="stat__label">XAF de commandes payées</span></div>
+      </div>
+      <div class="card stat-card span-3">
+        <span class="index">Démarrage offert</span>
+        <div><span class="stat__value">{{ stats.franchise_left }}</span><span class="stat__label">{% if stats.franchise_left %}vente{{ stats.franchise_left|pluralize }} sans commission restante{{ stats.franchise_left|pluralize }}{% else %}commission de 5 % appliquée{% endif %}</span></div>
+      </div>
+    </div>
+  {% endif %}
+
+  <form class="card card--surface form seller-form" method="post" novalidate>
+    {% csrf_token %}
+    <h2 class="card__title">{% if shop %}Informations de la boutique{% else %}Ta boutique{% endif %}</h2>
+    {% include "partials/_form_errors.html" %}
+    {% field form.name %}
+    <div class="form__row">
+      {% field form.city %}
+      {% field form.phone %}
+    </div>
+    {% field form.description %}
+    {% field form.is_active %}
+    <div class="cluster">
+      <button class="btn btn--primary btn--lg btn--arrow" type="submit">{% if shop %}Enregistrer{% else %}Créer ma boutique{% endif %} <span class="btn__arrow">{% icon "check" 18 %}</span></button>
+      {% if shop %}<a class="btn btn--soft btn--lg" href="{% url 'marketplace:orders_received' %}">Commandes reçues</a>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

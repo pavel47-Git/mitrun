@@ -1,0 +1,34 @@
+{% load mitrun_tags %}
+<div class="modal__panel">
+  <div class="modal__header">
+    <div>
+      <span class="eyebrow">{{ section.label }}</span>
+      <h2 class="modal__title">{% if plan.allowed %}Supprimer cet élément ?{% else %}Suppression impossible{% endif %}</h2>
+    </div>
+    {% if in_modal %}<button class="icon-btn icon-btn--soft" type="button" data-modal-close aria-label="Fermer">{% icon "close" %}</button>{% endif %}
+  </div>
+  <div class="modal__body">
+    <p class="bo-delete__target"><strong>{{ obj|truncatechars:120 }}</strong></p>
+    {% if plan.allowed %}
+      <form class="form" method="post" action="{% url 'backoffice:delete' section.key obj.pk %}"{% if in_modal %} data-modal-form{% endif %}>
+        {% csrf_token %}
+        {% if plan.cascade %}
+          <p>Seront aussi supprimés :</p>
+          <ul class="bo-cascade" role="list">
+            {% for label, count in plan.cascade %}<li><span class="bo-number">{{ count }}</span> {{ label }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+        <p class="muted">Cette action est définitive. Elle est inscrite au journal d'audit.</p>
+        <div class="cluster">
+          <button class="btn btn--danger" type="submit">{% icon "trash" 18 %} Supprimer définitivement</button>
+          {% if in_modal %}<button class="btn btn--soft" type="button" data-modal-close>Annuler</button>{% else %}<a class="btn btn--soft" href="{% url 'backoffice:detail' section.key obj.pk %}">Annuler</a>{% endif %}
+        </div>
+      </form>
+    {% else %}
+      <p class="form-alert" role="alert">{% icon "lock" 18 %} {{ plan.blocked }}</p>
+      <div class="cluster">
+        {% if in_modal %}<button class="btn btn--soft" type="button" data-modal-close>Fermer</button>{% else %}<a class="btn btn--soft" href="{% url 'backoffice:detail' section.key obj.pk %}">Retour à la fiche</a>{% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>

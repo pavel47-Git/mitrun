@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mes commandes · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Achats</span>
+      <h1 class="h1 section-head__title">Mes commandes.</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Suis chaque commande jusqu'à la livraison. Tant qu'elle n'est pas expédiée, tu peux l'annuler : tu es remboursé automatiquement.</p>
+    </div>
+  </header>
+
+  {% if page.object_list %}
+    <ul class="order-list" role="list">
+      {% for order in page.object_list %}
+        <li class="card card--surface order-row">
+          <div class="order-row__head">
+            <div>
+              <p class="order-row__ref"><a href="{{ order.get_absolute_url }}">{{ order.reference }}</a></p>
+              <p class="muted with-icon">{{ order.created_at|date:"j F Y à H:i" }} · {% icon "store" 14 %} {{ order.shop.name }}</p>
+            </div>
+            {% include "marketplace/_order_status.html" %}
+          </div>
+          <div class="order-row__items">
+            {% for item in order.items.all|slice:":4" %}
+              {% if item.product %}<img src="{{ item.product.photo.url }}" alt="{{ item.name }}" width="64" height="64" loading="lazy">{% endif %}
+            {% endfor %}
+            <p class="order-row__summary">{% for item in order.items.all %}{{ item.quantity }} × {{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+          </div>
+          <div class="order-row__foot">
+            <p class="order-row__total"><strong>{{ order.total|amount }}</strong> XAF</p>
+            <div class="cluster">
+              {% if order.status == "pending" and order.payment and order.payment.is_pending %}
+                <a class="btn btn--primary btn--sm" href="{% url 'payments:checkout' order.payment.reference %}">Payer</a>
+              {% endif %}
+              {% if order.payment.receipt %}
+                <a class="btn btn--soft btn--sm" href="{% url 'finance:receipt_detail' order.payment.receipt.number %}">{% icon "shield" 14 %} Reçu</a>
+              {% endif %}
+              <a class="btn btn--soft btn--sm" href="{{ order.get_absolute_url }}">Suivi {% icon "arrow-right" 14 %}</a>
+            </div>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+        <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      {% icon "cart" 32 %}
+      <p class="h4">Aucune commande pour l'instant</p>
+      <a class="btn btn--primary" href="{% url 'marketplace:product_list' %}">Voir la boutique</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

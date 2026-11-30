@@ -1,0 +1,50 @@
+{% load mitrun_tags %}
+{# Contenu de l'aperçu latéral du panier (chargé à l'ouverture depuis l'icône de l'en-tête). #}
+<div class="cart-drawer__body" data-cart-count="{{ cart_items_count }}">
+  {% if groups %}
+    {% for group in groups %}
+      <section class="cart-drawer-group" aria-label="Articles de {{ group.shop.name }}">
+        <p class="cart-drawer-group__shop">{% icon "store" 14 %} {{ group.shop.name }}</p>
+        <ul class="cart-drawer-lines" role="list">
+          {% for line in group.lines %}
+            <li class="cart-drawer-line{% if line.unavailable %} is-unavailable{% endif %}">
+              <a class="cart-drawer-line__thumb" href="{{ line.product.get_absolute_url }}"><img src="{{ line.product.photo.url }}" alt="" width="64" height="64" loading="lazy"></a>
+              <div class="cart-drawer-line__main">
+                <a class="cart-drawer-line__name" href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a>
+                {% if line.unavailable %}
+                  <span class="cart-drawer-line__warn">{% if line.product.stock == 0 %}Rupture de stock{% else %}Indisponible{% endif %}</span>
+                {% else %}
+                  <span class="cart-drawer-line__meta">{{ line.product.price|xaf }}</span>
+                  <form class="cart-drawer-line__qty" method="post" action="{% url 'marketplace:cart_update' line.pk %}" data-cart-line>
+                    {% csrf_token %}
+                    <button class="qty__btn" type="submit" name="quantity" value="{{ line.quantity|add:'-1' }}" aria-label="Retirer un {{ line.product.name }}">−</button>
+                    <span class="cart-drawer-line__n" aria-label="Quantité">{{ line.quantity }}</span>
+                    <button class="qty__btn" type="submit" name="quantity" value="{{ line.quantity|add:'1' }}" aria-label="Ajouter un {{ line.product.name }}"{% if line.quantity >= line.product.stock %} disabled{% endif %}>+</button>
+                  </form>
+                {% endif %}
+              </div>
+              <form method="post" action="{% url 'marketplace:cart_remove' line.pk %}" data-cart-line>
+                {% csrf_token %}
+                <button class="icon-btn cart-drawer-line__remove" type="submit" aria-label="Retirer {{ line.product.name }} du panier">{% icon "close" 16 %}</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+  {% else %}
+    <div class="cart-drawer__empty">
+      {% icon "cart" 32 %}
+      <p class="h4">Ton panier est vide</p>
+      <p class="muted">Ajoute un produit avec l'icône panier d'une carte.</p>
+      <a class="btn btn--primary btn--sm" href="{% url 'marketplace:product_list' %}">Voir la boutique</a>
+    </div>
+  {% endif %}
+</div>
+{% if groups %}
+  <footer class="cart-drawer__foot">
+    <p class="cart-drawer__total"><span>Total · {{ cart_items_count }} article{{ cart_items_count|pluralize }}</span><strong>{{ cart_total|xaf }}</strong></p>
+    {% if groups|length > 1 %}<p class="cart-drawer__hint">{{ groups|length }} boutiques : une commande par boutique.</p>{% endif %}
+    <a class="btn btn--primary btn--block btn--arrow" href="{% url 'marketplace:cart' %}">Voir tout le panier <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></a>
+  </footer>
+{% endif %}

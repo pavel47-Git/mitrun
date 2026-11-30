@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mes revenus · Espace pro · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pro_space.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section pro-space">
+  <header class="section-head">
+    <div>
+      <a class="eyebrow" href="{% url 'pro_space:home' %}">Espace pro</a>
+      <h1 class="h1 section-head__title">Mes revenus</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Chiffre d'affaires, commission MITRUN (5 % après le démarrage offert) et net reversé, transaction par transaction, avec les reçus.</p>
+      <a class="btn btn--primary btn--sm" href="{% url 'pro_space:export_transactions' %}" download>{% icon "file" 16 %} Exporter en CSV</a>
+    </div>
+  </header>
+
+  <div class="bento revenue-bento">
+    <div class="card card--brand stat-card span-4">
+      <span class="index">Chiffre d'affaires</span>
+      <div><span class="stat__value">{{ summary.all_time.gross|amount }}</span><span class="stat__label">XAF encaissés · {{ summary.all_time.count }} transaction{{ summary.all_time.count|pluralize }}</span></div>
+    </div>
+    <div class="card card--surface stat-card span-4">
+      <span class="index">Commission MITRUN</span>
+      <div><span class="stat__value">{{ summary.all_time.commission|amount }}</span><span class="stat__label">XAF</span></div>
+    </div>
+    <div class="card card--invert stat-card span-4">
+      <span class="index">Net pour toi</span>
+      <div><span class="stat__value">{{ summary.all_time.net|amount }}</span><span class="stat__label">XAF{% if summary.refunded %} · {{ summary.refunded|xaf }} remboursés{% endif %}</span></div>
+    </div>
+  </div>
+
+  <div class="pro-grid pro-grid--even">
+    <section class="card card--surface" aria-labelledby="by-activity-title">
+      <h2 class="card__title" id="by-activity-title">Par activité</h2>
+      {% if summary.by_activity %}
+        <ul class="by-activity" role="list">
+          {% for row in summary.by_activity %}
+            <li><span>{{ row.label }} <small class="muted">· {{ row.count }} transaction{{ row.count|pluralize }}</small></span><strong>{{ row.net|xaf }}</strong></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">Aucun revenu pour l'instant.</p>
+      {% endif %}
+    </section>
+    <section class="card card--surface" aria-labelledby="franchise-title">
+      <h2 class="card__title" id="franchise-title">Démarrage offert</h2>
+      {% if franchise %}{% include "pro_space/_franchise.html" %}{% else %}<p class="muted">Pas de démarrage offert pour cette activité.</p>{% endif %}
+    </section>
+  </div>
+
+  <section class="card card--surface" aria-labelledby="tx-all-title">
+    <h2 class="card__title" id="tx-all-title">Toutes mes transactions</h2>
+    {% if page.object_list %}
+      <div class="table-wrap">
+        <table class="tx-table">
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">Objet</th><th scope="col">Payeur</th><th scope="col" class="num">Brut</th><th scope="col" class="num">Commission</th><th scope="col" class="num">Net</th><th scope="col">Reçu</th></tr>
+          </thead>
+          <tbody>
+            {% for entry in page.object_list %}
+              <tr{% if entry.refunded_at %} class="is-refunded"{% endif %}>
+                <td>{{ entry.created_at|date:"d/m/Y H:i" }}</td>
+                <td>{{ entry.payment.description }}{% if entry.franchise_applied %} <span class="badge badge--verified">Offert</span>{% endif %}{% if entry.refunded_at %} <span class="badge badge--danger">Remboursé</span>{% endif %}</td>
+                <td>@{{ entry.payment.payer.username }}</td>
+                <td class="num">{{ entry.gross|amount }}</td>
+                <td class="num">{{ entry.commission|amount }}</td>
+                <td class="num"><strong>{{ entry.net|amount }}</strong></td>
+                <td>{% if entry.payment.receipt %}<a class="link" href="{% url 'finance:receipt_detail' entry.payment.receipt.number %}">{{ entry.payment.receipt.number }}</a>{% else %}—{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if page.has_other_pages %}
+        <nav class="pager" aria-label="Pagination">
+          {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+          <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+          {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="muted">Tes transactions apparaîtront ici dès ta première vente, réservation, souscription ou inscription.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

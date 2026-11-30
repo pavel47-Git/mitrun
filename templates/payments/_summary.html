@@ -1,0 +1,26 @@
+{% load mitrun_tags %}
+{# Récapitulatif du paiement (étapes 1 et 2). Paramètres : payment, step. #}
+<aside class="pay-summary on-media">
+  <div class="pay-summary__top">
+    <span class="eyebrow">Paiement sécurisé · simulation</span>
+    <span class="badge {% if payment.status == 'succeeded' %}badge--verified{% elif payment.status == 'pending' %}badge--booked{% else %}badge--danger{% endif %}">{{ payment.get_status_display }}</span>
+  </div>
+
+  <div class="pay-summary__amount">
+    <span class="pay-summary__label">Montant à payer</span>
+    <strong>{{ payment.amount|amount }}<span> XAF</span></strong>
+  </div>
+
+  <dl class="pay-summary__rows">
+    <div><dt>Objet</dt><dd>{{ payment.description }}</dd></div>
+    <div><dt>Bénéficiaire</dt><dd>{% if payment.beneficiary %}{{ payment.beneficiary.display_name }} (@{{ payment.beneficiary.username }}){% else %}MITRUN{% endif %}</dd></div>
+    <div><dt>Référence</dt><dd>{{ payment.reference }}</dd></div>
+    {% if payment.method %}<div><dt>Moyen</dt><dd>{{ payment.get_method_display }}{% if payment.masked_phone %} · {{ payment.masked_phone }}{% endif %}</dd></div>{% endif %}
+  </dl>
+
+  <ol class="pay-steps" aria-label="Étapes du paiement">
+    <li class="{% if step == 1 %}is-current{% elif step > 1 %}is-done{% endif %}"><span>01</span> Moyen</li>
+    <li class="{% if step == 2 %}is-current{% elif step > 2 %}is-done{% endif %}"><span>02</span> Validation</li>
+    <li class="{% if step == 3 %}is-current{% endif %}"><span>03</span> Reçu</li>
+  </ol>
+</aside>

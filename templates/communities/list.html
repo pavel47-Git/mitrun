@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Communautés sportives · MITRUN{% endblock %}
+{% block meta_description %}Groupes de running, de foot, de fitness et de tous les sports au Cameroun : rejoins une communauté et discute avec ses membres.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  {% include "partials/_page_banner.html" with page="communautes" %}
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Communautés</span>
+      <h1 class="h1 section-head__title">Ton sport,<br>ta bande.</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Groupes de running du dimanche, five du jeudi soir, club de natation : rejoins ceux qui partagent ton sport et organise tes sorties dans le chat du groupe.</p>
+      <div class="cluster">
+        <a class="btn btn--primary btn--arrow" href="{% url 'communities:create' %}" data-requires-auth>Créer une communauté <span class="btn__arrow">{% icon "plus" 16 %}</span></a>
+        <a class="btn btn--soft" href="{% url 'profiles:members' %}">{% icon "users" 18 %} Membres</a>
+      </div>
+    </div>
+  </header>
+
+  <form class="filters" method="get" role="search" aria-label="Rechercher une communauté">
+    <div class="field filters__search">
+      <label class="visually-hidden" for="community-q">Recherche</label>
+      <input id="community-q" type="search" name="q" value="{{ query }}" placeholder="Nom, quartier, objectif…">
+    </div>
+    <div class="field">
+      <label class="visually-hidden" for="community-sport">Sport</label>
+      <select id="community-sport" name="sport">
+        <option value="">Tous les sports</option>
+        {% for value, label in sports %}<option value="{{ value }}"{% if value == sport %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn btn--primary" type="submit">{% icon "search" 18 %} Rechercher</button>
+    {% if filtered %}<a class="btn btn--soft" href="{% url 'communities:list' %}">Effacer</a>{% endif %}
+  </form>
+
+  {% if page.object_list %}
+    <p class="results-count">{{ page.paginator.count }} communauté{{ page.paginator.count|pluralize }}</p>
+    <div class="community-grid">
+      {% for community in page.object_list %}
+        {% include "communities/_community_card.html" %}
+      {% endfor %}
+    </div>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}{% if sport %}sport={{ sport }}&amp;{% endif %}page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+        <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}{% if sport %}sport={{ sport }}&amp;{% endif %}page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      {% icon "users" 32 %}
+      <p class="h4">{% if filtered %}Aucune communauté ne correspond{% else %}Aucune communauté pour l'instant{% endif %}</p>
+      <p>Lance la première : il suffit d'un nom, d'un sport et d'une photo.</p>
+      <a class="btn btn--primary" href="{% url 'communities:create' %}" data-requires-auth>Créer une communauté</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

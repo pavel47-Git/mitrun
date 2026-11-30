@@ -1,0 +1,42 @@
+{% load mitrun_tags %}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reçu {{ receipt.number }} · MITRUN</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { background: #f4f5f0; color: #141712; font-family: "Archivo", "Segoe UI", Roboto, Arial, sans-serif; padding: 32px 16px; line-height: 1.5; }
+    .receipt { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 28px; padding: 36px; border: 1px solid rgba(20,23,18,.1); }
+    .receipt__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 24px; border-bottom: 1px dashed rgba(20,23,18,.2); }
+    .receipt__brand { display: flex; align-items: center; gap: 12px; }
+    .logo-mark { display: inline-flex; height: 38px; }
+    .logo-mark__img { display: block; width: auto; height: 100%; }
+    .receipt__brand-name { font-weight: 800; font-size: 22px; letter-spacing: .02em; }
+    .receipt__brand-sub, .receipt__amount span, dt { color: #5b6357; font-size: 13px; }
+    .receipt__number { text-align: right; font-weight: 700; }
+    .badge { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    .badge--verified { background: #b8ff4f; color: #0b0f06; }
+    .badge--danger { background: rgba(210,59,59,.12); color: #d23b3b; }
+    .receipt__amount { padding: 28px 0; display: grid; gap: 4px; }
+    .receipt__amount strong { font-size: 44px; font-weight: 800; letter-spacing: -.02em; }
+    .receipt__rows { display: grid; gap: 10px; padding-bottom: 24px; border-bottom: 1px dashed rgba(20,23,18,.2); }
+    .receipt__rows div { display: flex; justify-content: space-between; gap: 16px; }
+    dd { margin: 0; font-weight: 600; text-align: right; }
+    .receipt__net dd { color: #3f8a00; }
+    .receipt__foot { display: flex; gap: 24px; align-items: center; padding-top: 24px; }
+    .receipt__qr { width: 150px; flex-shrink: 0; }
+    .receipt__qr svg { width: 100%; height: auto; display: block; }
+    .receipt__verify { font-size: 13px; color: #5b6357; display: grid; gap: 6px; }
+    .receipt__verify-title { font-weight: 700; color: #141712; font-size: 15px; }
+    .receipt__code strong { color: #141712; letter-spacing: .12em; }
+    .receipt__url { word-break: break-all; font-size: 11px; }
+    .receipt__legal { margin-top: 24px; font-size: 11px; color: #8a9286; text-align: center; }
+    @media print { body { background: #fff; padding: 0; } .receipt { border: 0; } }
+  </style>
+</head>
+<body>
+  {% logo_data_uri as logo_src %}
+  {% include "finance/_receipt_ticket.html" %}
+</body>
+</html>

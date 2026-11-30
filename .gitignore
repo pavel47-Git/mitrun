@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+media/
+staticfiles/
+.idea/
+
+# Archives de livraison (reconstruites à la demande)
+*.zip
+# Réglages locaux de Claude Code
+.claude/

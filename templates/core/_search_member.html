@@ -1,0 +1,10 @@
+{% load mitrun_tags %}
+{# Carte de membre dans la recherche (même carte que l'annuaire « Membres »). Paramètre : member. #}
+<div class="member-card">
+  <a class="member-card__who" href="{% url 'profiles:detail' member.username %}">
+    {% include "partials/_avatar.html" with person=member avatar_class="avatar--xl" %}
+    <span class="member-card__name">{{ member.display_name }}</span>
+    <span class="member-card__meta">@{{ member.username }}{% if member.profile.city %} · {{ member.profile.city }}{% endif %}</span>
+    <span class="member-card__meta">{{ member.followers }} abonné{{ member.followers|pluralize }}</span>
+  </a>
+</div>

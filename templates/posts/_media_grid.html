@@ -1,0 +1,28 @@
+{% load mitrun_tags %}
+{# Onglets Photos et Vidéos du profil : mosaïque de vignettes menant à la publication. Paramètres : media, next_url, tab. #}
+{% if media %}
+  <ul class="media-grid" role="list">
+    {% for item in media %}
+      <li>
+        <a class="media-grid__tile" href="{{ item.post.get_absolute_url }}" aria-label="Voir la publication">
+          {% if item.is_video %}
+            <video src="{{ item.file.url }}#t=0.5" preload="metadata" muted playsinline tabindex="-1"></video>
+            <span class="media-grid__play">{% icon "play" 18 %}</span>
+          {% else %}
+            <img src="{{ item.file.url }}" alt="" loading="lazy" decoding="async">
+          {% endif %}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% elif not next_url %}
+  <div class="feed-empty">
+    {% icon "image" 32 %}
+    <p class="h4">Aucune {% if tab == "videos" %}vidéo{% else %}photo{% endif %}</p>
+  </div>
+{% endif %}
+{% if next_url %}
+  <div class="feed-more" data-infinite="{{ next_url }}">
+    <a class="btn btn--soft" href="{{ next_url }}">Voir plus</a>
+  </div>
+{% endif %}

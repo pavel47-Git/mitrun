@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mes espaces · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Espace pro · Gestionnaire</span>
+      <h1 class="h1 section-head__title">Mes espaces</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Crée tes espaces, publie-les ou garde-les en brouillon. Chaque visite unique est comptée : 7 visites offertes avant commission.</p>
+      <div class="cluster">
+        <a class="btn btn--primary btn--sm btn--arrow" href="{% url 'facilities:create' %}">Ajouter un espace <span class="btn__arrow">{% icon "plus" 14 %}</span></a>
+        <a class="btn btn--ghost btn--sm" href="{% url 'bookings:received' %}">{% icon "calendar" 16 %} Réservations reçues</a>
+      </div>
+    </div>
+  </header>
+
+  {% if facilities %}
+    <ul class="manage-list" role="list">
+      {% for facility in facilities %}
+        <li class="manage-row">
+          <div class="manage-row__media">
+            {% if facility.cover %}<img src="{{ facility.cover.url }}" alt="" loading="lazy">{% else %}<img class="photo-mono" src="{% static 'img/photos/espace.jpg' %}" alt="" loading="lazy">{% endif %}
+          </div>
+          <div class="manage-row__main">
+            <p class="manage-row__title"><a href="{{ facility.get_absolute_url }}">{{ facility.name }}</a></p>
+            <p class="manage-row__meta">{{ facility.get_kind_display }} · {{ facility.city }} · {{ facility.hourly_price|xaf }}/h · {{ facility.unique_visits }} visite{{ facility.unique_visits|pluralize }} unique{{ facility.unique_visits|pluralize }}</p>
+          </div>
+          <span class="badge {% if facility.is_published %}badge--verified{% else %}badge--neutral{% endif %}">{{ facility.get_status_display }}</span>
+          <div class="manage-row__actions">
+            <a class="btn btn--soft btn--sm" href="{% url 'facilities:edit' facility.pk %}">Modifier</a>
+            <form method="post" action="{% url 'facilities:toggle' facility.pk %}">
+              {% csrf_token %}
+              <button class="btn btn--sm {% if facility.is_published %}btn--ghost{% else %}btn--primary{% endif %}" type="submit">{% if facility.is_published %}Repasser en brouillon{% else %}Publier{% endif %}</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state">
+      {% icon "pitch" 32 %}
+      <p class="h4">Aucun espace pour l'instant</p>
+      <p>Ajoute ton premier terrain, ta salle ou ta piscine.</p>
+      <a class="btn btn--primary" href="{% url 'facilities:create' %}">Ajouter un espace</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

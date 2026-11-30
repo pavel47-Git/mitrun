@@ -1,0 +1,845 @@
+/* ==========================================================================
+   MITRUN — page d'accueil
+   Hero (texte + mosaïque photo / paiement / calendrier), compteurs,
+   bandeau défilant des rubriques, section « Tout en un ».
+   ========================================================================== */
+
+/* Entrée animée du haut de page (CSS seul : visible même sans JavaScript) */
+.intro > * {
+  animation: rise 800ms var(--ease) both;
+}
+
+.intro > :nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.intro > :nth-child(3) {
+  animation-delay: 160ms;
+}
+
+.intro > :nth-child(4) {
+  animation-delay: 240ms;
+}
+
+.intro > :nth-child(5) {
+  animation-delay: 320ms;
+}
+
+.intro--late > * {
+  animation-delay: 200ms;
+}
+
+.intro--late > :nth-child(2) {
+  animation-delay: 300ms;
+}
+
+.intro--late > :nth-child(3) {
+  animation-delay: 400ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+/* --- Hero ---------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  padding-block: clamp(28px, 4vw, 56px) var(--s-4);
+  isolation: isolate;
+  /* Le mot fantôme déborde volontairement : on le rogne sans créer de défilement horizontal. */
+  overflow-x: clip;
+}
+
+/* Grand mot fantôme plein derrière le hero (« PASCAL NUEROSS ») */
+.hero__ghost {
+  position: absolute;
+  top: clamp(-10px, 1vw, 20px);
+  left: 50%;
+  z-index: -1;
+  transform: translateX(-50%);
+  font-size: clamp(8rem, 1rem + 26vw, 27rem);
+  font-weight: 800;
+  font-stretch: 72%;
+  line-height: 0.78;
+  color: var(--c-ghost);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(32px, 4.5vw, 72px);
+}
+
+.hero__copy {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-6);
+}
+
+/* Titre officiel : « CREATIVE SPORT ECOSYSTEM. » en XXL, point final vert lime */
+.hero__title {
+  margin-top: var(--s-2);
+  font-size: clamp(3.4rem, 1.2rem + 6.4vw, 8.4rem);
+  font-stretch: 64%;
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+}
+
+.hero__line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* « ECOSYSTEM » : grotesque très large (Archivo 125 %) et très grasse, dessinée en contour,
+   point final vert lime plein. La taille est calée pour s'aligner sur la largeur de « CREATIVE ». */
+.hero__line--outline {
+  margin-top: 0.08em;
+  font-size: 0.5em;
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: 0;
+  color: transparent;
+  -webkit-text-stroke: max(1.5px, 0.024em) var(--c-text);
+}
+
+.hero__line--outline .hero__dot {
+  color: var(--c-brand);
+  -webkit-text-stroke: 0;
+}
+
+/* Sur téléphone, « ECOSYSTEM. » occupe presque toute la largeur (environ 90 %) */
+@media (max-width: 560px) {
+  .hero__title {
+    font-size: 17.5vw;
+  }
+}
+
+.hero__actions {
+  gap: var(--s-3);
+}
+
+.hero__proof {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-top: var(--s-3);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--c-border);
+  width: 100%;
+}
+
+.hero__proof p {
+  max-width: 34ch;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--c-text-2);
+}
+
+/* Mosaïque du hero */
+.hero__bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--s-4);
+  min-height: 620px;
+}
+
+.hero__photo {
+  grid-row: 1 / 3;
+  min-height: 560px;
+}
+
+.hero__photo-title {
+  margin-top: var(--s-3);
+  font-size: clamp(2.4rem, 1.6rem + 2vw, 3.6rem);
+}
+
+.hero__pay {
+  gap: var(--s-6);
+}
+
+.hero__pay-value {
+  font-size: clamp(3.4rem, 2.6rem + 2vw, 4.8rem);
+  font-weight: 800;
+  font-stretch: 72%;
+  line-height: 0.85;
+  text-transform: uppercase;
+  margin-bottom: var(--s-3);
+}
+
+.hero__cal {
+  gap: var(--s-4);
+}
+
+/* --- Compteurs ---------------------------------------------------------- */
+
+.stats {
+  padding-top: var(--s-4);
+}
+
+/* --- Bandeau défilant des rubriques ------------------------------------- */
+
+.rubriques-wrap {
+  padding-block: clamp(48px, 7vw, 96px);
+  overflow: hidden;
+}
+
+.rubriques {
+  --marquee-duration: 42s;
+  padding-block: 18px;
+  margin-inline: -2vw;
+  background: var(--c-brand);
+  color: var(--c-brand-ink);
+  transform: rotate(-2deg);
+}
+
+.rubriques__item {
+  font-size: clamp(1.9rem, 1.3rem + 2vw, 3.2rem);
+  font-weight: 800;
+  font-stretch: 72%;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.rubriques__star {
+  width: 26px;
+  height: 26px;
+}
+
+/* --- Tout en un ---------------------------------------------------------- */
+
+.aio-section {
+  padding-top: 0;
+}
+
+.aio {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: minmax(300px, auto);
+  gap: var(--s-4);
+}
+
+.aio__card {
+  min-height: 0;
+}
+
+.aio__card--tall {
+  grid-column: span 5;
+  grid-row: span 2;
+}
+
+.aio__card--mid {
+  grid-column: span 4;
+}
+
+.aio__card--small {
+  grid-column: span 3;
+}
+
+.aio__card--wide {
+  grid-column: span 7;
+}
+
+.aio__chip {
+  padding-inline: 14px;
+}
+
+/* --- Responsive ---------------------------------------------------------- */
+
+@media (max-width: 1080px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero__bento {
+    min-height: 0;
+  }
+
+  .aio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aio__card--tall,
+  .aio__card--wide {
+    grid-column: span 2;
+    grid-row: span 1;
+    min-height: 380px;
+  }
+
+  .aio__card--mid,
+  .aio__card--small {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero__bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero__photo {
+    grid-row: auto;
+    min-height: 460px;
+  }
+
+  .hero__actions .btn {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .hero__actions .btn--ghost {
+    justify-content: center;
+  }
+
+  .aio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aio__card--tall,
+  .aio__card--wide,
+  .aio__card--mid,
+  .aio__card--small {
+    grid-column: auto;
+    min-height: 340px;
+  }
+}
+
+/* ==========================================================================
+   Phase 10 — sections 5 à 10 de l'accueil
+   ========================================================================== */
+
+/* --- 5. À la une -------------------------------------------------------------- */
+
+.featured__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 260px;
+  gap: var(--s-4);
+}
+
+.featured__card--lead {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.featured__grid--1 .featured__card--lead {
+  grid-column: 1 / -1;
+}
+
+.featured__card .photo-card__img {
+  object-fit: cover;
+}
+
+/* --- 6. Carrousel 3D des coachs ------------------------------------------------ */
+
+.coaches3d {
+  overflow: hidden;
+}
+
+.carousel3d {
+  --card-w: 250px;
+  --card-h: 360px;
+  position: relative;
+  outline: none;
+}
+
+.carousel3d:focus-visible .carousel3d__stage {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 8px;
+  border-radius: var(--r-xl);
+}
+
+.carousel3d__stage {
+  position: relative;
+  height: calc(var(--card-h) + 80px);
+  perspective: 1600px;
+  perspective-origin: 50% 40%;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.carousel3d__stage.is-dragging {
+  cursor: grabbing;
+}
+
+.carousel3d__ring {
+  position: absolute;
+  left: 50%;
+  top: 40px;
+  width: var(--card-w);
+  height: var(--card-h);
+  margin-left: calc(var(--card-w) / -2);
+  transform-style: preserve-3d;
+}
+
+.carousel3d__item {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.carousel3d__item .coach-card {
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  box-shadow: var(--shadow-3);
+}
+
+.carousel3d__item.is-back {
+  pointer-events: none;
+}
+
+.carousel3d__hint {
+  margin-top: var(--s-2);
+  padding-inline: var(--gutter);
+  font-size: var(--fs-xs);
+  color: var(--c-text-3);
+  text-align: center;
+}
+
+/* Animations réduites : simple rangée qui défile au doigt. */
+.carousel3d.is-flat .carousel3d__stage {
+  height: auto;
+  perspective: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  cursor: auto;
+  padding: 0 var(--gutter) var(--s-3);
+}
+
+.carousel3d.is-flat .carousel3d__ring {
+  position: static;
+  display: flex;
+  gap: var(--s-4);
+  width: max-content;
+  height: auto;
+  margin: 0;
+  transform: none !important;
+}
+
+.carousel3d.is-flat .carousel3d__item {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  transform: none !important;
+  opacity: 1 !important;
+  scroll-snap-align: start;
+}
+
+/* --- 7. Espace événements ------------------------------------------------------- */
+
+.home-events__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+  align-items: stretch;
+}
+
+.home-events__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 380px;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c-brand) 30%, transparent), transparent 60%),
+    #0b0d0a;
+  color: #f4f6f2;
+}
+
+.home-events__ring {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 2px solid var(--c-brand);
+  opacity: 0;
+  animation: event-ring 3.6s var(--ease) infinite;
+}
+
+.home-events__ring--2 {
+  animation-delay: 1.2s;
+}
+
+.home-events__ring--3 {
+  animation-delay: 2.4s;
+}
+
+@keyframes event-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.home-events__count {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.home-events__count strong {
+  font-size: 5rem;
+  font-weight: 850;
+  font-stretch: var(--stretch-condensed);
+  line-height: 1;
+  color: var(--c-brand);
+}
+
+.home-events__count span {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+}
+
+.home-events__empty {
+  grid-column: span 3;
+  display: grid;
+  align-content: center;
+  gap: var(--s-2);
+  padding: var(--s-6);
+  border-radius: var(--r-xl);
+  border: 1px dashed var(--c-border-strong);
+}
+
+/* --- 8 et 9. Carrousels horizontaux ------------------------------------------------ */
+
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+
+.carousel-controls .icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.hcarousel {
+  --per-view: 3;
+  outline: none;
+}
+
+.hcarousel--4 {
+  --per-view: 4;
+}
+
+.hcarousel:focus-visible {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 6px;
+  border-radius: var(--r-xl);
+}
+
+.hcarousel__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--per-view) - 1) * var(--s-4)) / var(--per-view));
+  gap: var(--s-4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding-block: 6px 12px;
+}
+
+.hcarousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.hcarousel__item {
+  scroll-snap-align: start;
+  display: flex;
+}
+
+.hcarousel__item > * {
+  flex: 1;
+}
+
+/* --- 10. Carte Booster ------------------------------------------------------------- */
+
+.booster-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--s-6);
+  min-height: 520px;
+  padding: clamp(24px, 4vw, 56px);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  isolation: isolate;
+  background: #050505;
+  color: #f4f6f2;
+}
+
+.booster-card__video,
+.booster-motion {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.booster-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(5, 5, 5, 0.92) 0%, rgba(5, 5, 5, 0.55) 60%, rgba(5, 5, 5, 0.3) 100%);
+}
+
+.booster-motion {
+  background:
+    radial-gradient(circle at 80% 30%, rgba(184, 255, 79, 0.25), transparent 45%),
+    radial-gradient(circle at 20% 90%, rgba(47, 210, 122, 0.18), transparent 40%),
+    #050505;
+}
+
+.booster-motion__svg {
+  width: 100%;
+  height: 100%;
+}
+
+.booster-motion__lines path {
+  stroke-dasharray: 520 1400;
+  animation: booster-flow 5s linear infinite;
+}
+
+.booster-motion__lines path:nth-child(2) {
+  animation-duration: 6.5s;
+  animation-delay: -1s;
+}
+
+.booster-motion__lines path:nth-child(3) {
+  animation-duration: 8s;
+  animation-delay: -3s;
+}
+
+.booster-motion__lines path:nth-child(4) {
+  animation-duration: 7s;
+  animation-delay: -2s;
+}
+
+@keyframes booster-flow {
+  to {
+    stroke-dashoffset: -1920;
+  }
+}
+
+.booster-motion__bars rect {
+  opacity: 0.85;
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: booster-bar 2.8s var(--ease) infinite alternate;
+}
+
+.booster-motion__bars rect:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.booster-motion__bars rect:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+.booster-motion__bars rect:nth-child(4) {
+  animation-delay: 0.75s;
+}
+
+@keyframes booster-bar {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.booster-card__body {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+}
+
+.booster-card__title {
+  max-width: 14ch;
+  font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+}
+
+.booster-card__text {
+  max-width: 52ch;
+  color: rgba(244, 246, 242, 0.8);
+}
+
+.booster-card__perks {
+  display: grid;
+  gap: 6px;
+  font-size: var(--fs-sm);
+}
+
+.booster-card__perks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.booster-card__perks .icon {
+  color: var(--c-brand);
+}
+
+.booster-card__pay {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
+  background: rgba(244, 246, 242, 0.08);
+  border: 1px solid rgba(244, 246, 242, 0.16);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.booster-card__price {
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.booster-card__price strong {
+  font-size: 3.4rem;
+  font-weight: 850;
+  font-stretch: var(--stretch-condensed);
+  line-height: 1;
+  color: var(--c-brand);
+}
+
+.booster-card__price span {
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.booster-card__note {
+  font-size: var(--fs-xs);
+  opacity: 0.7;
+}
+
+.pay-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pay-chip {
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+}
+
+.pay-chip--mtn {
+  background: #ffcb05;
+  color: #1a1a1a;
+}
+
+.pay-chip--orange {
+  background: #ff7900;
+  color: #fff;
+}
+
+.pay-chip--card {
+  background: rgba(244, 246, 242, 0.16);
+  color: #f4f6f2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-events__ring,
+  .booster-motion__lines path,
+  .booster-motion__bars rect {
+    animation: none;
+  }
+
+  .booster-card__video {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .hcarousel--4 {
+    --per-view: 3;
+  }
+
+  .home-events__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-events__stage {
+    min-height: 260px;
+  }
+
+  .home-events__empty {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 860px) {
+  .featured__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 220px;
+  }
+
+  .booster-card {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .hcarousel,
+  .hcarousel--4 {
+    --per-view: 2;
+  }
+}
+
+@media (max-width: 560px) {
+  .featured__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .featured__card--lead {
+    grid-column: auto;
+    grid-row: span 1;
+  }
+
+  .carousel3d {
+    --card-w: 210px;
+    --card-h: 300px;
+  }
+
+  .hcarousel,
+  .hcarousel--4 {
+    --per-view: 1.2;
+  }
+
+  .home-events__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carousel-controls .icon-btn {
+    display: none;
+  }
+}

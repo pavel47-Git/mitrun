@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Design system · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/design.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Développement uniquement</span>
+      <h1 class="h1 section-head__title">Design <span class="outline-text">system</span></h1>
+    </div>
+    <button class="btn btn--soft" type="button" data-theme-toggle>{% icon "moon" 18 %} Changer de thème</button>
+  </header>
+
+  <section class="ds-section" aria-labelledby="ds-colors">
+    <span class="eyebrow">01 / Couleurs</span>
+    <h2 class="h3" id="ds-colors">Jetons de couleur</h2>
+    <div class="ds-swatches">
+      {% for name, token, css_class in swatches %}
+        <div class="swatch">
+          <div class="swatch__chip {{ css_class }}"></div>
+          <span class="swatch__name">{{ name }}</span>
+          <span class="swatch__token">{{ token }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="ds-section" aria-labelledby="ds-type">
+    <span class="eyebrow">02 / Typographie</span>
+    <h2 class="h3" id="ds-type">Archivo, largeur variable</h2>
+    <div class="ds-type">
+      <p class="display">Creative sport ecosystem<span class="hero__dot">.</span></p>
+      <p class="h1">Titre de section serré</p>
+      <p class="h2">Titre secondaire</p>
+      <p class="h3">Sous-titre</p>
+      <p class="h4">Titre de carte</p>
+      <p class="lead">Texte d'introduction : MITRUN réunit les sportifs, les coachs, les espaces sportifs, les vendeurs et les organisateurs.</p>
+      <p>Texte courant. Tous les montants s'affichent en {{ 12500|xaf }} ; les petites étiquettes utilisent des crochets.</p>
+      <p class="cluster"><span class="eyebrow">Mon style</span><span class="eyebrow eyebrow--muted">Inked precision, 2026</span></p>
+    </div>
+  </section>
+
+  <section class="ds-section" aria-labelledby="ds-buttons">
+    <span class="eyebrow">03 / Boutons</span>
+    <h2 class="h3" id="ds-buttons">Boutons en pilule</h2>
+    <div class="ds-row">
+      <button class="btn btn--primary" type="button">Réserver <span class="btn__arrow">{% icon "arrow-up-right" 16 %}</span></button>
+      <button class="btn btn--dark" type="button">Acheter</button>
+      <button class="btn btn--ghost" type="button">Découvrir</button>
+      <button class="btn btn--soft" type="button">Annuler</button>
+      <button class="btn btn--danger" type="button">Supprimer</button>
+      <button class="btn btn--primary is-loading" type="button">Envoi</button>
+      <button class="btn btn--primary btn--sm" type="button">Petit</button>
+      <button class="btn btn--primary btn--lg" type="button">Grand bouton</button>
+    </div>
+    <div class="ds-row">
+      <button class="icon-btn" type="button" aria-label="Rechercher">{% icon "search" %}</button>
+      <button class="icon-btn icon-btn--outline" type="button" aria-label="Notifications">{% icon "bell" %}</button>
+      <button class="icon-btn icon-btn--brand" type="button" aria-label="Ajouter">{% icon "plus" %}</button>
+    </div>
+  </section>
+
+  <section class="ds-section" aria-labelledby="ds-cards">
+    <span class="eyebrow">04 / Cartes</span>
+    <h2 class="h3" id="ds-cards">Cartes et mosaïque</h2>
+    <div class="bento ds-bento">
+      <a class="card span-4" href="#ds-cards">
+        <div class="card__top">
+          <span class="card__label"><span class="card__label-icon">{% icon "users" 16 %}</span> Carte surface</span>
+          <span class="corner">{% icon "arrow-up-right" 18 %}</span>
+        </div>
+        <div class="card__bottom">
+          <p class="card__title">Toute la carte est cliquable</p>
+          <p class="card__text">Arrondi de 32 px, bordure fine, flèche en coin qui pivote au survol.</p>
+        </div>
+      </a>
+      <div class="card card--brand stat-card span-4">
+        <div class="card__top"><span class="index">02 /</span><span class="corner">{% icon "arrow-up-right" 18 %}</span></div>
+        <div>
+          <span class="stat__value" data-count-to="1500" data-count-suffix="+">1500+</span>
+          <span class="stat__label">exemple de chiffre clé sur carte verte</span>
+        </div>
+      </div>
+      <div class="card card--invert stat-card span-4">
+        <div class="card__top"><span class="index">03 /</span></div>
+        <div>
+          <span class="stat__value">5 %</span>
+          <span class="stat__label">carte inversée pour les temps forts</span>
+        </div>
+      </div>
+      <article class="photo-card is-link span-6 on-media">
+        <img class="photo-card__img photo-mono" src="{% static 'img/photos/footballeur.jpg' %}" alt="Un footballeur contrôle le ballon" loading="lazy">
+        <div class="card__top">
+          <span class="badge badge--verified">{% icon "verified" 14 %} Vérifié</span>
+          <span class="corner">{% icon "arrow-up-right" 18 %}</span>
+        </div>
+        <div>
+          <h3 class="photo-card__title"><a class="card__link" href="#ds-cards">Carte photo</a></h3>
+          <p class="photo-card__text">Football · Douala · 6 ans d'expérience</p>
+        </div>
+      </article>
+      <div class="card card--flat span-6">
+        <span class="eyebrow">Badges et pastilles</span>
+        <div class="ds-row">
+          <span class="badge badge--verified">{% icon "verified" 14 %} Vérifié</span>
+          <span class="badge badge--boost">{% icon "bolt" 14 %} Boosté</span>
+          <span class="badge badge--sponsored">Sponsorisé</span>
+          <span class="badge badge--booked">Réservé</span>
+          <span class="badge badge--danger">Rupture de stock</span>
+          <span class="badge badge--neutral">Brouillon</span>
+        </div>
+        <div class="ds-row">
+          <span class="pill">{% include "partials/_logo_mark.html" %} Next-gen sport ecosystem</span>
+          <span class="chip is-active">Pour toi</span>
+          <span class="chip">Récent</span>
+          <span class="chip">Abonnements</span>
+        </div>
+        <div class="ds-row">
+          <span class="avatar">A</span>
+          <span class="avatar avatar--ring">M</span>
+          <span class="avatar avatar--lg">P</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section" aria-labelledby="ds-forms">
+    <span class="eyebrow">05 / Formulaires</span>
+    <h2 class="h3" id="ds-forms">Champs, listes déroulantes, champ piège</h2>
+    <form class="form ds-form" method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/_form_errors.html" %}
+      {% honeypot form %}
+      <div class="form__row">
+        {% field form.name %}
+        {% field form.email %}
+      </div>
+      <div class="form__row">
+        {% field form.sport %}
+        {% field form.city %}
+      </div>
+      {% field form.message %}
+      {% field form.accept %}
+      <div class="cluster">
+        <button class="btn btn--primary" type="submit">Envoyer la démonstration</button>
+        <button class="btn btn--soft" type="reset">Réinitialiser</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="ds-section" aria-labelledby="ds-feedback">
+    <span class="eyebrow">06 / Retours</span>
+    <h2 class="h3" id="ds-feedback">Toasts et fenêtres</h2>
+    <div class="ds-row">
+      <button class="btn btn--soft" type="button" data-toast-message="Réservation confirmée." data-toast-level="success">Toast succès</button>
+      <button class="btn btn--soft" type="button" data-toast-message="Paiement échoué : réessayez." data-toast-level="error">Toast erreur</button>
+      <button class="btn btn--soft" type="button" data-toast-message="Votre story expire dans 2 heures." data-toast-level="warning">Toast avertissement</button>
+      <button class="btn btn--soft" type="button" data-toast-message="Nouveau message de votre coach." data-toast-level="info">Toast info</button>
+    </div>
+    <div class="ds-row">
+      <button class="btn btn--ghost" type="button" data-modal-open="#demo-modal">Fenêtre simple</button>
+      <button class="btn btn--primary" type="button" data-modal-open="#demo-split">Fenêtre d'authentification</button>
+    </div>
+  </section>
+
+  <section class="ds-section" aria-labelledby="ds-empty">
+    <span class="eyebrow">07 / État vide</span>
+    <h2 class="h3" id="ds-empty">Aucun résultat</h2>
+    <div class="empty-state">
+      {% icon "search" 32 %}
+      <p class="h4">Rien pour l'instant</p>
+      <p>Les contenus apparaîtront ici dès qu'ils seront publiés.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block modals %}
+<dialog class="modal" id="demo-modal" aria-labelledby="demo-modal-title">
+  <div class="modal__panel">
+    <div class="modal__header">
+      <h2 class="modal__title" id="demo-modal-title">Supprimer la story ?</h2>
+      <button class="icon-btn" type="button" data-modal-close aria-label="Fermer">{% icon "close" %}</button>
+    </div>
+    <div class="modal__body">
+      <p class="muted">Cette action est définitive. Les vues et réactions associées seront aussi supprimées.</p>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn--soft" type="button" data-modal-close>Annuler</button>
+      <button class="btn btn--danger" type="button" data-modal-close data-toast-message="Story supprimée." data-toast-level="success">Supprimer</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="modal modal--split" id="demo-split" aria-labelledby="demo-split-title">
+  <div class="modal__panel">
+    <div class="modal__visual on-media">
+      <img class="modal__visual-img photo-mono" src="{% static 'img/photos/auth.jpg' %}" alt="" loading="lazy">
+      {% include "partials/_logo_mark.html" %}
+      <div>
+        <p class="modal__slogan">Ton sport.<br><span class="accent">Ta tribu.</span></p>
+        <p class="muted">Coachs, espaces, boutique et communautés au même endroit.</p>
+      </div>
+    </div>
+    <div class="modal__content">
+      <div class="modal__header">
+        <div>
+          <span class="eyebrow">Aperçu</span>
+          <h2 class="modal__title" id="demo-split-title">Connexion</h2>
+        </div>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Fermer">{% icon "close" %}</button>
+      </div>
+      <div class="modal__body">
+        <div class="form">
+          <div class="field">
+            <label class="field__label" for="demo-login">Pseudo ou e-mail</label>
+            <input id="demo-login" type="text" autocomplete="off" placeholder="ex. arsene237">
+          </div>
+          <div class="field">
+            <label class="field__label" for="demo-password">Mot de passe</label>
+            <input id="demo-password" type="password" autocomplete="off" placeholder="8 caractères minimum">
+          </div>
+          <button class="btn btn--primary btn--block" type="button" data-modal-close data-toast-message="Aperçu uniquement : la connexion arrive à la phase 1." data-toast-level="info">Se connecter</button>
+          <p class="muted">Pas encore membre ? L'inscription est gratuite pour les sportifs.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+{% endblock %}

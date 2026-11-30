@@ -1,0 +1,14 @@
+{% load mitrun_tags %}
+{% optional_url "marketplace:cart_preview" as cart_preview_url %}
+{% if user.is_authenticated and cart_preview_url %}
+{# Aperçu latéral du panier : s'ouvre depuis l'icône panier de l'en-tête ; la page complète s'ouvre par « Voir tout le panier ». #}
+<dialog class="cart-drawer" id="cart-drawer" aria-labelledby="cart-drawer-title" data-cart-drawer data-preview-url="{{ cart_preview_url }}">
+  <header class="cart-drawer__head">
+    <h2 class="h4" id="cart-drawer-title">{% icon "cart" 20 %} Ton panier</h2>
+    <button class="icon-btn" type="button" aria-label="Fermer le panier" data-modal-close>{% icon "close" 18 %}</button>
+  </header>
+  <div class="cart-drawer__content" data-cart-drawer-content>
+    <div class="modal__loading"><span class="spinner" role="status" aria-label="Chargement"></span></div>
+  </div>
+</dialog>
+{% endif %}

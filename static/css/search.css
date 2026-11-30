@@ -1,0 +1,131 @@
+/* ==========================================================================
+   MITRUN — recherche globale
+   ========================================================================== */
+
+.search-page {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 8px 8px 8px 24px;
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border-strong);
+  box-shadow: var(--shadow-2);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.search-box:focus-within {
+  border-color: var(--c-brand);
+  box-shadow: 0 0 0 4px var(--c-brand-soft), var(--shadow-2);
+}
+
+.search-box > .icon {
+  flex: none;
+  color: var(--c-brand-text);
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  border: 0;
+  background: transparent;
+  color: var(--c-text);
+  font: inherit;
+  font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+  font-weight: 600;
+}
+
+.search-box input:focus {
+  outline: none;
+}
+
+.search-box input::-webkit-search-cancel-button {
+  filter: grayscale(1);
+}
+
+.search-hint {
+  font-size: var(--fs-sm);
+  color: var(--c-text-3);
+}
+
+.search-results {
+  display: grid;
+  gap: var(--s-7);
+  min-height: 240px;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.search-results.is-loading {
+  opacity: 0.5;
+}
+
+.search-total {
+  font-size: var(--fs-lg);
+}
+
+.search-jump {
+  position: sticky;
+  top: calc(var(--header-h) + 18px);
+  z-index: 3;
+  padding: 8px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--c-bg) 85%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.search-jump__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 6px;
+  border-radius: var(--r-pill);
+  background: var(--c-brand);
+  color: var(--c-brand-ink);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.search-section {
+  display: grid;
+  gap: var(--s-4);
+  scroll-margin-top: calc(var(--header-h) + 90px);
+}
+
+.search-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.search-posts {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 720px;
+}
+
+.search-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  padding: var(--s-9) var(--s-5);
+  border-radius: var(--r-xl);
+  border: 1px dashed var(--c-border-strong);
+  text-align: center;
+}
+
+.search-empty > .icon {
+  color: var(--c-brand-text);
+}
+
+.search-suggest {
+  justify-content: center;
+}

@@ -1,0 +1,31 @@
+{% load static mitrun_tags %}
+{% comment %}
+CARTE COACH (6.1) : bannière en fond, ombre intérieure en bas, encoche verte venant du bord gauche
+qui se termine en anneau autour de la photo de profil, texte blanc lisible, badge Vérifié, aucun prix.
+{% endcomment %}
+{% with member=coach.user %}
+<article class="coach-card is-link on-media">
+  {% if member.profile.banner %}
+    <img class="coach-card__bg" src="{{ member.profile.banner.url }}" alt="" loading="lazy" decoding="async">
+  {% else %}
+    <img class="coach-card__bg photo-mono" src="{% static 'img/photos/coach.jpg' %}" alt="" loading="lazy" decoding="async">
+  {% endif %}
+  <div class="coach-card__inner">
+    <div class="coach-card__top">
+      {% if coach.is_verified %}<span class="badge badge--verified">{% icon "verified" 14 %} Vérifié</span>{% endif %}
+      {% if coach.is_boosted %}<span class="badge badge--sponsored coach-card__sponsored">Sponsorisé</span>{% endif %}
+      <span class="corner" aria-hidden="true">{% icon "arrow-up-right" 18 %}</span>
+    </div>
+    <div class="coach-card__notch" aria-hidden="true">
+      {% include "partials/_avatar.html" with person=member avatar_class="coach-card__avatar" %}
+    </div>
+    <div class="coach-card__text">
+      <h3 class="coach-card__name"><a class="coach-card__link" href="{% url 'profiles:detail' member.username %}">{{ member.display_name }}</a></h3>
+      <p class="coach-card__meta">{{ coach.get_discipline_display }}{% if coach.zone or coach.city %} · {{ coach.zone|default:coach.city }}{% endif %}</p>
+      <p class="coach-card__meta">{% if coach.experience_years %}{{ coach.experience_years }} an{{ coach.experience_years|pluralize }} d'expérience{% else %}Nouveau coach{% endif %}</p>
+    </div>
+  </div>
+  {# Toute la carte est cliquable ; le nom reste le lien accessible au clavier et aux lecteurs d'écran. #}
+  <a class="coach-card__hit" href="{% url 'profiles:detail' member.username %}" tabindex="-1" aria-hidden="true"></a>
+</article>
+{% endwith %}

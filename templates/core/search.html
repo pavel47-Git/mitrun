@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{% if query %}« {{ query }} » · {% endif %}Recherche · MITRUN{% endblock %}
+{% block meta_description %}Cherche en une fois les coachs, espaces, produits, forfaits, communautés, événements, membres et publications de MITRUN.{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/places.css' %}">
+  <link rel="stylesheet" href="{% static 'css/marketplace.css' %}">
+  <link rel="stylesheet" href="{% static 'css/offers.css' %}">
+  <link rel="stylesheet" href="{% static 'css/community.css' %}">
+  <link rel="stylesheet" href="{% static 'css/events.css' %}">
+  <link rel="stylesheet" href="{% static 'css/social.css' %}">
+  <link rel="stylesheet" href="{% static 'css/search.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container section search-page">
+  <form class="search-box" method="get" action="{% url 'core:search' %}" role="search" data-live-search data-fragment-url="{% url 'core:search' %}">
+    <label class="visually-hidden" for="search-q">Rechercher sur MITRUN</label>
+    {% icon "search" 26 %}
+    <input id="search-q" type="search" name="q" value="{{ query }}" placeholder="Coach de boxe, terrain à Douala, chaussures 42…" autocomplete="off" autofocus maxlength="120">
+    <button class="btn btn--primary" type="submit">Rechercher</button>
+  </form>
+  <p class="search-hint">Coachs, espaces, produits, forfaits, communautés, événements, membres et publications. Plusieurs mots possibles : <em>foot douala</em>.</p>
+
+  <div class="search-results" data-search-results aria-live="polite">
+    {% include "core/_search_results.html" %}
+  </div>
+</div>
+{% endblock %}
+
+{% block modals %}{% include "posts/_story_viewer.html" %}{% endblock %}

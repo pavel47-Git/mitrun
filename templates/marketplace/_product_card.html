@@ -1,0 +1,33 @@
+{% load mitrun_tags %}
+{# Carte produit : les photos défilent après 1/3 s de survol ; « Acheter » et icône panier. Paramètre : product. #}
+<article class="product-card is-link{% if not product.in_stock %} is-out{% endif %}">
+  <div class="product-card__media" data-photos="{{ product.photo.url }}{% for image in product.images.all %}|{{ image.image.url }}{% endfor %}">
+    <img class="product-card__img" src="{{ product.photo.url }}" alt="{{ product.name }}" loading="lazy" decoding="async" width="600" height="600">
+    <span class="glass-chip product-card__condition">{{ product.get_condition_display }}</span>
+    {% if product.is_boosted %}<span class="badge product-card__sponsored">Sponsorisé</span>{% endif %}
+    {% if not product.in_stock %}<span class="product-card__out">Rupture de stock</span>{% endif %}
+    {% if product.images.all %}<span class="product-card__dots" aria-hidden="true"><span class="is-on"></span>{% for image in product.images.all|slice:":5" %}<span></span>{% endfor %}</span>{% endif %}
+  </div>
+  <div class="product-card__body">
+    <p class="product-card__category">{{ product.category_label }}</p>
+    <h3 class="product-card__name"><a class="card__link" href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+    <p class="product-card__shop">{% icon "store" 14 %} {{ product.shop.name }} · {{ product.shop.city }}</p>
+    <div class="product-card__foot">
+      <p class="product-card__price"><strong>{{ product.price|amount }}</strong> <span>XAF</span></p>
+      {% if user.is_authenticated and user.pk == product.shop.owner_id %}
+        <a class="btn btn--soft btn--sm product-card__action" href="{% url 'marketplace:product_edit' product.pk %}">Modifier</a>
+      {% elif product.in_stock %}
+        <div class="product-card__actions">
+          <form method="post" action="{% url 'marketplace:cart_add' product.pk %}" data-cart-add>
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1">
+            <button class="icon-btn product-card__cart" type="submit" aria-label="Ajouter « {{ product.name }} » au panier" title="Ajouter au panier" data-requires-auth>{% icon "cart" 18 %}</button>
+          </form>
+          <a class="btn btn--primary btn--sm product-card__action" href="{% url 'marketplace:checkout' %}?produit={{ product.pk }}&amp;quantite=1" data-requires-auth>Acheter</a>
+        </div>
+      {% else %}
+        <span class="btn btn--soft btn--sm product-card__action" aria-disabled="true">Indisponible</span>
+      {% endif %}
+    </div>
+  </div>
+</article>

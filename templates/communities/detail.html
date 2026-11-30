@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{{ community.name }} · Communauté {{ community.get_sport_display }} · MITRUN{% endblock %}
+{% block meta_description %}{{ community.description|truncatechars:160 }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section community">
+  <section class="community-hero on-media" aria-labelledby="community-title">
+    {% if community.banner %}
+      <img class="community-hero__banner" src="{{ community.banner.url }}" alt="" decoding="async">
+    {% else %}
+      <img class="community-hero__banner photo-mono" src="{{ community.photo.url }}" alt="" decoding="async">
+    {% endif %}
+    <div class="community-hero__body">
+      <img class="community-hero__photo" src="{{ community.photo.url }}" alt="Photo de {{ community.name }}" width="132" height="132">
+      <div class="community-hero__id">
+        <div class="cluster">
+          <span class="glass-chip">{{ community.get_sport_display }}</span>
+          <span class="glass-chip">{% if community.is_private %}{% icon "shield" 14 %} Privée{% else %}Publique{% endif %}</span>
+        </div>
+        <h1 class="display community-hero__title" id="community-title">{{ community.name }}</h1>
+        <p class="community-hero__meta">{{ community.member_count }} membre{{ community.member_count|pluralize }} · créée par <a href="{% url 'profiles:detail' community.creator.username %}">{{ community.creator.display_name }}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="community__layout">
+    <div class="community__main">
+      <section class="card card--surface" aria-labelledby="about-title">
+        <h2 class="card__title" id="about-title">À propos</h2>
+        <p class="community__description">{{ community.description|linebreaksbr }}</p>
+      </section>
+
+      <section class="card card--surface" aria-labelledby="members-title">
+        <div class="card__top">
+          <h2 class="card__title" id="members-title">{% icon "users" 20 %} Membres</h2>
+          {% if membership and membership.can_manage %}
+            <a class="btn btn--soft btn--sm" href="{% url 'communities:manage' community.slug %}">Gérer{% if pending_count %} · {{ pending_count }} demande{{ pending_count|pluralize }}{% endif %}</a>
+          {% endif %}
+        </div>
+        <ul class="member-chips" role="list">
+          {% for item in members_preview %}
+            <li>
+              <a class="member-chip" href="{% url 'profiles:detail' item.user.username %}">
+                {% include "partials/_avatar.html" with person=item.user avatar_class="avatar--lg" %}
+                <span class="member-chip__name">{{ item.user.display_name|truncatechars:14 }}</span>
+                {% if item.role != "member" %}<span class="member-chip__role">{{ item.get_role_display }}</span>{% endif %}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    </div>
+
+    <aside class="community__aside">
+      <div class="card {% if membership and membership.is_active %}card--brand{% else %}card--invert{% endif %} join-card">
+        {% if membership and membership.is_active %}
+          <span class="index">Tu es {{ membership.get_role_display|lower }}</span>
+          <p class="card__title">La discussion du groupe</p>
+          <p class="join-card__text">Organisez vos sorties, partagez photos, vocaux et documents.</p>
+          <a class="btn btn--ink btn--block btn--arrow" href="{% url 'communities:chat' community.slug %}">Ouvrir le chat <span class="btn__arrow">{% icon "message" 16 %}</span></a>
+          {% if membership.can_manage %}
+            <a class="btn btn--soft btn--block" href="{% url 'communities:edit' community.slug %}">{% icon "edit" 16 %} Modifier la communauté</a>
+          {% endif %}
+          {% if membership.role != "owner" %}
+            <form method="post" action="{% url 'communities:leave' community.slug %}">
+              {% csrf_token %}
+              <button class="btn btn--ghost btn--sm btn--block" type="submit">Quitter la communauté</button>
+            </form>
+          {% endif %}
+        {% elif membership %}
+          <span class="index">Demande envoyée</span>
+          <p class="card__title">En attente de validation</p>
+          <p class="join-card__text">Un modérateur va examiner ta demande. Tu seras notifié.</p>
+          <form method="post" action="{% url 'communities:leave' community.slug %}">
+            {% csrf_token %}
+            <button class="btn btn--soft btn--block" type="submit">Annuler ma demande</button>
+          </form>
+        {% else %}
+          <span class="index">{% if community.is_private %}Communauté privée{% else %}Ouverte à tous{% endif %}</span>
+          <p class="card__title">{% if community.is_private %}Demande à rejoindre{% else %}Rejoins le groupe{% endif %}</p>
+          <p class="join-card__text">{% if community.is_private %}Les modérateurs valident chaque nouveau membre.{% else %}Un clic, et la discussion du groupe t'est ouverte.{% endif %}</p>
+          <form method="post" action="{% url 'communities:join' community.slug %}">
+            {% csrf_token %}
+            <button class="btn btn--primary btn--block btn--arrow" type="submit" data-requires-auth>{% if community.is_private %}Envoyer ma demande{% else %}Rejoindre{% endif %} <span class="btn__arrow">{% icon "plus" 16 %}</span></button>
+          </form>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

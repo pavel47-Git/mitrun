@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Paiement {{ payment.reference }} · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/finance.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section pay">
+  {% include "payments/_summary.html" with step=1 %}
+
+  <section class="card card--surface pay-panel" aria-labelledby="pay-title">
+    {% if payment.status == "failed" or payment.status == "cancelled" %}
+      <div class="pay-state">
+        <span class="pay-state__icon pay-state__icon--danger">{% icon "alert" 28 %}</span>
+        <h1 class="h2" id="pay-title">{% if payment.status == "failed" %}Le paiement a échoué{% else %}Paiement annulé{% endif %}</h1>
+        <p class="lead">Aucun montant n'a été débité. Tu peux relancer le paiement avec le même récapitulatif.</p>
+        <form method="post" action="{% url 'payments:retry' payment.reference %}" class="cluster">
+          {% csrf_token %}
+          <button class="btn btn--primary btn--lg btn--arrow" type="submit">Réessayer <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></button>
+          <a class="btn btn--soft btn--lg" href="{{ payment.return_url|default:'/mon-espace/' }}">Revenir</a>
+        </form>
+      </div>
+    {% elif payment.status == "refunded" %}
+      <div class="pay-state">
+        <span class="pay-state__icon">{% icon "info" 28 %}</span>
+        <h1 class="h2" id="pay-title">Paiement remboursé</h1>
+        <p class="lead">{{ payment.refund_reason|default:"Ce paiement a été remboursé." }}</p>
+      </div>
+    {% elif not simulation %}
+      <div class="pay-state">
+        <span class="pay-state__icon">{% icon "info" 28 %}</span>
+        <h1 class="h2" id="pay-title">Paiement en ligne indisponible</h1>
+        <p class="lead">Dans cette version, les paiements sont simulés et ne sont actifs qu'en mode développement. Aucun débit réel n'est possible.</p>
+      </div>
+    {% else %}
+      <header class="pay-panel__head">
+        <span class="index">01 /</span>
+        <h1 class="h2" id="pay-title">Choisis ton moyen de paiement</h1>
+      </header>
+
+      <form class="form" method="post" novalidate data-pay-form>
+        {% csrf_token %}
+        {% include "partials/_form_errors.html" %}
+        <div class="choice-grid choice-grid--methods" role="radiogroup" aria-label="Moyen de paiement">
+          {% for card in form.method_cards %}
+            <label class="choice-card method-card method-card--{{ card.tone }}" for="{{ card.id }}">
+              <input type="radio" name="{{ form.method.html_name }}" value="{{ card.value }}" id="{{ card.id }}"{% if card.checked %} checked{% endif %}>
+              <span class="choice-card__icon method-card__logo" aria-hidden="true">{% if card.tone == "card" %}{% icon "grid" 22 %}{% else %}{% icon "phone" 22 %}{% endif %}</span>
+              <span class="choice-card__title">{{ card.title }}</span>
+              <span class="choice-card__text">{{ card.text }}</span>
+              <span class="choice-card__check" aria-hidden="true">{% icon "check" 14 %}</span>
+            </label>
+          {% endfor %}
+        </div>
+        {% if form.method.errors %}<ul class="field__errors" role="alert">{% for error in form.method.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+
+        <div data-for-method="mtn orange">
+          {% field form.phone %}
+        </div>
+        <p class="pay-note" data-for-method="card">{% icon "info" 16 %} Simulation : aucune donnée de carte n'est demandée ni enregistrée.</p>
+
+        <button class="btn btn--primary btn--lg btn--block btn--arrow" type="submit">
+          Continuer vers le paiement sécurisé <span class="btn__arrow">{% icon "arrow-right" 18 %}</span>
+        </button>
+        <p class="pay-note">{% icon "shield" 16 %} Paiement simulé pour la démonstration : aucun argent réel n'est débité.</p>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

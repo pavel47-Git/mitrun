@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Booster et badge Vérifié · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/finance.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Espace pro</span>
+      <h1 class="h1 section-head__title">Booster &amp; Vérifié</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Deux options mensuelles pour gagner en visibilité et en confiance. Paiement simulé, reçu immédiat.</p>
+    </div>
+  </header>
+
+  <div class="options">
+    {# Booster #}
+    <section class="option-card option-card--booster" aria-labelledby="booster-title">
+      <div class="option-card__top">
+        <span class="option-card__icon">{% icon "bolt" 26 %}</span>
+        {% if is_boosted %}<span class="badge badge--boost">Actif</span>{% elif boost_end %}<span class="badge badge--neutral">Programmé</span>{% endif %}
+      </div>
+      <h2 class="h2" id="booster-title">Booster</h2>
+      <p class="option-card__price">{{ platform.booster_price|xaf }} <span>/ {{ platform.month_days }} jours</span></p>
+      <ul class="option-card__list" role="list">
+        <li>{% icon "check" 16 %} Tes offres marquées « Sponsorisé »</li>
+        <li>{% icon "check" 16 %} En tête du fil, de l'accueil et des recherches</li>
+        <li>{% icon "check" 16 %} Activé dès le paiement, cumulable</li>
+      </ul>
+      {% if boost_end %}
+        <p class="option-card__status">{% icon "calendar" 16 %} Booster actif jusqu'au <strong>{{ boost_end|date:"d/m/Y" }}</strong>. Un nouvel achat s'ajoute à la suite.</p>
+      {% endif %}
+      <form method="post" action="{% url 'finance:booster_buy' %}">
+        {% csrf_token %}
+        <button class="btn btn--ink btn--lg btn--block btn--arrow" type="submit">{% if boost_end %}Prolonger de {{ platform.month_days }} jours{% else %}Activer le Booster{% endif %} <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></button>
+      </form>
+    </section>
+
+    {# Badge Vérifié #}
+    <section class="option-card option-card--verified" aria-labelledby="verified-title">
+      <div class="option-card__top">
+        <span class="option-card__icon">{% icon "verified" 26 %}</span>
+        {% if is_verified %}<span class="badge badge--verified">Vérifié</span>{% elif open_request.status == "pending" %}<span class="badge badge--booked">En vérification</span>{% endif %}
+      </div>
+      <h2 class="h2" id="verified-title">Badge Vérifié</h2>
+      <p class="option-card__price">{{ platform.verified_price|xaf }} <span>/ {{ platform.month_days }} jours</span></p>
+      <ul class="option-card__list" role="list">
+        <li>{% icon "check" 16 %} Badge « Vérifié » sur ton profil et tes cartes</li>
+        <li>{% icon "check" 16 %} Contrôlé à la main par l'équipe MITRUN</li>
+        <li>{% icon "check" 16 %} Remboursé si la demande est refusée</li>
+      </ul>
+
+      {% if open_request.status == "pending" %}
+        <p class="option-card__status">{% icon "info" 16 %} Paiement reçu le {{ open_request.paid_at|date:"d/m/Y" }}. L'équipe vérifie ton profil : tu seras notifié.</p>
+      {% else %}
+        {% if verified_until %}
+          <p class="option-card__status">{% icon "calendar" 16 %} Badge actif jusqu'au <strong>{{ verified_until|date:"d/m/Y" }}</strong>.</p>
+        {% elif last_request.status == "rejected" %}
+          <p class="option-card__status option-card__status--danger">{% icon "alert" 16 %} Dernière demande refusée et remboursée : {{ last_request.decision_message }}</p>
+        {% endif %}
+        <form method="post" action="{% url 'finance:verification_request' %}">
+          {% csrf_token %}
+          <button class="btn btn--primary btn--lg btn--block btn--arrow" type="submit">
+            {% if open_request.status == "awaiting_payment" %}Reprendre le paiement{% elif verified_until %}Renouveler mon badge{% else %}Demander le badge Vérifié{% endif %}
+            <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span>
+          </button>
+        </form>
+      {% endif %}
+    </section>
+  </div>
+
+  {% if boosts %}
+    <section class="option-history" aria-labelledby="history-title">
+      <h2 class="h3" id="history-title">Historique du Booster</h2>
+      <ul class="receipt-list" role="list">
+        {% for boost in boosts %}
+          <li class="receipt-row">
+            <span class="receipt-row__icon">{% icon "bolt" 20 %}</span>
+            <span class="receipt-row__main">
+              <span class="receipt-row__title">Du {{ boost.starts_at|date:"d/m/Y" }} au {{ boost.ends_at|date:"d/m/Y" }}</span>
+              <span class="receipt-row__meta">Paiement {{ boost.payment.reference }}</span>
+            </span>
+            <span class="receipt-row__amount">{{ boost.payment.amount|xaf }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

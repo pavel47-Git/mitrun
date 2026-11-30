@@ -1,0 +1,9 @@
+{% load mitrun_tags %}
+<section class="container section error-page">
+  <p class="error-page__code" aria-hidden="true">{{ code }}</p>
+  <h1 class="h2">{{ title }}</h1>
+  <p class="lead">{{ text }}</p>
+  <div class="cluster">
+    <a class="btn btn--primary" href="{% url 'core:home' %}">Retour à l'accueil <span class="btn__arrow">{% icon "arrow-up-right" 16 %}</span></a>
+  </div>
+</section>

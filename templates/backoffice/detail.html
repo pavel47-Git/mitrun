@@ -1,0 +1,73 @@
+{% extends "backoffice/base.html" %}
+{% load mitrun_tags %}
+
+{% block bo_title %}{{ title|truncatechars:60 }} · {{ section.label }}{% endblock %}
+
+{% block bo_content %}
+<header class="bo-head">
+  <div>
+    <a class="eyebrow bo-back" href="{% url 'backoffice:list' section.key %}">{% icon "arrow-left" 14 %} {{ section.label }}</a>
+    <h1 class="bo-head__title bo-head__title--item">{{ title }}</h1>
+    <p class="muted">{{ section.singular|capfirst }} n° {{ obj.pk }}</p>
+  </div>
+  <div class="cluster">
+    {% if public_url %}<a class="btn btn--soft" href="{{ public_url }}" target="_blank" rel="noopener">{% icon "eye" 18 %} Voir sur le site</a>{% endif %}
+    {% if section.can_edit %}<a class="btn btn--primary" href="{% url 'backoffice:edit' section.key obj.pk %}">{% icon "edit" 18 %} Modifier</a>{% endif %}
+    {% if section.can_delete %}<a class="btn btn--ghost bo-danger" href="{% url 'backoffice:delete' section.key obj.pk %}" data-modal-url="{% url 'backoffice:delete' section.key obj.pk %}">{% icon "trash" 18 %} Supprimer</a>{% endif %}
+    {% if section.readonly %}<span class="badge badge--neutral">{% icon "lock" 14 %} Lecture seule</span>{% endif %}
+  </div>
+</header>
+
+<div class="bo-detail">
+  <section class="card card--surface" aria-labelledby="facts-title">
+    <h2 class="card__title" id="facts-title">Fiche</h2>
+    <dl class="bo-facts">
+      {% for row in rows %}
+        <div class="bo-facts__row{% if row.wide %} is-wide{% endif %}">
+          <dt>{{ row.label }}</dt>
+          <dd>{{ row.value }}</dd>
+        </div>
+      {% endfor %}
+    </dl>
+  </section>
+
+  <aside class="bo-detail__side">
+    {% if actions %}
+      <section class="card card--surface bo-actions" aria-labelledby="actions-title">
+        <h2 class="card__title" id="actions-title">Décisions</h2>
+        {% for action in actions %}
+          <form class="bo-action" method="post" action="{% url 'backoffice:action' section.key obj.pk action.name %}">
+            {% csrf_token %}
+            {% if action.message_label %}
+              <div class="field">
+                <label class="field__label" for="msg-{{ action.name }}">{{ action.message_label }}{% if action.message_required %}<span class="field__required" aria-hidden="true">*</span>{% endif %}</label>
+                <textarea id="msg-{{ action.name }}" name="message" rows="2" maxlength="1000"{% if action.message_required %} required{% endif %}></textarea>
+              </div>
+            {% endif %}
+            <button class="btn btn--block {% if action.style == 'primary' %}btn--primary{% elif action.style == 'danger' %}btn--ghost bo-danger{% else %}btn--soft{% endif %}" type="submit">{% icon action.icon 18 %} {{ action.label }}</button>
+          </form>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% if history %}
+      <section class="card card--surface" aria-labelledby="history-title">
+        <h2 class="card__title" id="history-title">Historique de modération</h2>
+        <ol class="bo-timeline" role="list">
+          {% for entry in history %}
+            <li class="bo-timeline__item">
+              <span class="bo-timeline__icon">{% icon "flag" 16 %}</span>
+              <span class="bo-timeline__body"><strong>{{ entry.get_action_display }}</strong><small>@{{ entry.actor.username|default:"système" }}{% if entry.note %} · {{ entry.note }}{% endif %}</small></span>
+              <time class="bo-timeline__time" datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|date:"d/m H:i" }}</time>
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+    {% endif %}
+
+    {% if not section.can_delete and not section.readonly %}
+      <p class="bo-note">{% icon "info" 16 %} Les {{ section.label|lower }} ne se suppriment pas d'ici : {% if section.create_note %}{{ section.create_note|lower }}{% else %}elles restent pour l'historique.{% endif %}</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

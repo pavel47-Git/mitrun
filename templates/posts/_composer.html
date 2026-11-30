@@ -1,0 +1,61 @@
+{% load mitrun_tags %}
+{# Fenêtre « Publier » (et « Modifier ») : texte, photos et vidéos par glisser-déposer, offre pro liée. Paramètres : form, post. #}
+<div class="modal__panel composer" data-modal-size="wide">
+  <div class="modal__header">
+    <div>
+      <span class="eyebrow">{% if post %}Modifier{% else %}Nouvelle publication{% endif %}</span>
+      <h2 class="modal__title">{% if post %}Modifier la publication{% else %}Quoi de neuf, {{ user.display_name }} ?{% endif %}</h2>
+    </div>
+    {% if in_modal %}<button class="icon-btn icon-btn--soft" type="button" data-modal-close aria-label="Fermer">{% icon "close" %}</button>{% endif %}
+  </div>
+  <div class="modal__body">
+    <form class="form composer__form" method="post" enctype="multipart/form-data" action="{% if post %}{% url 'posts:edit' post.pk %}{% else %}{% url 'posts:create' %}{% endif %}"{% if in_modal %} data-modal-form{% endif %} novalidate data-composer>
+      {% csrf_token %}
+      {% include "partials/_form_errors.html" %}
+      <div class="composer__author">
+        {% include "partials/_avatar.html" with person=user avatar_class="avatar--lg" %}
+        <div class="field composer__text{% if form.text.errors %} has-error{% endif %}">
+          <label class="visually-hidden" for="{{ form.text.id_for_label }}">{{ form.text.label }}</label>
+          {{ form.text }}
+          {% for error in form.text.errors %}<p class="field__errors" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+      </div>
+
+      {% if form.media %}
+        <div class="composer__drop" data-composer-drop>
+          <ul class="composer__previews" role="list" data-composer-previews></ul>
+          <label class="composer__dropzone" for="{{ form.media.id_for_label }}">
+            {% icon "image" 22 %}
+            <span><strong>Ajouter des photos ou des vidéos</strong><br>Glisse-les ici ou clique pour choisir. {{ form.media.help_text }}</span>
+          </label>
+          <div class="visually-hidden">{{ form.media }}</div>
+          {% for error in form.media.errors %}<p class="field__errors" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+      {% elif post and post.media.all %}
+        <p class="field__help with-icon">{% icon "info" 14 %} Les photos et vidéos d'une publication ne se modifient pas : supprime-la et republie si besoin.</p>
+      {% endif %}
+
+      {% if form.can_offer and not post.is_share %}
+        <fieldset class="composer__kind">
+          <legend class="field__label">Type de publication</legend>
+          <div class="segmented" role="radiogroup">
+            {% for choice in form.kind %}
+              <label class="segmented__item">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <div class="composer__link" data-composer-link>
+          {% field form.link %}
+          <p class="field__help">Le prix et le bouton Acheter, Réserver ou S'abonner s'affichent sous ta publication.</p>
+        </div>
+      {% else %}
+        <input type="hidden" name="kind" value="news">
+      {% endif %}
+
+      <div class="composer__foot">
+        <p class="composer__count"><span data-composer-count>0</span> / 3000</p>
+        <button class="btn btn--primary btn--lg btn--arrow" type="submit">{% if post %}Enregistrer{% else %}Publier{% endif %} <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></button>
+      </div>
+    </form>
+  </div>
+</div>

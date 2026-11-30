@@ -1,0 +1,13 @@
+{# Barres de progression du démarrage offert. Paramètre : franchise (liste). #}
+<ul class="franchise" role="list">
+  {% for bar in franchise %}
+    <li class="franchise__item{% if bar.complete %} is-complete{% endif %}">
+      <div class="franchise__top">
+        <span>{{ bar.label }}</span>
+        <strong>{{ bar.done }} / {{ bar.total }}</strong>
+      </div>
+      <span class="franchise__bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ bar.total }}" aria-valuenow="{{ bar.done }}" aria-label="{{ bar.label }}"><span data-width="{{ bar.percent }}"></span></span>
+      <p class="franchise__note">{% if bar.complete %}Période offerte terminée : la commission de 5 % s'applique.{% else %}Aucune commission tant que la barre n'est pas pleine.{% endif %}</p>
+    </li>
+  {% endfor %}
+</ul>

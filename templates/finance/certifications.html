@@ -1,0 +1,77 @@
+{% extends "backoffice/base.html" %}
+{% load static mitrun_tags %}
+
+{% block bo_title %}Certifications Vérifié{% endblock %}
+{% block bo_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/finance.css' %}">{% endblock %}
+
+{% block bo_content %}
+<div class="review bo-review">
+  <header class="bo-head bo-head--stack">
+    <div>
+      <span class="eyebrow">Certifications Vérifié</span>
+      <h1 class="bo-head__title">Certifications Vérifié</h1>
+    </div>
+    <div class="bo-head__aside">
+      <p>Badges payés à contrôler. Un refus rembourse automatiquement le pro et lui envoie le motif.</p>
+    </div>
+  </header>
+
+  {% if pending %}
+    <div class="review-list">
+      {% for verification in pending %}
+        {% with pro=verification.user %}
+        <article class="card card--surface review-card" aria-labelledby="ver-{{ verification.pk }}">
+          <header class="review-card__head">
+            <a class="review-card__who" href="{% url 'profiles:detail' pro.username %}" target="_blank" rel="noopener">
+              {% include "partials/_avatar.html" with person=pro avatar_class="avatar--lg" %}
+              <span>
+                <span class="card__title" id="ver-{{ verification.pk }}">{{ pro.display_name }}</span>
+                <span class="review-card__meta">@{{ pro.username }} · membre depuis {{ pro.date_joined|date:"F Y" }}</span>
+              </span>
+            </a>
+            <div class="cluster">
+              <span class="badge badge--booked">À contrôler</span>
+              <span class="review-card__meta">Payé le {{ verification.paid_at|date:"d/m/Y à H:i" }} · {{ verification.payment.amount|xaf }}</span>
+            </div>
+          </header>
+          <form class="review-card__decision" method="post" action="{% url 'finance:certification_decision' verification.pk %}">
+            {% csrf_token %}
+            <div class="field">
+              <label class="field__label" for="vmsg-{{ verification.pk }}">Message au pro</label>
+              <textarea id="vmsg-{{ verification.pk }}" name="message" rows="2" maxlength="1000" placeholder="Obligatoire en cas de refus."></textarea>
+            </div>
+            <div class="cluster">
+              <button class="btn btn--primary" type="submit" name="decision" value="approve">{% icon "verified" 18 %} Accorder le badge</button>
+              <button class="btn btn--ghost review-card__reject" type="submit" name="decision" value="reject">{% icon "close" 18 %} Refuser et rembourser</button>
+            </div>
+          </form>
+        </article>
+        {% endwith %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      {% icon "verified" 32 %}
+      <p class="h4">Aucun badge à contrôler</p>
+      <p>Les demandes payées apparaissent ici et dans les notifications de l'équipe.</p>
+    </div>
+  {% endif %}
+
+  {% if recent %}
+    <section class="option-history" aria-labelledby="recent-title">
+      <h2 class="h3" id="recent-title">Décisions récentes</h2>
+      <ul class="receipt-list" role="list">
+        {% for verification in recent %}
+          <li class="receipt-row">
+            <span class="receipt-row__icon">{% icon "verified" 20 %}</span>
+            <span class="receipt-row__main">
+              <span class="receipt-row__title">@{{ verification.user.username }} · {{ verification.get_status_display }}</span>
+              <span class="receipt-row__meta">Par @{{ verification.reviewed_by.username|default:"—" }} le {{ verification.reviewed_at|date:"d/m/Y" }}{% if verification.decision_message %} · {{ verification.decision_message|truncatechars:80 }}{% endif %}</span>
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

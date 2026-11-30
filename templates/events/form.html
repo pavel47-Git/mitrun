@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}{% if event %}Modifier {{ event.title }}{% else %}Nouvel événement{% endif %} · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/events.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <a class="eyebrow" href="{% url 'events:organized' %}">Mes événements</a>
+      <h1 class="h1 section-head__title">{% if event %}Modifier l'événement{% else %}Nouvel événement{% endif %}</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>{% if event %}Les inscrits voient les changements immédiatement. Le prix ne change plus après les premières inscriptions.{% else %}L'événement est créé en brouillon : publie-le quand tout est prêt. Prix à 0 pour un événement gratuit.{% endif %}</p>
+    </div>
+  </header>
+
+  <form class="profile-edit__grid" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <section class="card card--surface media-editor" aria-labelledby="cover-title">
+      <h2 class="card__title" id="cover-title">Photo de couverture</h2>
+      <div class="facility-cover-preview on-media">
+        {% if event and event.cover %}
+          <img id="event-cover-preview" src="{{ event.cover.url }}" alt="Aperçu de la photo">
+        {% else %}
+          <img id="event-cover-preview" class="photo-mono" src="{% static 'img/photos/evenement.jpg' %}" alt="Image par défaut">
+        {% endif %}
+        <label class="btn btn--soft btn--sm media-editor__change" for="{{ form.cover.id_for_label }}">{% icon "plus" 16 %} Choisir une photo</label>
+      </div>
+      <p class="field__help">{{ form.cover.help_text }}</p>
+      <div class="visually-hidden">{{ form.cover }}</div>
+      {% for error in form.cover.errors %}<p class="field__errors" role="alert">{{ error }}</p>{% endfor %}
+      {% if event and event.cover %}{% field form.remove_cover %}{% endif %}
+    </section>
+
+    <section class="card card--surface" aria-labelledby="info-title">
+      <h2 class="card__title" id="info-title">L'événement</h2>
+      <div class="form profile-edit__fields">
+        {% include "partials/_form_errors.html" %}
+        {% field form.title %}
+        <div class="form__row">
+          {% field form.sport %}
+          {% field form.city %}
+        </div>
+        {% field form.venue %}
+        <div class="form__row">
+          {% field form.starts_at %}
+          {% field form.ends_at %}
+        </div>
+        <div class="form__row">
+          {% field form.capacity %}
+          {% field form.price %}
+        </div>
+        {% field form.description %}
+        <div class="cluster">
+          <button class="btn btn--primary btn--lg btn--arrow" type="submit">Enregistrer <span class="btn__arrow">{% icon "check" 18 %}</span></button>
+          <a class="btn btn--soft btn--lg" href="{% url 'events:organized' %}">Annuler</a>
+        </div>
+      </div>
+    </section>
+  </form>
+</div>
+{% endblock %}

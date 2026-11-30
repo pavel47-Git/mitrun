@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Inscrits · {{ event.title }} · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/events.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <a class="eyebrow" href="{% url 'events:organized' %}">Mes événements</a>
+      <h1 class="h1 section-head__title">{{ event.title }}</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>{{ event.starts_at|date:"l j F Y · G\hi" }} · {{ event.venue }}, {{ event.city }}<br><strong>{{ active|length }} inscrit{{ active|length|pluralize }}</strong> · {{ places_left }} place{{ places_left|pluralize }} restante{{ places_left|pluralize }} sur {{ event.capacity }}</p>
+      <a class="btn btn--soft btn--sm" href="{{ event.get_absolute_url }}">Voir la page publique {% icon "arrow-up-right" 14 %}</a>
+    </div>
+  </header>
+
+  <section class="manage-section" aria-labelledby="active-title">
+    <h2 class="h3" id="active-title">Inscriptions en cours</h2>
+    {% if active %}
+      <ul class="manage-list" role="list">
+        {% for item in active %}
+          <li class="manage-row">
+            {% include "partials/_avatar.html" with person=item.member avatar_class="avatar--lg" %}
+            <div class="manage-row__main">
+              <p class="manage-row__title"><a href="{% url 'profiles:detail' item.member.username %}">{{ item.member.display_name }}</a></p>
+              <p class="manage-row__meta">@{{ item.member.username }} · inscrit le {{ item.created_at|date:"j F à H:i" }}{% if item.price %} · {{ item.price|xaf }}{% endif %}</p>
+            </div>
+            <span class="badge {% if item.status == 'confirmed' %}badge--verified{% else %}badge--booked{% endif %}">{{ item.get_status_display }}</span>
+            <div class="manage-row__actions">
+              <a class="icon-btn icon-btn--soft" href="{% url 'messaging:start' item.member.username %}" aria-label="Écrire à {{ item.member.display_name }}">{% icon "message" 18 %}</a>
+              <form method="post" action="{% url 'events:remove_registration' item.pk %}">
+                {% csrf_token %}
+                <button class="btn btn--ghost btn--sm" type="submit">Retirer{% if item.status == "confirmed" and item.price %} et rembourser{% endif %}</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Aucune inscription pour l'instant.</p>
+    {% endif %}
+  </section>
+
+  {% if closed %}
+    <section class="manage-section" aria-labelledby="closed-title">
+      <h2 class="h3" id="closed-title">Annulées</h2>
+      <ul class="manage-list" role="list">
+        {% for item in closed %}
+          <li class="manage-row">
+            {% include "partials/_avatar.html" with person=item.member %}
+            <div class="manage-row__main">
+              <p class="manage-row__title">{{ item.member.display_name }}</p>
+              <p class="manage-row__meta">{{ item.get_status_display }}{% if item.cancelled_by %} · par {{ item.get_cancelled_by_display|lower }}{% endif %}{% if item.cancelled_at %} · le {{ item.cancelled_at|date:"j F" }}{% endif %}</p>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

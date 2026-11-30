@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Contacter l'équipe · MITRUN{% endblock %}
+{% block meta_description %}Une question, un partenariat, un souci ? Écris à l'équipe MITRUN : réponse rapide par e-mail.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/about.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section contact-page">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Contact</span>
+      <h1 class="h1 section-head__title">Écris-nous.</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Une question, un partenariat, un souci avec une commande ou une réservation ? L'équipe MITRUN te répond par e-mail.</p>
+    </div>
+  </header>
+  <div class="contact-page__grid">
+    <section class="card card--surface" aria-label="Formulaire de contact">
+      {% include "core/_contact_form.html" with next=request.path %}
+    </section>
+    <aside class="card card--invert contact-page__aside">
+      <span class="index">Autres moyens</span>
+      <a class="contact-line" href="{{ site.phone_href }}">{% icon "phone" 20 %} {{ site.phone }}</a>
+      <a class="contact-line" href="mailto:{{ site.email }}">{% icon "mail" 20 %} {{ site.email }}</a>
+      <p class="contact-line">{% icon "map-pin" 20 %} Cameroun</p>
+      <p class="contact-page__note">Pour un paiement, indique la référence de ton reçu (MIT-AAAA-000123) : nous pourrons le vérifier immédiatement.</p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

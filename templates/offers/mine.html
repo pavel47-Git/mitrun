@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mes offres · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/offers.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Espace pro</span>
+      <h1 class="h1 section-head__title">Mes offres</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Propose ou retire une offre en un clic. Les souscriptions s'activent automatiquement au paiement ; décompte ici les séances réalisées.</p>
+      <a class="btn btn--primary btn--sm btn--arrow" href="{% url 'offers:create' %}">Nouvelle offre <span class="btn__arrow">{% icon "plus" 14 %}</span></a>
+    </div>
+  </header>
+
+  {% if offers %}
+    <ul class="manage-list" role="list">
+      {% for offer in offers %}
+        <li class="manage-row">
+          <div class="manage-row__main">
+            <p class="manage-row__title"><a href="{{ offer.get_absolute_url }}">{{ offer.title }}</a></p>
+            <p class="manage-row__meta">{{ offer.get_kind_display }} · {{ offer.price|xaf }} · {{ offer.summary }}{% if offer.facility %} · {{ offer.facility.name }}{% endif %}</p>
+          </div>
+          <span class="offer-subs" title="Abonnés actifs">{% icon "users" 16 %} {{ offer.active_subscribers }}</span>
+          <span class="badge {% if offer.is_active %}badge--verified{% else %}badge--neutral{% endif %}">{% if offer.is_active %}Proposée{% else %}Retirée{% endif %}</span>
+          <div class="manage-row__actions">
+            <a class="btn btn--soft btn--sm" href="{% url 'offers:edit' offer.pk %}">Modifier</a>
+            <form method="post" action="{% url 'offers:toggle' offer.pk %}">
+              {% csrf_token %}
+              <button class="btn btn--sm {% if offer.is_active %}btn--ghost{% else %}btn--primary{% endif %}" type="submit">{% if offer.is_active %}Retirer{% else %}Proposer{% endif %}</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state">
+      {% icon "bolt" 32 %}
+      <p class="h4">Aucune offre pour l'instant</p>
+      <p>Crée un forfait de séances, un abonnement mensuel ou un package de cours.</p>
+      <a class="btn btn--primary" href="{% url 'offers:create' %}">Créer une offre</a>
+    </div>
+  {% endif %}
+
+  <section class="option-history offers-received" aria-labelledby="received-title">
+    <h2 class="h3" id="received-title">Souscriptions reçues</h2>
+    {% if page.object_list %}
+      <ul class="booking-list" role="list">
+        {% for purchase in page.object_list %}
+          <li class="booking-row">
+            {% include "partials/_avatar.html" with person=purchase.member avatar_class="avatar--lg" %}
+            <div class="booking-row__main">
+              <p class="booking-row__title"><a href="{% url 'profiles:detail' purchase.member.username %}">{{ purchase.member.display_name }}</a> · {{ purchase.title }}</p>
+              <p class="booking-row__meta">
+                {{ purchase.price|xaf }}{% if purchase.starts_at %} · du {{ purchase.starts_at|date:"d/m/Y" }} au {{ purchase.ends_at|date:"d/m/Y" }}{% endif %}
+                {% if purchase.sessions_total %} · {{ purchase.sessions_remaining }}/{{ purchase.sessions_total }} séances restantes{% endif %}
+              </p>
+            </div>
+            <span class="badge {% if purchase.status == 'active' %}badge--verified{% elif purchase.status == 'exhausted' or purchase.status == 'expired' %}badge--neutral{% else %}badge--danger{% endif %}">{{ purchase.get_status_display }}</span>
+            {% if purchase.is_running and purchase.sessions_remaining %}
+              <form method="post" action="{% url 'offers:use_session' purchase.pk %}">
+                {% csrf_token %}
+                <button class="btn btn--soft btn--sm" type="submit">{% icon "check" 16 %} Décompter une séance</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      {% if page.has_other_pages %}
+        <nav class="pager" aria-label="Pagination">
+          {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+          <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+          {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="muted">Aucune souscription pour le moment.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

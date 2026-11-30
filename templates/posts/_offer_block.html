@@ -1,0 +1,14 @@
+{% load mitrun_tags %}
+{# Offre pro liée à une publication : produit (Acheter), espace (Réserver) ou forfait (S'abonner), avec le prix. Paramètre : cta. #}
+<div class="post-offer{% if not cta.available %} is-off{% endif %}">
+  <div class="post-offer__body">
+    <span class="post-offer__kind">{{ cta.kind|default:"Offre" }}</span>
+    {% if cta.title %}<a class="post-offer__title" href="{{ cta.detail_url }}">{{ cta.title }}</a>{% endif %}
+    {% if cta.price is not None %}<p class="post-offer__price"><strong>{{ cta.price|amount }}</strong> XAF{{ cta.unit }}</p>{% endif %}
+  </div>
+  {% if cta.available %}
+    <a class="btn btn--primary btn--arrow post-offer__btn" href="{{ cta.url }}"{% if cta.label == "Acheter" %} data-requires-auth{% endif %}>{{ cta.label }} <span class="btn__arrow">{% icon "arrow-up-right" 16 %}</span></a>
+  {% else %}
+    <span class="post-offer__off">Offre indisponible</span>
+  {% endif %}
+</div>

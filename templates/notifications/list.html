@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Notifications · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section notif-page">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">{{ unread }} non lue{{ unread|pluralize }}</span>
+      <h1 class="h1 section-head__title">Notifications</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Réservations, paiements, demandes pro, messages : tout ce qui te concerne arrive ici.</p>
+      {% if unread %}
+        <form method="post" action="{% url 'notifications:read_all' %}">
+          {% csrf_token %}
+          <button class="btn btn--soft btn--sm" type="submit">{% icon "check" 16 %} Tout marquer comme lu</button>
+        </form>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if page.object_list %}
+    <ul class="notif-list" role="list">
+      {% for notification in page.object_list %}
+        <li>
+          <a class="notif{% if not notification.is_read %} is-unread{% endif %}" href="{% url 'notifications:open' notification.pk %}">
+            <span class="notif__icon notif__icon--{{ notification.kind }}">
+              {% if notification.kind == "pro_approved" %}{% icon "verified" 20 %}{% elif notification.kind == "pro_rejected" %}{% icon "alert" 20 %}{% elif notification.kind == "pro_application" %}{% icon "users" 20 %}{% else %}{% icon "bell" 20 %}{% endif %}
+            </span>
+            <span class="notif__body">
+              <span class="notif__title">{{ notification.title }}</span>
+              {% if notification.message %}<span class="notif__message">{{ notification.message|linebreaksbr }}</span>{% endif %}
+              <span class="notif__time">Il y a {{ notification.created_at|timesince }}</span>
+            </span>
+            {% if not notification.is_read %}<span class="notif__dot" aria-label="Non lue"></span>{% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+        <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      {% icon "bell" 32 %}
+      <p class="h4">Aucune notification</p>
+      <p>Tu seras prévenu ici dès qu'il se passe quelque chose sur ton compte.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

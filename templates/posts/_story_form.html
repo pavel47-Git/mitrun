@@ -1,0 +1,52 @@
+{% load mitrun_tags %}
+{# Nouvelle story : photo, vidéo de 30 s, ou texte sur fond coloré. Paramètre : form. #}
+<div class="modal__panel story-form" data-modal-size="wide">
+  <div class="modal__header">
+    <div>
+      <span class="eyebrow">Story · visible 24 h</span>
+      <h2 class="modal__title">Nouvelle story</h2>
+    </div>
+    {% if in_modal %}<button class="icon-btn icon-btn--soft" type="button" data-modal-close aria-label="Fermer">{% icon "close" %}</button>{% endif %}
+  </div>
+  <div class="modal__body">
+    <form class="form story-form__grid" method="post" enctype="multipart/form-data" action="{% url 'posts:story_create' %}"{% if in_modal %} data-modal-form{% endif %} novalidate data-story-form>
+      {% csrf_token %}
+      <div class="story-form__preview story-bg--{{ form.background.value|default:'vert' }}" data-story-preview>
+        <img class="story-form__media" alt="" hidden data-story-preview-img>
+        <video class="story-form__media" muted playsinline loop hidden data-story-preview-video></video>
+        <p class="story-form__text" data-story-preview-text>{{ form.text.value|default:"Ton message ici" }}</p>
+        <p class="story-form__placeholder" data-story-placeholder>{% icon "image" 28 %}<span>Choisis une photo ou une vidéo de 30 s</span></p>
+      </div>
+
+      <div class="story-form__fields">
+        {% include "partials/_form_errors.html" %}
+        <div class="segmented" role="radiogroup" aria-label="Type de story">
+          <label class="segmented__item"><input type="radio" name="kind" value="photo"{% if form.kind.value != "text" %} checked{% endif %} data-story-kind><span>{% icon "image" 16 %} Photo ou vidéo</span></label>
+          <label class="segmented__item"><input type="radio" name="kind" value="text"{% if form.kind.value == "text" %} checked{% endif %} data-story-kind><span>{% icon "type" 16 %} Texte</span></label>
+        </div>
+
+        <div class="story-form__media-field" data-story-media-field>
+          <label class="composer__dropzone" for="{{ form.media.id_for_label }}">
+            {% icon "plus" 20 %}
+            <span><strong>Choisir un fichier</strong><br>{{ form.media.help_text }}</span>
+          </label>
+          <div class="visually-hidden">{{ form.media }}</div>
+          {% for error in form.media.errors %}<p class="field__errors" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+
+        <div class="story-form__text-field" data-story-text-field>
+          {% field form.text %}
+          <fieldset class="swatches">
+            <legend class="field__label">Fond</legend>
+            {% for choice in form.background %}
+              <label class="swatch swatch--{{ choice.data.value }}" title="{{ choice.choice_label }}">{{ choice.tag }}<span class="visually-hidden">{{ choice.choice_label }}</span></label>
+            {% endfor %}
+          </fieldset>
+        </div>
+
+        <p class="field__help with-icon">{% icon "info" 14 %} Ta story reste 24 h à l'accueil, puis sur ton profil dans « Revoir les stories ».</p>
+        <button class="btn btn--primary btn--lg btn--block btn--arrow" type="submit">Publier la story <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></button>
+      </div>
+    </form>
+  </div>
+</div>

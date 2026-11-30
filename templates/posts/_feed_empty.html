@@ -1,0 +1,4 @@
+{% load mitrun_tags %}
+{% icon "grid" 32 %}
+<p class="h4">{% if tab == "abonnements" %}Rien de neuf chez tes abonnements{% elif tab == "offres" %}Aucune offre pro pour l'instant{% elif member %}Aucune publication{% else %}Le fil est encore calme{% endif %}</p>
+<p class="muted">{% if tab == "abonnements" %}Abonne-toi à des coachs, des espaces et des sportifs pour voir leurs publications ici.{% elif member %}Rien à afficher dans cet onglet pour le moment.{% else %}Sois le premier à publier : un entraînement, un résultat, une annonce.{% endif %}</p>

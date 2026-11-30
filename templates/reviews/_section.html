@@ -1,0 +1,66 @@
+{% load mitrun_tags %}
+{# Avis et notes. Paramètres : review_summary, reviews, own_review, can_review, review_target, review_target_id. #}
+<section class="reviews card card--surface" id="avis" aria-labelledby="reviews-title">
+  <div class="reviews__head">
+    <div>
+      <span class="eyebrow">Avis et notes</span>
+      <h2 class="h3" id="reviews-title">{% if review_summary.count %}{{ review_summary.average }}/5{% else %}Pas encore d'avis{% endif %}</h2>
+      {% if review_summary.count %}
+        <p class="reviews__meta">{% stars review_summary.average 18 %} {{ review_summary.count }} avis</p>
+      {% endif %}
+    </div>
+    {% if review_summary.count %}
+      <ul class="reviews__bars" role="list" aria-label="Répartition des notes">
+        {% for row in review_summary.distribution %}
+          <li><span>{{ row.stars }}★</span><span class="reviews__bar"><span data-width="{{ row.percent }}"></span></span><span>{{ row.count }}</span></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+
+  {% if can_review %}
+    <form class="review-form" method="post" action="{% url 'reviews:submit' review_target review_target_id %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}#avis">
+      <fieldset class="rating-input">
+        <legend>{% if own_review %}Modifier ma note{% else %}Ta note{% endif %}</legend>
+        {% for value in "54321" %}
+          <input type="radio" id="rating-{{ value }}" name="rating" value="{{ value }}"{% if own_review and own_review.rating|stringformat:"d" == value %} checked{% endif %}>
+          <label for="rating-{{ value }}" title="{{ value }} sur 5"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg><span class="visually-hidden">{{ value }} sur 5</span></label>
+        {% endfor %}
+      </fieldset>
+      <div class="field">
+        <label class="visually-hidden" for="review-comment">Ton avis</label>
+        <textarea id="review-comment" name="comment" rows="3" maxlength="1000" placeholder="Raconte ton expérience (facultatif)">{{ own_review.comment|default:"" }}</textarea>
+      </div>
+      <button class="btn btn--primary btn--sm" type="submit" data-requires-auth>{% if own_review %}Mettre à jour mon avis{% else %}Publier mon avis{% endif %}</button>
+    </form>
+  {% elif not user.is_authenticated %}
+    <p class="muted"><a class="link" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" data-modal-url="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">Connecte-toi</a> pour laisser un avis.</p>
+  {% endif %}
+
+  {% if reviews %}
+    <ul class="review-list" role="list">
+      {% for review in reviews %}
+        <li class="review">
+          <a href="{% url 'profiles:detail' review.author.username %}">{% include "partials/_avatar.html" with person=review.author %}</a>
+          <div class="review__body">
+            <p class="review__who">
+              <a href="{% url 'profiles:detail' review.author.username %}">{{ review.author.display_name }}</a>
+              {% if review.is_verified_client %}<span class="badge badge--verified">Client vérifié</span>{% endif %}
+            </p>
+            <p class="review__meta">{% stars review.rating 14 %} · {{ review.created_at|date:"d/m/Y" }}</p>
+            {% if review.comment %}<p class="review__text">{{ review.comment|linebreaksbr }}</p>{% endif %}
+            {% if review.author_id == user.pk %}
+              <form method="post" action="{% url 'reviews:delete' review.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}#avis">
+                <button class="review__delete" type="submit">Supprimer mon avis</button>
+              </form>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>

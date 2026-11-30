@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Membres · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <a class="eyebrow" href="{% url 'communities:list' %}">Communautés</a>
+      <h1 class="h1 section-head__title">Les membres.</h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Retrouve tes partenaires d'entraînement, abonne-toi à leurs publications ou écris-leur directement.</p>
+    </div>
+  </header>
+
+  <form class="filters" method="get" role="search" aria-label="Rechercher un membre">
+    <div class="field filters__search">
+      <label class="visually-hidden" for="member-q">Recherche</label>
+      <input id="member-q" type="search" name="q" value="{{ query }}" placeholder="Nom, pseudo ou ville">
+    </div>
+    <button class="btn btn--primary" type="submit">{% icon "search" 18 %} Rechercher</button>
+    {% if query %}<a class="btn btn--soft" href="{% url 'profiles:members' %}">Effacer</a>{% endif %}
+  </form>
+
+  {% if page.object_list %}
+    <ul class="member-grid" role="list">
+      {% for member in page.object_list %}
+        <li class="member-card">
+          <a class="member-card__who" href="{% url 'profiles:detail' member.username %}">
+            {% include "partials/_avatar.html" with person=member avatar_class="avatar--xl" %}
+            <span class="member-card__name">{{ member.display_name }}</span>
+            <span class="member-card__meta">@{{ member.username }}{% if member.profile.city %} · {{ member.profile.city }}{% endif %}</span>
+            <span class="member-card__meta">{{ member.followers }} abonné{{ member.followers|pluralize }}</span>
+          </a>
+          {% if user.is_authenticated and user.pk == member.pk %}
+            <a class="btn btn--soft btn--sm" href="{% url 'profiles:edit' %}">Mon profil</a>
+          {% else %}
+            <div class="cluster member-card__actions">
+              {% include "profiles/_follow_button.html" with target=member following=member.is_followed btn_size="btn--sm" %}
+              <a class="icon-btn icon-btn--soft" href="{% url 'messaging:start' member.username %}" aria-label="Écrire à {{ member.display_name }}" data-requires-auth>{% icon "message" 18 %}</a>
+            </div>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pagination">
+        {% if page.has_previous %}<a class="btn btn--soft btn--sm" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}page={{ page.previous_page_number }}">{% icon "chevron-left" 16 %} Précédent</a>{% endif %}
+        <span class="pager__info">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn--soft btn--sm" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}page={{ page.next_page_number }}">Suivant {% icon "chevron-right" 16 %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">{% icon "users" 32 %}<p class="h4">Aucun membre ne correspond</p></div>
+  {% endif %}
+</div>
+{% endblock %}
