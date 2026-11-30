@@ -11,3 +11,6 @@ staticfiles/
 *.zip
 # Réglages locaux de Claude Code
 .claude/
+
+# Pack de soutenance : fichiers intermédiaires régénérés par les outils
+docs/soutenance/_build/
