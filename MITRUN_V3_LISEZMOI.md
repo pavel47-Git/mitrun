@@ -141,7 +141,7 @@ Recette faite le 29/11/2026 sur une base neuve (`migrate` puis `mitrun_demo`), d
 | Guide d'installation et de recette | `MITRUN_V3_LISEZMOI.md` (ce fichier) |
 | Base SQLite de démonstration et ses photos | `db.sqlite3` et `media/` dans l'archive |
 | Modèle de configuration | `.env.example` (le fichier `.env` n'est jamais livré) |
-| Pack de soutenance (rapport, guide utilisateur, dossier technique, cahier des charges, script, diaporama PowerPoint animé) | `docs/soutenance/` |
+| Pack de soutenance (rapport, guide utilisateur, dossier technique, cahier des charges, script, diaporama PowerPoint animé, discours clic par clic) | `docs/soutenance/` |
 | Cahier des charges | `Cahier des charges MITRUN.pdf`, à joindre à côté de l'archive |
 
 ## Adresses principales

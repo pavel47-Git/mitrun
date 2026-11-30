@@ -83,13 +83,34 @@ function NewSlide([string]$bg, [string]$id) {
     $s = $pres.Slides.Add($pres.Slides.Count + 1, 12)
     $s.FollowMasterBackground = 0; $s.Background.Fill.Solid(); $s.Background.Fill.ForeColor.RGB = (C $bg)
     $s.SlideShowTransition.EntryEffect = 3849; $s.SlideShowTransition.Duration = 0.6
+    $num = $pres.Slides.Count
     $file = Join-Path $notesDir "$id.html"
-    if (Test-Path $file) {
+    if ($script:discours.ContainsKey($num)) {
+        $s.NotesPage.Shapes.Placeholders.Item(2).TextFrame.TextRange.Text = $script:discours[$num]
+    }
+    elseif (Test-Path $file) {
         $html = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
         $m = [regex]::Match($html, '<aside>(.*?)</aside>', 'Singleline')
         if ($m.Success) { $s.NotesPage.Shapes.Placeholders.Item(2).TextFrame.TextRange.Text = [Net.WebUtility]::HtmlDecode($m.Groups[1].Value) }
     }
     $s
+}
+
+# --- Notes du présentateur : le discours du livrable 6, clic par clic --------------------------
+# Pour chaque « ## Diapositive N », on garde les répliques (lignes « > ») et les repères
+# « **▶ CLIC** » / « **◆ ACTION** », sans la mise en forme Markdown.
+$script:discours = @{}
+$md = Join-Path $root '06_Discours_soutenance_MITRUN.md'
+if (Test-Path $md) {
+    $text = [IO.File]::ReadAllText($md, [Text.Encoding]::UTF8) -replace "`r", ''
+    foreach ($m in [regex]::Matches($text, '(?ms)^## Diapositive (\d+)[^\n]*\n(.*?)(?=^#{1,2} |\z)')) {
+        $lines = foreach ($l in ($m.Groups[2].Value -split "`n")) {
+            $l = $l.Trim()
+            if ($l.StartsWith('> ')) { $l.Substring(2) }
+            elseif ($l -match '^\*\*([▶◆][^*]*)\*\*(.*)$') { '[' + $Matches[1].Trim() + ']' + $Matches[2] }
+        }
+        $script:discours[[int]$m.Groups[1].Value] = ($lines -join "`r")
+    }
 }
 
 $ppt = New-Object -ComObject PowerPoint.Application

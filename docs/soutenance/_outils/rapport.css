@@ -195,6 +195,8 @@ body {
 /* Le saut de page s'applique au bloc suivant : jamais de page blanche quand la page précédente est pleine */
 .page-break { display: none; }
 .page-break + * { break-before: page; }
+/* Le paragraphe d'introduction qui suit un titre reste avec le texte qui le suit. */
+h2 + p { break-after: avoid; }
 
 .chapter {
   position: relative;
