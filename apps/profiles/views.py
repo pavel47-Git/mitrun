@@ -100,7 +100,26 @@ def profile_detail(request, username):
 
 def member_list(request):
     """Annuaire des membres : recherche par nom, pseudo ou ville."""
-    members = User.objects.filter(is_active=True).select_related("profile").annotate(followers=Count("follower_links"))
+    from django.db.models import Exists, OuterRef
+    from django.utils import timezone
+
+    from apps.finance.models import VerificationRequest
+
+    now = timezone.now()
+    members = (
+        User.objects.filter(is_active=True)
+        .select_related("profile")
+        .annotate(
+            # distinct=True : les deux comptes ne se multiplient pas entre eux.
+            followers=Count("follower_links", distinct=True),
+            post_count=Count("posts", filter=Q(posts__is_hidden=False), distinct=True),
+            is_verified=Exists(
+                VerificationRequest.objects.filter(
+                    user=OuterRef("pk"), status=VerificationRequest.Status.APPROVED, starts_at__lte=now, ends_at__gt=now
+                )
+            ),
+        )
+    )
     query = (request.GET.get("q") or "").strip()[:80]
     if query:
         members = members.filter(

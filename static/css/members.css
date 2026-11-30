@@ -322,10 +322,20 @@
   object-fit: cover;
 }
 
+/* Le bouton passe au-dessus de la rangée de la photo de profil, qui remonte sur le bas de la
+   bannière (marge négative) : sans z-index, 60 % du bouton ne réagissait pas au clic. */
 .media-editor__change {
   position: absolute;
   right: 12px;
   bottom: 12px;
+  z-index: 2;
+}
+
+/* Le vrai champ de fichier est masqué : on montre le focus clavier sur le bouton visible */
+.media-editor:has(input[name="banner"]:focus-visible) .media-editor__change,
+.media-editor:has(input[name="avatar"]:focus-visible) .media-editor__avatar-actions label {
+  outline: 2px solid var(--c-brand-text);
+  outline-offset: 3px;
 }
 
 .media-editor__avatar-row {

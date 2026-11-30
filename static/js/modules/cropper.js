@@ -118,8 +118,11 @@ function buildDialog() {
 }
 
 function stageSize() {
-  const rect = dialog.querySelector(".cropper__stage").getBoundingClientRect();
-  return { width: rect.width, height: rect.height };
+  // Taille réelle de la zone, sans tenir compte des animations : la fenêtre s'ouvre avec un
+  // léger zoom (97 % → 100 %). getBoundingClientRect() mesurait la zone rétrécie et l'image,
+  // dimensionnée 3 % trop étroite, laissait une bande vide à droite.
+  const stage = dialog.querySelector(".cropper__stage");
+  return { width: stage.clientWidth, height: stage.clientHeight };
 }
 
 function clamp() {

@@ -26,24 +26,9 @@
   </form>
 
   {% if page.object_list %}
-    <ul class="member-grid" role="list">
+    <ul class="member-tiles" role="list">
       {% for member in page.object_list %}
-        <li class="member-card">
-          <a class="member-card__who" href="{% url 'profiles:detail' member.username %}">
-            {% include "partials/_avatar.html" with person=member avatar_class="avatar--xl" %}
-            <span class="member-card__name">{{ member.display_name }}</span>
-            <span class="member-card__meta">@{{ member.username }}{% if member.profile.city %} · {{ member.profile.city }}{% endif %}</span>
-            <span class="member-card__meta">{{ member.followers }} abonné{{ member.followers|pluralize }}</span>
-          </a>
-          {% if user.is_authenticated and user.pk == member.pk %}
-            <a class="btn btn--soft btn--sm" href="{% url 'profiles:edit' %}">Mon profil</a>
-          {% else %}
-            <div class="cluster member-card__actions">
-              {% include "profiles/_follow_button.html" with target=member following=member.is_followed btn_size="btn--sm" %}
-              <a class="icon-btn icon-btn--soft" href="{% url 'messaging:start' member.username %}" aria-label="Écrire à {{ member.display_name }}" data-requires-auth>{% icon "message" 18 %}</a>
-            </div>
-          {% endif %}
-        </li>
+        <li>{% include "profiles/_member_card.html" %}</li>
       {% endfor %}
     </ul>
     {% if page.has_other_pages %}

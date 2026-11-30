@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="{% static 'css/layout.css' %}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}">
   {% block extra_css %}{% endblock %}
+  {% js_importmap %}
   <script type="module" src="{% static 'js/app.js' %}" nonce="{{ csp_nonce }}"></script>
   {% block extra_head %}{% endblock %}
 </head>

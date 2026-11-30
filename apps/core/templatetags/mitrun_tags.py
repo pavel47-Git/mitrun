@@ -201,3 +201,35 @@ def og_tags(context, title="", description="", image=None, kind="website"):
         "url": absolute(request.path) if request is not None else "",
         "kind": kind,
     }
+
+
+@register.simple_tag(takes_context=True)
+def js_importmap(context):
+    """
+    Carte d'import des modules JavaScript, en développement : chaque module (./modules/…)
+    est chargé à son adresse datée (?v=…), comme les CSS. Sans elle, le navigateur garde
+    l'ancienne version d'un module modifié (par exemple le recadrage des photos).
+    Rien n'est produit en production, où les fichiers ne changent qu'au déploiement.
+    """
+    import json
+    from pathlib import Path
+
+    from django.conf import settings
+    from django.templatetags.static import static
+
+    if not settings.DEBUG:
+        return ""
+    imports = {}
+    for folder in settings.STATICFILES_DIRS:
+        base = Path(folder)
+        for path in sorted((base / "js").rglob("*.js")):
+            name = path.relative_to(base).as_posix()
+            versioned = static(name)
+            plain = versioned.split("?", 1)[0]
+            if versioned != plain:
+                imports[plain] = versioned
+    if not imports:
+        return ""
+    nonce = context.get("csp_nonce", "")
+    payload = json.dumps({"imports": imports}, ensure_ascii=False)
+    return format_html('<script type="importmap" nonce="{}">{}</script>', nonce, mark_safe(payload))

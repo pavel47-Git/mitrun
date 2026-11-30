@@ -246,6 +246,272 @@
   }
 }
 
+/* --- CARTE MEMBRE (page « Membres ») : carte portrait --------------------------------------
+   Cadre sombre aux coins très arrondis, photo de profil en plein cadre, flou progressif et
+   ombre intérieure en bas pour la lisibilité, puis nom, bio, abonnés, publications et bouton
+   Suivre. Quatre cartes par ligne sur grand écran, une seule sur téléphone. */
+
+.member-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-card {
+  position: relative;
+  padding: 8px;
+  border: 1px solid rgb(244 246 242 / 0.08);
+  border-radius: 34px;
+  background: #1c1d1c;
+  box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.8);
+  color: #f4f6f2;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.profile-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 34px 60px -30px rgb(0 0 0 / 0.9);
+}
+
+.profile-card__media {
+  position: relative;
+  aspect-ratio: 3 / 4.3;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #2a2c2a;
+  isolation: isolate;
+}
+
+.profile-card__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  transition: transform 900ms var(--ease);
+}
+
+.profile-card:hover .profile-card__photo {
+  transform: scale(1.05);
+}
+
+/* Initiale en grand quand le membre n'a pas encore de photo */
+.profile-card__initial {
+  position: absolute;
+  inset: 0 0 35% 0;
+  z-index: -2;
+  display: grid;
+  place-items: center;
+  color: rgb(244 246 242 / 0.85);
+  font-size: clamp(4rem, 3rem + 3vw, 6rem);
+  font-weight: 800;
+  font-stretch: 72%;
+}
+
+/* Flou progressif : net en haut, de plus en plus flou vers le bas (comme la maquette) */
+.profile-card__blur {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: -1;
+  height: 58%;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 0.65) 35%, #000 65%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 0.65) 35%, #000 65%);
+}
+
+/* Ombre intérieure en bas : le texte blanc reste lisible sur n'importe quelle photo */
+.profile-card__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(10 10 10 / 0) 40%, rgb(10 10 10 / 0.45) 62%, rgb(10 10 10 / 0.88) 100%);
+  box-shadow: inset 0 -80px 70px -30px rgb(10 10 10 / 0.7);
+  pointer-events: none;
+}
+
+.profile-card__body {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: grid;
+  gap: 8px;
+  padding: 20px 18px 18px;
+}
+
+.profile-card__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.profile-card__link {
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-card__link:focus-visible {
+  outline: 2px solid #b8ff4f;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.profile-card__verified {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f4f6f2;
+  color: #0b0f06;
+}
+
+.profile-card__verified .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.profile-card__bio {
+  display: -webkit-box;
+  min-height: 2.9em;
+  margin: 0;
+  overflow: hidden;
+  color: rgb(244 246 242 / 0.82);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.profile-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.profile-card__stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-card__stats li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.profile-card__stats .icon {
+  color: rgb(244 246 242 / 0.7);
+}
+
+/* Le bouton passe au-dessus du lien qui couvre la carte */
+.profile-card__action {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+/* Écrire au membre : petite icône ronde en verre, à côté de Suivre */
+.profile-card__message {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgb(244 246 242 / 0.3);
+  border-radius: 50%;
+  background: rgb(244 246 242 / 0.14);
+  color: #f4f6f2;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.profile-card__message:hover {
+  background: #b8ff4f;
+  color: #0b0f06;
+}
+
+/* Bouton Suivre : pilule blanche ; une fois abonné, pilule de verre */
+.profile-card .follow-btn,
+.profile-card__self {
+  min-width: 0;
+  padding-inline: 16px;
+  border-color: transparent;
+  background: #f4f6f2;
+  color: #0b0f06;
+  box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.6);
+}
+
+.profile-card .follow-btn:hover,
+.profile-card__self:hover {
+  background: #b8ff4f;
+  color: #0b0f06;
+}
+
+.profile-card .follow-btn[aria-pressed="true"] {
+  border-color: rgb(244 246 242 / 0.3);
+  background: rgb(244 246 242 / 0.14);
+  color: #f4f6f2;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.profile-card__hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+}
+
+@media (max-width: 1180px) {
+  .member-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .member-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .member-tiles {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 380px;
+    margin-inline: auto;
+  }
+}
+
 /* --- Cartes d'espaces ------------------------------------------------------------- */
 
 .facility-grid {
