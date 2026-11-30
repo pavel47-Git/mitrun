@@ -249,12 +249,13 @@
 /* --- CARTE MEMBRE (page « Membres ») : carte portrait --------------------------------------
    Cadre sombre aux coins très arrondis, photo de profil en plein cadre, flou progressif et
    ombre intérieure en bas pour la lisibilité, puis nom, bio, abonnés, publications et bouton
-   Suivre. Quatre cartes par ligne sur grand écran, une seule sur téléphone. */
+   Suivre. Cinq cartes par ligne sur grand écran, une seule sur téléphone. Quand la carte
+   est étroite (cinq par ligne), textes et boutons se resserrent pour garder les proportions. */
 
 .member-tiles {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s-5);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -268,6 +269,7 @@
   background: #1c1d1c;
   box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.8);
   color: #f4f6f2;
+  container: profile-card / inline-size;
   transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 
@@ -341,6 +343,7 @@
   position: absolute;
   inset: auto 0 0 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding: 20px 18px 18px;
 }
@@ -492,13 +495,89 @@
   border-radius: inherit;
 }
 
-@media (max-width: 1180px) {
+/* Carte étroite (cinq par ligne) : même dessin, en plus serré */
+@container profile-card (max-width: 270px) {
+  .profile-card__media {
+    border-radius: 22px;
+  }
+
+  .profile-card__body {
+    gap: 6px;
+    padding: 14px 12px 12px;
+  }
+
+  .profile-card__name {
+    gap: 6px;
+    font-size: 1.05rem;
+  }
+
+  .profile-card__verified {
+    width: 20px;
+    height: 20px;
+  }
+
+  .profile-card__verified .icon {
+    width: 13px;
+    height: 13px;
+  }
+
+  .profile-card__bio {
+    font-size: 0.8rem;
+  }
+
+  .profile-card__footer {
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .profile-card__stats {
+    gap: 9px;
+    font-size: 0.8rem;
+  }
+
+  .profile-card__stats li {
+    gap: 4px;
+  }
+
+  .profile-card__stats .icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .profile-card__action {
+    gap: 5px;
+  }
+
+  .profile-card__message {
+    width: 32px;
+    height: 32px;
+  }
+
+  .profile-card .follow-btn,
+  .profile-card__self {
+    padding-inline: 12px;
+    font-size: 0.8rem;
+  }
+
+  /* Le mot suffit sur une carte étroite : « S'abonner » / « Abonné » sans pictogramme */
+  .profile-card .follow-btn .icon {
+    display: none;
+  }
+}
+
+@media (max-width: 1240px) {
+  .member-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
   .member-tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 720px) {
   .member-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
