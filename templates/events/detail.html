@@ -3,6 +3,7 @@
 
 {% block title %}{{ event.title }} · {{ event.city }} · MITRUN{% endblock %}
 {% block meta_description %}{{ event.get_sport_display }} à {{ event.city }}, {{ event.starts_at|date:"j F Y" }} : {{ event.description|truncatechars:130 }}{% endblock %}
+{% block og %}{% og_tags title=event.title description=event.description image=event.cover %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/events.css' %}">{% endblock %}
 
 {% block content %}

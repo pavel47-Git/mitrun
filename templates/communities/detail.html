@@ -3,6 +3,7 @@
 
 {% block title %}{{ community.name }} · Communauté {{ community.get_sport_display }} · MITRUN{% endblock %}
 {% block meta_description %}{{ community.description|truncatechars:160 }}{% endblock %}
+{% block og %}{% og_tags title=community.name description=community.description image=community.banner|default:community.photo %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/community.css' %}">{% endblock %}
 
 {% block content %}

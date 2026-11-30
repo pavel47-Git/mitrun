@@ -3,6 +3,7 @@
 
 {% block title %}{{ product.name }} · {{ shop.name }} · MITRUN{% endblock %}
 {% block meta_description %}{{ product.get_condition_display }} · {{ product.price|amount }} XAF · {{ product.description|truncatechars:140 }}{% endblock %}
+{% block og %}{% og_tags title=product.name description=product.description image=product.photo kind="product" %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
 
 {% block content %}

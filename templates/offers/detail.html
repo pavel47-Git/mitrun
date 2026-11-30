@@ -3,6 +3,7 @@
 
 {% block title %}{{ offer.title }} · MITRUN{% endblock %}
 {% block meta_description %}{{ offer.get_kind_display }} : {{ offer.description|truncatechars:150 }}{% endblock %}
+{% block og %}{% og_tags title=offer.title description=offer.description image=offer.photo %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/offers.css' %}">{% endblock %}
 
 {% block content %}

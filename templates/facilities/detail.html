@@ -3,6 +3,7 @@
 
 {% block title %}{{ facility.name }} · {{ facility.city }} · MITRUN{% endblock %}
 {% block meta_description %}{{ facility.get_kind_display }} à {{ facility.city }} : {{ facility.description|truncatechars:150 }}{% endblock %}
+{% block og %}{% og_tags title=facility.name description=facility.description image=facility.cover %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/offers.css' %}">{% endblock %}
 
 {% block content %}

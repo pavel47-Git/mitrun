@@ -3,6 +3,7 @@
 
 {% block title %}{{ shop.name }} · Boutique à {{ shop.city }} · MITRUN{% endblock %}
 {% block meta_description %}{{ shop.name }}, boutique de sport à {{ shop.city }} : {{ shop.description|truncatechars:140 }}{% endblock %}
+{% block og %}{% og_tags title=shop.name description=shop.description %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/marketplace.css' %}">{% endblock %}
 
 {% block content %}

@@ -133,6 +133,9 @@ if len(sys.argv) > 1 and sys.argv[1] == "test":
 # --------------------------------------------------------------------------
 # Langue, fuseau horaire
 # --------------------------------------------------------------------------
+# Lien « mot de passe oublié » valable 2 heures.
+PASSWORD_RESET_TIMEOUT = 2 * 3600
+
 LANGUAGE_CODE = "fr"
 TIME_ZONE = "Africa/Douala"
 USE_I18N = True
@@ -231,6 +234,7 @@ MITRUN_TRUST_X_FORWARDED_FOR = env_bool("MITRUN_BEHIND_PROXY", False)
 MITRUN_RATE_LIMITS = {
     "login": (10, 60),
     "register": (10, 3600),
+    "password_reset": (5, 3600),
     "contact": (5, 3600),
     "search": (60, 60),
     "chat": (120, 60),

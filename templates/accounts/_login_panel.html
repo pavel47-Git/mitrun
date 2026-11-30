@@ -26,6 +26,7 @@
         {% include "partials/_form_errors.html" %}
         {% field form.identifier %}
         {% field form.password %}
+        <p class="auth-forgot"><a href="{% url 'accounts:password_reset' %}">Mot de passe oublié ?</a></p>
         <button class="btn btn--primary btn--lg btn--block" type="submit">Se connecter</button>
         <p class="auth-switch">
           Pas encore membre ?

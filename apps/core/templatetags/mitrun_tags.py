@@ -156,3 +156,48 @@ def site_banner(page):
     from apps.core.assets import banner
 
     return banner(page)
+
+
+OG_DEFAULT_TITLE = "MITRUN · Creative sport ecosystem"
+OG_DEFAULT_DESCRIPTION = (
+    "Coachs, espaces sportifs, boutique, communautés et événements : "
+    "MITRUN réunit tout le sport camerounais sur une seule plateforme."
+)
+OG_DEFAULT_IMAGE = "img/og-default.jpg"
+
+
+@register.inclusion_tag("partials/_og.html", takes_context=True)
+def og_tags(context, title="", description="", image=None, kind="website"):
+    """
+    Aperçu d'un lien partagé (WhatsApp, Facebook, LinkedIn, X) : balises Open Graph
+    avec adresses absolues. image : fichier (photo, bannière) ou adresse ; à défaut,
+    le visuel MITRUN fourni avec le site.
+    Usage : {% block og %}{% og_tags title=event.title description=… image=event.cover %}{% endblock %}
+    """
+    from django.templatetags.static import static
+    from django.utils.html import strip_tags
+
+    request = context.get("request")
+
+    def absolute(url: str) -> str:
+        return request.build_absolute_uri(url) if request is not None and url else url
+
+    image_url, is_default = "", False
+    if image and hasattr(image, "url"):
+        try:
+            image_url = image.url
+        except ValueError:
+            image_url = ""
+    elif isinstance(image, str):
+        image_url = image
+    if not image_url:
+        image_url, is_default = static(OG_DEFAULT_IMAGE), True
+    text = " ".join(strip_tags(str(description or OG_DEFAULT_DESCRIPTION)).split())
+    return {
+        "title": " ".join(str(title or OG_DEFAULT_TITLE).split())[:110],
+        "description": text[:200] + ("…" if len(text) > 200 else ""),
+        "image": absolute(image_url),
+        "image_is_default": is_default,
+        "url": absolute(request.path) if request is not None else "",
+        "kind": kind,
+    }

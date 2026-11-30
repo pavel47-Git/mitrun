@@ -3,6 +3,7 @@
 
 {% block title %}{{ post.author.display_name }} : {{ post.text|default:"publication"|truncatechars:60 }} · MITRUN{% endblock %}
 {% block meta_description %}{{ post.text|default:"Publication sur MITRUN"|truncatechars:160 }}{% endblock %}
+{% block og %}{% with first=post.media.first %}{% if first and first.kind == "image" %}{% og_tags title=post.author.display_name description=post.text image=first.file kind="article" %}{% else %}{% og_tags title=post.author.display_name description=post.text kind="article" %}{% endif %}{% endwith %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/social.css' %}">{% endblock %}
 
 {% block content %}

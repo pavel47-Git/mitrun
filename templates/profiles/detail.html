@@ -3,6 +3,7 @@
 
 {% block title %}{{ member.display_name }} (@{{ member.username }}) · MITRUN{% endblock %}
 {% block meta_description %}{% if member.profile.bio %}{{ member.profile.bio|truncatechars:160 }}{% else %}Profil MITRUN de {{ member.display_name }}.{% endif %}{% endblock %}
+{% block og %}{% og_tags title=member.display_name description=member.profile.bio image=member.profile.banner|default:member.profile.avatar kind="profile" %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/places.css' %}"><link rel="stylesheet" href="{% static 'css/offers.css' %}"><link rel="stylesheet" href="{% static 'css/social.css' %}">{% endblock %}
 
 {% block content %}
