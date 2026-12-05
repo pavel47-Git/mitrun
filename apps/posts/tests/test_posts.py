@@ -296,16 +296,18 @@ class StoryTests(SocialTestCase):
         self.assertEqual((story.kind, story.background), ("text", "ocean"))
         self.assertAlmostEqual((story.expires_at - story.created_at).total_seconds(), 86400, delta=5)
 
-    def test_rail_order_me_followed_then_others_and_seen_disappears(self):
+    def test_rail_order_me_followed_then_others_and_seen_go_last(self):
         Follow.objects.create(follower=self.alice, following=self.carla)
-        bob_story = self.story(self.bob)
-        self.story(self.carla)
+        self.story(self.bob)
+        carla_story = self.story(self.carla)
         self.client.force_login(self.alice)
         rail = self.client.get(reverse("posts:feed")).context["rail"]
         self.assertEqual([entry["author"].username for entry in rail], ["alice", "carla", "bob"])
-        self.client.post(reverse("posts:story_view", args=[bob_story.pk]))
+        # Une story vue reste dans le bandeau, en gris et en dernier.
+        self.client.post(reverse("posts:story_view", args=[carla_story.pk]))
         rail = self.client.get(reverse("posts:feed")).context["rail"]
-        self.assertEqual([entry["author"].username for entry in rail], ["alice", "carla"])
+        self.assertEqual([entry["author"].username for entry in rail], ["alice", "bob", "carla"])
+        self.assertEqual([entry.get("seen") for entry in rail[1:]], [False, True])
 
     def test_views_reactions_and_owner_tools(self):
         story = self.story(self.alice)

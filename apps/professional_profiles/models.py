@@ -3,7 +3,51 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 
-from apps.core.constants import SPORTS
+from apps.core.constants import SPORT_LABELS, SPORTS
+
+# Un coach présente jusqu'à 5 disciplines différentes. La première est sa discipline principale,
+# gardée aussi dans le champ `discipline` (annuaire, cartes, back-office, recherches existantes).
+MAX_DISCIPLINES = 5
+
+
+def clean_disciplines(values, *, keep_order_of=()) -> list[str]:
+    """
+    Disciplines valides, sans doublon, 5 au plus. Celles de `keep_order_of` (la liste
+    précédente) gardent leur ordre en tête : ajouter une discipline ne change pas la principale.
+    """
+    wanted = [value for value in (values or []) if value in SPORT_LABELS]
+    ordered = [code for code in keep_order_of if code in wanted] + wanted
+    return list(dict.fromkeys(ordered))[:MAX_DISCIPLINES]
+
+
+def discipline_q(code: str) -> Q:
+    """Coachs (ou demandes) qui proposent cette discipline, principale ou non."""
+    # La liste est enregistrée en JSON (["running", "fitness"]) : les guillemets évitent
+    # qu'un code en trouve un autre qui le contiendrait.
+    return Q(discipline=code) | Q(disciplines__icontains=f'"{code}"')
+
+
+class DisciplinesMixin:
+    """Lecture des disciplines d'une demande pro ou d'un profil coach."""
+
+    @property
+    def discipline_codes(self) -> list[str]:
+        codes = clean_disciplines(self.disciplines)
+        if not codes and self.discipline:
+            codes = [self.discipline]
+        return codes
+
+    @property
+    def discipline_labels(self) -> list[str]:
+        return [SPORT_LABELS[code] for code in self.discipline_codes]
+
+    def get_disciplines_display(self) -> str:
+        return ", ".join(self.discipline_labels)
+
+    def sync_disciplines(self):
+        """Avant l'enregistrement : liste propre, et `discipline` = la première."""
+        self.disciplines = self.discipline_codes
+        self.discipline = self.disciplines[0] if self.disciplines else ""
 
 
 class Activity(models.TextChoices):
@@ -15,7 +59,7 @@ class Activity(models.TextChoices):
     ORGANIZER = "organizer", "Organisateur"
 
 
-class ProfessionalApplication(models.Model):
+class ProfessionalApplication(DisciplinesMixin, models.Model):
     """Demande d'activité professionnelle, validée manuellement par l'équipe (RG03)."""
 
     class Status(models.TextChoices):
@@ -33,13 +77,14 @@ class ProfessionalApplication(models.Model):
     status = models.CharField("statut", max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
 
     # Champs adaptés à l'activité (vides quand ils ne s'appliquent pas).
-    discipline = models.CharField("discipline", max_length=30, choices=SPORTS, blank=True)
+    discipline = models.CharField("discipline principale", max_length=30, choices=SPORTS, blank=True)
+    disciplines = models.JSONField("disciplines", default=list, blank=True)
     experience_years = models.PositiveSmallIntegerField(
         "années d'expérience", null=True, blank=True, validators=[MaxValueValidator(60)]
     )
     zone = models.CharField("zone d'intervention", max_length=120, blank=True)
     hourly_rate = models.PositiveIntegerField(
-        "tarif horaire (XAF)", null=True, blank=True, validators=[MinValueValidator(100)]
+        "tarif horaire de base (XAF)", null=True, blank=True, validators=[MinValueValidator(100)]
     )
     structure_name = models.CharField("nom de la structure", max_length=120, blank=True)
     city = models.CharField("ville", max_length=80, blank=True)
@@ -82,6 +127,10 @@ class ProfessionalApplication(models.Model):
     def __str__(self) -> str:
         return f"{self.user} · {self.get_activity_display()} · {self.get_status_display()}"
 
+    def save(self, *args, **kwargs):
+        self.sync_disciplines()
+        super().save(*args, **kwargs)
+
     @property
     def links(self) -> list[str]:
         return [line.strip() for line in self.useful_links.splitlines() if line.strip()]
@@ -123,27 +172,39 @@ class ProProfileBase(models.Model):
         return [line.strip() for line in self.useful_links.splitlines() if line.strip()]
 
 
-class CoachProfile(ProProfileBase):
+class CoachProfile(DisciplinesMixin, ProProfileBase):
     icon = "stopwatch"
     activity = Activity.COACH
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, verbose_name="membre", on_delete=models.CASCADE, related_name="coach_profile"
     )
-    discipline = models.CharField("discipline", max_length=30, choices=SPORTS)
+    discipline = models.CharField("discipline principale", max_length=30, choices=SPORTS)
+    disciplines = models.JSONField("disciplines", default=list, blank=True)
     experience_years = models.PositiveSmallIntegerField("années d'expérience", default=0)
     zone = models.CharField("zone d'intervention", max_length=120, blank=True)
-    hourly_rate = models.PositiveIntegerField("tarif horaire (XAF)", null=True, blank=True)
+    hourly_rate = models.PositiveIntegerField("tarif horaire de base (XAF)", null=True, blank=True)
 
     class Meta:
         verbose_name = "profil coach"
         verbose_name_plural = "profils coachs"
 
     def __str__(self) -> str:
-        return f"Coach {self.user} · {self.get_discipline_display()}"
+        return f"Coach {self.user} · {self.get_disciplines_display()}"
+
+    def save(self, *args, **kwargs):
+        self.sync_disciplines()
+        super().save(*args, **kwargs)
 
     @property
     def headline(self) -> str:
-        return self.get_discipline_display()
+        return " · ".join(self.discipline_labels)
+
+    @property
+    def disciplines_short(self) -> str:
+        """Pour les cartes : deux disciplines, puis « +n »."""
+        labels = self.discipline_labels
+        text = " · ".join(labels[:2])
+        return f"{text} +{len(labels) - 2}" if len(labels) > 2 else text
 
 
 class FacilityManagerProfile(ProProfileBase):

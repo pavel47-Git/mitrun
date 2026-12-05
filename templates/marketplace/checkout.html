@@ -9,7 +9,7 @@
   <header class="section-head">
     <div>
       <a class="eyebrow" href="{% if from_cart %}{% url 'marketplace:cart' %}{% else %}{{ source_product.get_absolute_url }}{% endif %}">{% if from_cart %}Panier{% else %}Retour au produit{% endif %}</a>
-      <h1 class="h1 section-head__title">Livraison &amp; paiement.</h1>
+      <h1 class="h1 section-head__title">Livraison &amp; paiement<span class="hero__dot">.</span></h1>
     </div>
     <div class="section-head__aside">
       <ol class="steps" aria-label="Étapes de la commande">

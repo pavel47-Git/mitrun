@@ -55,10 +55,11 @@ def home_coaches(limit: int = 10):
     )
 
 
-def home_events(limit: int = 4):
-    from apps.events.services import upcoming_events
+def home_events():
+    """Les 4 cartes empilées de la section « Événements » (règles de sélection : apps.events.services)."""
+    from apps.events.services import home_events as select_home_events
 
-    return list(upcoming_events()[:limit])
+    return select_home_events()
 
 
 def home_facilities(limit: int = 9):
@@ -92,19 +93,6 @@ def booster_card(user) -> dict:
         "days": platform.month_days,
         "is_pro": bool(validated_activities(user)) if user.is_authenticated else False,
     }
-
-
-def platform_counters() -> list[dict]:
-    from apps.finance.models import PlatformSettings
-
-    platform = PlatformSettings.load()
-    members = get_user_model().objects.filter(is_active=True).count()
-    return [
-        {"value": members, "suffix": "", "label": "membres inscrits sur MITRUN"},
-        {"value": 0, "suffix": " XAF", "label": "pour les sportifs : l'usage est gratuit"},
-        {"value": int(platform.commission_rate), "suffix": " %", "label": "de commission, seulement quand la plateforme rapporte"},
-        {"value": platform.shop_free_sales, "suffix": "", "label": "premières ventes sans commission pour chaque boutique"},
-    ]
 
 
 def about_context() -> dict:

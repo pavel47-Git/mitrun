@@ -18,7 +18,9 @@
   <div class="bo-form__grid">
     {% for field in form %}
       {% if field.is_hidden %}{{ field }}{% else %}
-        {% if field.field.widget.input_type == "file" %}
+        {% if field.name == "disciplines" and form.disciplines_order_name %}
+          <div class="bo-form__wide">{% include "professional_profiles/_discipline_picker.html" %}</div>
+        {% elif field.field.widget.input_type == "file" %}
           <div class="bo-form__file">
             {% if field.value and field.value.url %}
               <a class="bo-form__current" href="{{ field.value.url }}" target="_blank" rel="noopener">

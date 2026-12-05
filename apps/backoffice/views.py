@@ -193,6 +193,7 @@ def section_list(request, key):
             "prev_query": _querystring(params, page=page.previous_page_number()) if page.has_previous() else "",
             "next_query": _querystring(params, page=page.next_page_number()) if page.has_next() else "",
             "current_query": _querystring(params, page=page.number if page.number > 1 else None),
+            "panel": section.panel() if section.panel else "",
             "nav_active": section.key,
         },
     )

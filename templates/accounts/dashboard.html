@@ -18,7 +18,7 @@
       {% include "partials/_avatar.html" with person=user avatar_class="avatar--xl" %}
       <div class="space-head__id">
         <span class="eyebrow">Mon espace</span>
-        <h1 class="h2" id="space-title">Salut, {{ user.display_name }}.</h1>
+        <h1 class="h2" id="space-title">Salut, {{ user.display_name }}<span class="hero__dot">.</span></h1>
         <div class="cluster">
           <span class="chip chip--glass">{% icon "user" 14 %} Mode {{ user.get_role_display|lower }}</span>
           <span class="chip chip--glass">@{{ user.username }}</span>
@@ -30,7 +30,7 @@
         {% optional_url "posts:create" as create_post_url %}
         {% optional_url "posts:story_create" as create_story_url %}
         {% if create_post_url %}<a class="btn btn--primary btn--arrow" href="{{ create_post_url }}" data-modal-url="{{ create_post_url }}">Publier <span class="btn__arrow">{% icon "edit" 16 %}</span></a>{% endif %}
-        {% if create_story_url %}<a class="btn btn--ghost" href="{{ create_story_url }}" data-modal-url="{{ create_story_url }}">{% icon "plus" 16 %} Story</a>{% endif %}
+        {% if create_story_url %}<a class="btn btn--ghost" href="{{ create_story_url }}" data-story-compose>{% icon "plus" 16 %} Story</a>{% endif %}
         <a class="btn btn--ghost" href="{% url 'profiles:edit' %}">{% icon "settings" 16 %} Mon profil</a>
       </div>
     </div>
@@ -203,7 +203,7 @@
   <section class="space-pro" aria-labelledby="pro-title">
     <header class="space-tiles__head">
       <span class="eyebrow">Activités pro</span>
-      <h2 class="h2" id="pro-title">{% if pro_profiles %}Mes comptes pro.{% else %}Et si tu devenais pro ?{% endif %}</h2>
+      <h2 class="h2" id="pro-title">{% if pro_profiles %}Mes comptes pro<span class="hero__dot">.</span>{% else %}Et si tu devenais pro ?{% endif %}</h2>
       {% if pro_profiles %}
         {% optional_url "pro_space:home" as pro_space_url %}
         {% if pro_space_url %}<a class="btn btn--primary btn--arrow space-pro__open" href="{{ pro_space_url }}">Ouvrir mon espace pro <span class="btn__arrow">{% icon "arrow-up-right" 16 %}</span></a>{% endif %}
@@ -296,7 +296,7 @@
   <section class="space-tiles" aria-labelledby="tiles-title">
     <header class="space-tiles__head">
       <span class="eyebrow">Raccourcis</span>
-      <h2 class="h2" id="tiles-title">Tout ce que tu fais sur MITRUN.</h2>
+      <h2 class="h2" id="tiles-title">Tout ce que tu fais sur MITRUN<span class="hero__dot">.</span></h2>
     </header>
     <div class="grid grid--3">
       {% for tile in tiles %}
@@ -329,3 +329,6 @@
 </div>
 {% endwith %}
 {% endblock %}
+
+{# Lecteur de stories : « Voir ma story » juste après une publication depuis Mon espace #}
+{% block modals %}{% include "posts/_story_viewer.html" %}{% endblock %}

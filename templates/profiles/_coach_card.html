@@ -21,7 +21,7 @@ qui se termine en anneau autour de la photo de profil, texte blanc lisible, badg
     </div>
     <div class="coach-card__text">
       <h3 class="coach-card__name"><a class="coach-card__link" href="{% url 'profiles:detail' member.username %}">{{ member.display_name }}</a></h3>
-      <p class="coach-card__meta">{{ coach.get_discipline_display }}{% if coach.zone or coach.city %} · {{ coach.zone|default:coach.city }}{% endif %}</p>
+      <p class="coach-card__meta">{{ coach.disciplines_short }}{% if coach.zone or coach.city %} · {{ coach.zone|default:coach.city }}{% endif %}</p>
       <p class="coach-card__meta">{% if coach.experience_years %}{{ coach.experience_years }} an{{ coach.experience_years|pluralize }} d'expérience{% else %}Nouveau coach{% endif %}</p>
     </div>
   </div>

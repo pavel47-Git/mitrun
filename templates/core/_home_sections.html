@@ -7,7 +7,7 @@
     <header class="section-head">
       <div data-reveal>
         <span class="eyebrow">05 / À la une</span>
-        <h2 class="h1 section-head__title" id="featured-title">La sélection<br><span class="muted">de l'équipe.</span></h2>
+        <h2 class="h1 section-head__title" id="featured-title">La sélection<br><span class="muted">de l'équipe<span class="hero__dot">.</span></span></h2>
       </div>
     </header>
     <div class="featured__grid featured__grid--{{ featured|length }}">
@@ -35,7 +35,7 @@
       <header class="section-head">
         <div data-reveal>
           <span class="eyebrow">06 / Nos coachs</span>
-          <h2 class="h1 section-head__title" id="coaches-title">Ils te font<br><span class="muted">progresser.</span></h2>
+          <h2 class="h1 section-head__title" id="coaches-title">Ils te font<br><span class="muted">progresser<span class="hero__dot">.</span></span></h2>
         </div>
         <div class="section-head__aside" data-reveal data-reveal-delay="1">
           <p>Des coachs validés par l'équipe, en salle, sur la piste ou à domicile. Clique sur une carte pour découvrir le profil, les forfaits et les avis.</p>
@@ -56,37 +56,93 @@
   </section>
 {% endif %}
 
-{# 7. Espace événements #}
+{# 7. Espace événements : cartes empilées au défilement (4 au plus, sélection : apps.events.services.home_events) #}
 {% optional_url "events:list" as events_url %}
 {% if events_url %}
-  <section class="container section home-events" aria-labelledby="home-events-title">
-    <header class="section-head">
-      <div data-reveal>
-        <span class="eyebrow">07 / Événements</span>
-        <h2 class="h1 section-head__title" id="home-events-title">Les prochains<br><span class="muted">rendez-vous.</span></h2>
+  {% site_asset "default_event" "img/photos/evenement.jpg" as default_event_photo %}
+  <section class="section home-events" aria-labelledby="home-events-title">
+    <div class="container">
+      <header class="section-head">
+        <div data-reveal>
+          <span class="eyebrow">07 / Événements</span>
+          <h2 class="h1 section-head__title" id="home-events-title">Les prochains<br><span class="muted">rendez-vous<span class="hero__dot">.</span></span></h2>
+        </div>
+        <div class="section-head__aside" data-reveal data-reveal-delay="1">
+          <p>Courses, tournois, stages : inscription en un clic, paiement Mobile Money, rappel la veille.</p>
+          <a class="btn btn--soft btn--arrow" href="{{ events_url }}">Tous les événements <span class="btn__arrow">{% icon "arrow-up-right" 16 %}</span></a>
+        </div>
+      </header>
+    </div>
+    {% if events %}
+      <div class="event-stack event-stack--{{ events|length }}" data-event-stack>
+        {% for event in events %}
+          <div class="event-stack__slot" data-stack-slot>
+            <article class="event-stack__card" data-stack-card aria-labelledby="home-event-{{ event.pk }}">
+              <div class="event-stack__info">
+                <div>
+                  <p class="event-stack__meta">
+                    <span>{{ event.get_sport_display }}</span>
+                    <span class="event-stack__sep" aria-hidden="true"></span>
+                    <span>{{ event.city }}</span>
+                    {% if event.home_source == "manual" %}
+                      <span class="event-stack__flag">{% icon "star" 12 %} À la une</span>
+                    {% elif event.home_source == "boosted" %}
+                      <span class="event-stack__flag">{% icon "bolt" 12 %} Sponsorisé</span>
+                    {% endif %}
+                  </p>
+                  <h3 class="event-stack__title" id="home-event-{{ event.pk }}">{{ event.title }}</h3>
+                  <p class="event-stack__text">{{ event.description|truncatechars:220 }}</p>
+                  <dl class="event-stack__facts">
+                    <div>
+                      <dt>{% icon "calendar" 14 %} Date</dt>
+                      <dd><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"l j F Y · G\hi" }}</time></dd>
+                    </div>
+                    <div>
+                      <dt>{% icon "map-pin" 14 %} Lieu</dt>
+                      <dd>{{ event.venue }}, {{ event.city }}</dd>
+                    </div>
+                    <div>
+                      <dt>{% icon "user" 14 %} Organisateur</dt>
+                      <dd>{{ event.organizer.display_name }}</dd>
+                    </div>
+                    <div>
+                      <dt>{% icon "tag" 14 %} Tarif</dt>
+                      <dd>{% if event.price %}{{ event.price|amount }} XAF{% else %}Gratuit{% endif %}{% if event.left is not None %} · {% if event.left == 0 %}complet{% else %}{{ event.left }} place{{ event.left|pluralize }}{% endif %}{% endif %}</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div class="event-stack__foot">
+                  <a class="btn btn--lg btn--arrow event-stack__cta" href="{{ event.get_absolute_url }}">
+                    {% if event.left == 0 %}Voir l'événement{% else %}Voir et s'inscrire{% endif %}
+                    <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span>
+                  </a>
+                </div>
+              </div>
+              <div class="event-stack__media">
+                <div class="event-stack__zoom" data-stack-zoom>
+                  {% if event.cover %}
+                    <img src="{{ event.cover.url }}" alt="Photo de l'événement {{ event.title }}" loading="lazy" decoding="async">
+                  {% else %}
+                    <img class="photo-mono" src="{{ default_event_photo }}" alt="" loading="lazy" decoding="async">
+                  {% endif %}
+                </div>
+                <span class="event-date event-stack__date" aria-hidden="true">
+                  <strong>{{ event.starts_at|date:"d" }}</strong>
+                  <span>{{ event.starts_at|date:"M" }}</span>
+                </span>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
       </div>
-      <div class="section-head__aside" data-reveal data-reveal-delay="1">
-        <p>Courses, tournois, stages : inscription en un clic, paiement Mobile Money, rappel la veille.</p>
-        <a class="btn btn--soft btn--arrow" href="{{ events_url }}">Tous les événements <span class="btn__arrow">{% icon "arrow-up-right" 16 %}</span></a>
-      </div>
-    </header>
-    <div class="home-events__grid">
-      {# Emplacement réservé à une animation à venir (cahier des charges 4.2, point 7). #}
-      <div class="home-events__stage on-media" aria-hidden="true" data-reveal>
-        <span class="home-events__ring"></span>
-        <span class="home-events__ring home-events__ring--2"></span>
-        <span class="home-events__ring home-events__ring--3"></span>
-        <p class="home-events__count"><strong>{{ events|length }}</strong><span>événement{{ events|length|pluralize }} à venir</span></p>
-      </div>
-      {% for event in events|slice:":3" %}
-        <div data-reveal data-reveal-delay="{{ forloop.counter }}">{% include "events/_event_card.html" %}</div>
-      {% empty %}
+    {% else %}
+      <div class="container">
         <div class="home-events__empty">
           <p class="h4">Le calendrier se remplit bientôt.</p>
           <p class="muted">Tu organises une course ou un tournoi ? Publie-le sur MITRUN.</p>
         </div>
-      {% endfor %}
-    </div>
+      </div>
+    {% endif %}
   </section>
 {% endif %}
 
@@ -96,7 +152,7 @@
     <header class="section-head section-head--carousel">
       <div data-reveal>
         <span class="eyebrow">08 / Espaces sportifs</span>
-        <h2 class="h1 section-head__title" id="home-facilities-title">Réserve<br><span class="muted">ton terrain.</span></h2>
+        <h2 class="h1 section-head__title" id="home-facilities-title">Réserve<br><span class="muted">ton terrain<span class="hero__dot">.</span></span></h2>
       </div>
       <div class="carousel-controls" data-reveal data-reveal-delay="1">
         <button class="icon-btn icon-btn--soft" type="button" aria-label="Espaces précédents" data-hc-prev="facilities">{% icon "arrow-left" 20 %}</button>
@@ -120,7 +176,7 @@
     <header class="section-head section-head--carousel">
       <div data-reveal>
         <span class="eyebrow">09 / Boutique</span>
-        <h2 class="h1 section-head__title" id="home-products-title">Équipe-toi<br><span class="muted">pour jouer.</span></h2>
+        <h2 class="h1 section-head__title" id="home-products-title">Équipe-toi<br><span class="muted">pour jouer<span class="hero__dot">.</span></span></h2>
       </div>
       <div class="carousel-controls" data-reveal data-reveal-delay="1">
         <button class="icon-btn icon-btn--soft" type="button" aria-label="Produits précédents" data-hc-prev="products">{% icon "arrow-left" 20 %}</button>

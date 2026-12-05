@@ -12,7 +12,7 @@
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Exists, OuterRef, Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
@@ -22,7 +22,7 @@ from apps.notifications.services import notify
 from apps.payments.models import Payment
 from apps.payments.services import PaymentError, complete_payment, create_payment, refund_payment
 
-from .models import EventRegistration, SportEvent
+from .models import EventRegistration, FeaturedEvent, SportEvent
 
 UNPAID_HOLD = timedelta(minutes=30)
 FREE_CANCELLATION_HOURS = 24
@@ -68,6 +68,53 @@ def public_events():
 
 def upcoming_events():
     return public_events().filter(starts_at__gt=timezone.now()).order_by("starts_at")
+
+
+# --- Section « Événements » de l'accueil ---------------------------------------------------------
+
+
+def home_events(limit: int = FeaturedEvent.SLOTS) -> list[SportEvent]:
+    """
+    Les cartes de l'accueil (4 au plus, jamais deux fois le même événement), dans cet ordre :
+    1. les mises en avant de l'équipe dont la période d'affichage est en cours (par priorité) ;
+    2. les événements des organisateurs qui ont un Booster actif (les plus proches d'abord) ;
+    3. les autres événements à venir, les plus proches d'abord.
+    Seuls les événements publiés, à venir et d'un organisateur actif sont retenus : un événement
+    terminé, annulé, en brouillon ou désactivé ne s'affiche jamais. Chaque événement reçoit
+    `home_source` (manual, boosted ou upcoming).
+    """
+    from apps.finance.models import BoostSubscription
+
+    now = timezone.now()
+    eligible = upcoming_events().annotate(
+        is_boosted=Exists(
+            BoostSubscription.objects.filter(user=OuterRef("organizer"), is_cancelled=False, starts_at__lte=now, ends_at__gt=now)
+        )
+    )
+    eligible_ids = SportEvent.objects.filter(
+        status=SportEvent.Status.PUBLISHED, organizer__is_active=True, starts_at__gt=now
+    ).values("pk")
+
+    chosen: dict[int, str] = {}
+    manual = FeaturedEvent.objects.running(now).filter(event__in=eligible_ids).order_by("position", "starts_at", "pk")
+    for event_id in manual.values_list("event_id", flat=True):
+        if len(chosen) < limit:
+            chosen.setdefault(event_id, "manual")
+    for source, queryset in (("boosted", eligible.filter(is_boosted=True)), ("upcoming", eligible)):
+        missing = limit - len(chosen)
+        if missing <= 0:
+            break
+        for event_id in queryset.exclude(pk__in=list(chosen)).order_by("starts_at", "pk").values_list("pk", flat=True)[:missing]:
+            chosen[event_id] = source
+
+    events = {event.pk: event for event in eligible.filter(pk__in=list(chosen))}
+    result = []
+    for event_id, source in chosen.items():
+        event = events.get(event_id)
+        if event is not None:
+            event.home_source = source
+            result.append(event)
+    return result
 
 
 def _when(event: SportEvent) -> str:

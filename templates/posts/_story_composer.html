@@ -1,0 +1,133 @@
+{% load mitrun_tags %}
+{# Éditeur de story plein écran (static/js/modules/story-editor.js) : choisir, personnaliser, publier. #}
+{# Sans JavaScript, les liens [data-story-compose] mènent au formulaire classique (posts:story_create). #}
+<dialog class="story-composer on-media" aria-label="Nouvelle story" data-story-composer data-create-url="{% url 'posts:story_create' %}" data-username="{{ user.username }}" data-profile-url="{% url 'profiles:detail' user.username %}">
+  <div class="story-composer__stage" data-sc-stage>
+    <div class="story-composer__canvas" data-sc-canvas>
+      <div class="story-composer__backdrop" data-sc-backdrop aria-hidden="true"></div>
+      <div class="story-composer__media" data-sc-media></div>
+      <div class="story-layer" data-sc-layer></div>
+    </div>
+
+    <header class="story-composer__top">
+      <button class="sc-round" type="button" data-sc-close aria-label="Fermer l'éditeur">{% icon "close" 22 %}</button>
+      <span class="story-composer__count" data-sc-count hidden></span>
+    </header>
+
+    {# 1. Choisir : galerie (plusieurs fichiers possibles), appareil photo, ou texte sur fond coloré #}
+    <section class="story-composer__start" data-sc-start aria-labelledby="sc-start-title">
+      <div class="story-composer__start-head">
+        <span class="eyebrow">Story · visible 24 h</span>
+        <h2 class="h3" id="sc-start-title">Partage ton moment.</h2>
+      </div>
+      <div class="story-composer__choices">
+        <label class="sc-choice">
+          <span class="sc-choice__icon">{% icon "image" 26 %}</span>
+          <span><strong>Galerie</strong><small>Photos ou vidéos de 30 s</small></span>
+          <input class="visually-hidden" type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple data-sc-pick>
+        </label>
+        <label class="sc-choice sc-choice--camera">
+          <span class="sc-choice__icon">{% icon "camera" 26 %}</span>
+          <span><strong>Appareil photo</strong><small>Prendre une photo ou une vidéo</small></span>
+          <input class="visually-hidden" type="file" accept="image/*,video/*" capture="environment" data-sc-camera>
+        </label>
+        <button class="sc-choice" type="button" data-sc-text-mode>
+          <span class="sc-choice__icon">{% icon "type" 26 %}</span>
+          <span><strong>Texte</strong><small>Un message sur fond coloré</small></span>
+        </button>
+      </div>
+      <p class="story-composer__drop-hint">Tu peux aussi glisser une photo ou une vidéo ici.</p>
+      <p class="story-composer__start-error" role="alert" data-sc-start-error hidden></p>
+    </section>
+
+    {# 2. Personnaliser (mode « Modifier ») #}
+    <div class="story-composer__tools" role="toolbar" aria-label="Personnaliser la story" data-sc-tools hidden>
+      <button class="sc-tool" type="button" data-sc-add-text>{% icon "type" 22 %}<span>Texte</span></button>
+      <button class="sc-tool" type="button" data-sc-add-emoji>{% icon "smile" 22 %}<span>Emoji</span></button>
+      <button class="sc-tool" type="button" data-sc-crop data-sc-only="photo">{% icon "crop" 22 %}<span>Recadrer</span></button>
+      <label class="sc-tool" data-sc-only="media">{% icon "refresh" 22 %}<span>Changer</span><input class="visually-hidden" type="file" accept="image/*,video/mp4,video/quicktime,video/webm" data-sc-replace></label>
+      <button class="sc-tool" type="button" data-sc-remove data-sc-only="media">{% icon "trash" 22 %}<span>Retirer</span></button>
+      <div class="sc-backgrounds" role="radiogroup" aria-label="Fond" data-sc-only="text" data-sc-backgrounds></div>
+    </div>
+
+    {# Recadrage d'une photo : format + zoom ; on glisse la photo pour la placer #}
+    <div class="sc-panel" data-sc-crop-panel hidden>
+      <p class="sc-panel__hint">Glisse la photo pour la placer.</p>
+      <div class="sc-chips" role="radiogroup" aria-label="Format" data-sc-ratios></div>
+      <label class="sc-zoom">{% icon "search" 16 %}<span class="visually-hidden">Zoom</span><input type="range" min="1" max="4" step="0.01" value="1" data-sc-zoom></label>
+      <div class="sc-panel__actions">
+        <button class="btn btn--ghost sc-btn" type="button" data-sc-crop-reset>Réinitialiser</button>
+        <button class="btn btn--primary sc-btn" type="button" data-sc-crop-done>{% icon "check" 18 %} OK</button>
+      </div>
+    </div>
+
+    {# 3. Aperçu puis publication #}
+    <footer class="story-composer__bar" data-sc-bar hidden>
+      <p class="story-composer__error" role="alert" data-sc-error hidden>
+        {% icon "alert" 18 %}<span data-sc-error-text></span>
+        <button class="btn btn--sm btn--primary" type="button" data-sc-retry>Réessayer</button>
+      </p>
+      <div class="story-composer__actions">
+        <button class="btn btn--ghost sc-btn" type="button" data-sc-cancel>Annuler</button>
+        <button class="btn btn--soft sc-btn" type="button" data-sc-edit>{% icon "edit" 18 %} Modifier</button>
+        <button class="btn btn--soft sc-btn" type="button" data-sc-preview hidden>{% icon "eye" 18 %} Aperçu</button>
+        <button class="btn btn--primary sc-btn sc-btn--publish" type="button" data-sc-publish>Publier {% icon "send" 18 %}</button>
+      </div>
+    </footer>
+
+    {# Écrire ou modifier un texte #}
+    <div class="sc-sheet sc-sheet--text" role="dialog" aria-label="Texte de la story" data-sc-text-sheet hidden>
+      <div class="sc-sheet__head">
+        <button class="btn btn--ghost sc-btn" type="button" data-sc-text-cancel>Annuler</button>
+        <button class="btn btn--primary sc-btn" type="button" data-sc-text-ok>{% icon "check" 18 %} OK</button>
+      </div>
+      <div class="sc-sheet__write">
+        <label class="visually-hidden" for="sc-textarea">Ton texte</label>
+        <textarea class="sc-textarea" id="sc-textarea" rows="3" maxlength="120" placeholder="Écris quelque chose…" data-sc-textarea></textarea>
+      </div>
+      <div class="sc-sheet__options">
+        <div class="sc-chips" role="radiogroup" aria-label="Police" data-sc-fonts></div>
+        <div class="sc-colors" role="radiogroup" aria-label="Couleur" data-sc-colors></div>
+        <button class="sc-chip sc-chip--style" type="button" aria-pressed="false" data-sc-style>Fond coloré</button>
+      </div>
+    </div>
+
+    {# Choisir un emoji #}
+    <div class="sc-sheet sc-sheet--emoji" role="dialog" aria-label="Ajouter un emoji" data-sc-emoji-sheet hidden>
+      <div class="sc-sheet__bar">
+        <p class="h4">Emojis</p>
+        <button class="sc-round" type="button" aria-label="Fermer les emojis" data-sc-emoji-close>{% icon "close" 20 %}</button>
+      </div>
+      <div class="sc-emojis" data-sc-emojis></div>
+    </div>
+
+    {# Envoi en cours #}
+    <div class="sc-progress" role="status" aria-live="polite" data-sc-progress hidden>
+      <span class="spinner"></span>
+      <p>Publication… <span data-sc-percent>0</span> %</p>
+      <span class="sc-progress__bar"><span data-sc-progress-bar></span></span>
+    </div>
+
+    {# Confirmation (abandon d'une story en cours) #}
+    <div class="sc-sheet sc-sheet--confirm" role="alertdialog" aria-labelledby="sc-confirm-text" data-sc-confirm hidden>
+      <p class="h4" id="sc-confirm-text" data-sc-confirm-text>Abandonner cette story ?</p>
+      <p class="muted">Tes modifications seront perdues.</p>
+      <div class="sc-panel__actions">
+        <button class="btn btn--soft sc-btn" type="button" data-sc-confirm-no>Continuer</button>
+        <button class="btn btn--danger sc-btn" type="button" data-sc-confirm-yes>Abandonner</button>
+      </div>
+    </div>
+
+    {# Story publiée : en ajouter une autre, la voir, ou terminer #}
+    <div class="sc-done" role="status" data-sc-done hidden>
+      <span class="sc-done__check">{% icon "check" 34 %}</span>
+      <p class="h3">C'est en ligne !</p>
+      <p class="muted" data-sc-done-text>Ta story est visible 24 h.</p>
+      <div class="sc-done__actions">
+        <button class="btn btn--primary btn--lg sc-btn" type="button" data-sc-again>{% icon "plus" 18 %} Ajouter une autre story</button>
+        <button class="btn btn--soft btn--lg sc-btn" type="button" data-sc-see>{% icon "play" 18 %} Voir ma story</button>
+        <button class="btn btn--ghost btn--lg sc-btn" type="button" data-sc-finish>Terminer</button>
+      </div>
+    </div>
+  </div>
+</dialog>

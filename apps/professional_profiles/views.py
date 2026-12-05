@@ -9,8 +9,8 @@ from apps.core.http import is_ajax
 from apps.core.navigation import optional_reverse
 from apps.core.security import next_url_from_request
 
-from .forms import DecisionForm, ProApplicationForm
-from .models import ProfessionalApplication
+from .forms import CoachProfileForm, DecisionForm, ProApplicationForm
+from .models import CoachProfile, ProfessionalApplication
 from .services import ApplicationError, approve_application, reject_application, submit_application, switch_mode
 
 
@@ -42,6 +42,27 @@ def apply(request):
     }
     template = "professional_profiles/_apply_panel.html" if in_modal else "professional_profiles/apply.html"
     return render(request, template, context, status=400 if request.method == "POST" else 200)
+
+
+@member_required
+@require_http_methods(["GET", "POST"])
+def coach_profile(request):
+    """Le coach modifie son profil : disciplines (1 à 5), tarif horaire de base, présentation…"""
+    coach = CoachProfile.objects.filter(user=request.user).select_related("user").first()
+    if coach is None:
+        messages.info(request, "Cette page est réservée aux coachs validés par l'équipe.")
+        return redirect("pro:apply")
+    form = CoachProfileForm(request.POST or None, instance=coach, user=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Profil coach enregistré : ta fiche publique est à jour.")
+        return redirect("pro:coach_profile")
+    return render(
+        request,
+        "professional_profiles/coach_profile.html",
+        {"form": form, "coach": coach},
+        status=400 if request.method == "POST" else 200,
+    )
 
 
 @require_POST

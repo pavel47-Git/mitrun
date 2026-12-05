@@ -9,15 +9,20 @@ Formulaires du back-office, construits à partir du registre des sections.
 - Seul un super-administrateur peut donner ou retirer l'accès à l'équipe.
 """
 
+from datetime import timedelta
+
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.files.uploadedfile import UploadedFile
 from django.db import models
+from django.db.models import Q
+from django.utils import timezone
 
 from apps.core.images import normalize_image
 from apps.core.models import SiteAsset
 from apps.core.validators import inspect_upload
+from apps.events.models import FeaturedEvent, SportEvent
 from apps.finance.models import PlatformSettings
 
 User = get_user_model()
@@ -271,3 +276,80 @@ class DecisionForm(forms.Form):
     """Message facultatif ou obligatoire joint à une action (refus, annulation…)."""
 
     message = forms.CharField(label="Message", required=False, max_length=1000, widget=forms.Textarea(attrs={"rows": 3}))
+
+
+class FeaturedEventForm(forms.ModelForm):
+    """
+    Mise en avant d'un événement sur l'accueil : l'événement (recherché dans la liste des
+    événements publiés à venir), sa priorité et sa période d'affichage, saisie par dates
+    précises ou par une durée à partir du début.
+    """
+
+    section = None
+    DURATIONS = (("", "Dates précises (fin ci-dessous)"), ("1", "1 jour"), ("3", "3 jours"), ("7", "1 semaine"), ("14", "2 semaines"), ("30", "1 mois"))
+
+    duration = forms.ChoiceField(
+        label="Durée d'affichage",
+        choices=DURATIONS,
+        required=False,
+        help_text="Choisis une durée, ou laisse « Dates précises » et renseigne la fin d'affichage.",
+    )
+
+    class Meta:
+        model = FeaturedEvent
+        fields = ("event", "position", "starts_at", "duration", "ends_at")
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        now = timezone.now()
+        eligible = Q(status=SportEvent.Status.PUBLISHED, organizer__is_active=True, starts_at__gt=now)
+        if self.instance.pk:
+            eligible |= Q(pk=self.instance.event_id)
+        event_field = self.fields["event"]
+        event_field.queryset = SportEvent.objects.filter(eligible).select_related("organizer").order_by("starts_at")
+        event_field.label_from_instance = lambda event: (
+            f"{event.title} · {timezone.localtime(event.starts_at):%d/%m/%Y %H:%M} · {event.city} · @{event.organizer.username}"
+        )
+        event_field.empty_label = "Choisis un événement"
+        event_field.help_text = "Événements publiés et à venir. Tape dans la recherche pour filtrer la liste."
+        event_field.widget.attrs.update({"data-native": "", "data-bo-filterable": "Rechercher un événement (titre, ville, organisateur)"})
+        for name in ("starts_at", "ends_at"):
+            model_field = self._meta.model._meta.get_field(name)
+            self.fields[name] = forms.DateTimeField(
+                label=model_field.verbose_name.capitalize(),
+                required=name == "starts_at",
+                input_formats=[DATETIME_FORMAT, "%Y-%m-%d %H:%M", "%d/%m/%Y %H:%M"],
+                widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format=DATETIME_FORMAT),
+            )
+        self.fields["starts_at"].help_text = "Date et heure à partir desquelles la carte apparaît sur l'accueil."
+        self.fields["ends_at"].help_text = "Date et heure auxquelles la carte quitte l'accueil (ignorée si une durée est choisie)."
+        if not self.instance.pk:
+            self.initial.setdefault("starts_at", timezone.localtime(now).replace(second=0, microsecond=0))
+            self.initial.setdefault("duration", "7")
+        for field in self.fields.values():
+            if field.label:
+                field.label = str(field.label)[:1].upper() + str(field.label)[1:]
+        # Ordre d'affichage : la durée juste avant la fin d'affichage.
+        self.order_fields(["event", "position", "starts_at", "duration", "ends_at"])
+
+    def clean(self):
+        cleaned = super().clean()
+        starts_at, duration = cleaned.get("starts_at"), cleaned.get("duration")
+        if starts_at and duration:
+            cleaned["ends_at"] = starts_at + timedelta(days=int(duration))
+            self.instance.ends_at = cleaned["ends_at"]
+        if not cleaned.get("ends_at") and "ends_at" not in self.errors:
+            self.add_error("ends_at", "Indique la fin d'affichage, ou choisis une durée.")
+        elif starts_at and cleaned.get("ends_at") and cleaned["ends_at"] <= starts_at:
+            self.add_error("ends_at", "La fin d'affichage doit suivre le début.")
+        return cleaned
+
+    def save(self, commit=True):
+        feature = super().save(commit=False)
+        feature.ends_at = self.cleaned_data["ends_at"]
+        if not feature.pk and self.user is not None:
+            feature.added_by = self.user
+        if commit:
+            feature.save()
+        return feature

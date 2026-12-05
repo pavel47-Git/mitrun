@@ -42,10 +42,10 @@
           </header>
 
           <dl class="review-card__facts">
-            {% if application.discipline %}<div><dt>Discipline</dt><dd>{{ application.get_discipline_display }}</dd></div>{% endif %}
+            {% if application.discipline_codes %}<div><dt>Discipline{{ application.discipline_codes|length|pluralize }}</dt><dd>{{ application.get_disciplines_display }}</dd></div>{% endif %}
             {% if application.experience_years is not None %}<div><dt>Expérience</dt><dd>{{ application.experience_years }} an{{ application.experience_years|pluralize }}</dd></div>{% endif %}
             {% if application.zone %}<div><dt>Zone</dt><dd>{{ application.zone }}</dd></div>{% endif %}
-            {% if application.hourly_rate %}<div><dt>Tarif horaire</dt><dd>{{ application.hourly_rate|xaf }}</dd></div>{% endif %}
+            {% if application.hourly_rate %}<div><dt>Tarif horaire de base</dt><dd>{{ application.hourly_rate|xaf }}</dd></div>{% endif %}
             {% if application.structure_name %}<div><dt>Structure</dt><dd>{{ application.structure_name }}</dd></div>{% endif %}
             {% if application.city %}<div><dt>Ville</dt><dd>{{ application.city }}</dd></div>{% endif %}
             {% if application.phone %}<div><dt>Téléphone</dt><dd>{{ application.phone }}</dd></div>{% endif %}

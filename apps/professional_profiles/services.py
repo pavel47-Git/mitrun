@@ -153,6 +153,7 @@ def _profile_values(application: ProfessionalApplication) -> dict:
     if application.activity == Activity.COACH:
         values.update(
             discipline=application.discipline,
+            disciplines=application.discipline_codes,
             experience_years=application.experience_years or 0,
             zone=application.zone,
             hourly_rate=application.hourly_rate,

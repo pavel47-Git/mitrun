@@ -1206,6 +1206,25 @@
   font-weight: 650;
 }
 
+/* Plusieurs disciplines : la case prend toute la largeur, une étiquette par discipline. */
+.coach-facts__grid > .coach-facts__wide {
+  grid-column: 1 / -1;
+}
+
+.discipline-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.discipline-tags .chip {
+  height: 28px;
+  padding-inline: 12px;
+}
+
 .coach-facts__links {
   display: flex;
   flex-wrap: wrap;
@@ -1390,4 +1409,11 @@
   font-size: var(--fs-xs);
   color: var(--c-danger);
   text-decoration: underline;
+}
+
+/* Page « Mon profil coach » (espace pro). */
+.coach-profile-form {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 860px;
 }

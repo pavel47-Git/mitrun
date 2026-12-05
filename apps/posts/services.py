@@ -481,7 +481,8 @@ def _seen_ids(request, story_ids) -> set[int]:
 def story_rail(request) -> list[dict]:
     """
     Bandeau : ma story (bouton +), puis mes abonnements avec des stories non vues,
-    puis les autres membres. Un membre dont toutes les stories sont vues disparaît.
+    puis les autres membres. Un membre dont toutes les stories sont vues reste
+    visible, en fin de bandeau, avec un anneau gris (« seen »).
     """
     user = request.user
     rows = list(active_stories().select_related("author", "author__profile").order_by("-created_at"))
@@ -501,10 +502,11 @@ def story_rail(request) -> list[dict]:
     if user.is_authenticated:
         me = authors.pop(user.pk, {"author": user, "latest": None, "count": 0, "unseen": 0})
         me["is_me"] = True
-    others = [entry for entry in authors.values() if entry["unseen"]]
-    others.sort(key=lambda e: (e["author"].pk not in followed, -e["latest"].timestamp()))
+    others = list(authors.values())
+    others.sort(key=lambda e: (not e["unseen"], e["author"].pk not in followed, -e["latest"].timestamp()))
     for entry in others:
         entry["followed"] = entry["author"].pk in followed
+        entry["seen"] = not entry["unseen"]
     return ([me] if me else []) + others[:RAIL_LIMIT]
 
 
@@ -553,8 +555,12 @@ def story_viewers(story: Story) -> list[dict]:
 
 
 @transaction.atomic
-def create_story(*, author, kind: str, upload=None, text: str = "", background: str = Story.Background.GREEN, duration: float | None = None) -> Story:
-    story = Story(author=author, kind=kind, text=text.strip(), background=background)
+def create_story(
+    *, author, kind: str, upload=None, text: str = "", background: str = Story.Background.GREEN,
+    duration: float | None = None, overlays=(),
+) -> Story:
+    """overlays : textes et emojis déjà contrôlés par StoryForm.clean_overlays."""
+    story = Story(author=author, kind=kind, text=text.strip()[: Story.TEXT_MAX], background=background, overlays=list(overlays))
     if kind == Story.Kind.TEXT:
         if not story.text:
             raise PostError("Écris le texte de ta story.")

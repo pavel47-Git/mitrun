@@ -20,6 +20,8 @@
   </div>
 </header>
 
+{% if panel %}{{ panel }}{% endif %}
+
 <form class="card card--surface bo-filters" method="get" role="search" aria-label="Rechercher et filtrer">
   <div class="bo-filters__search">
     {% icon "search" 18 %}

@@ -21,11 +21,20 @@ class HomeTests(TestCase):
         self.assertContains(response, "Découvrir Mitrun")
         self.assertContains(response, "Espaces sportifs")
 
-    def test_member_counter_counts_active_members(self):
+    def test_model_section_lives_only_on_the_about_page(self):
+        # Les chiffres du modèle (0 XAF, 5 %, démarrage offert) sont présentés dans
+        # « Découvrir MITRUN » ; l'accueil ne les répète plus.
+        home = self.client.get(reverse("core:home"))
+        self.assertNotContains(home, "premières ventes sans commission")
+        self.assertNotIn("counters", home.context)
+        about = self.client.get(reverse("core:about"))
+        self.assertContains(about, 'id="model-title"')
+
+    def test_about_member_counter_counts_active_members(self):
         User = get_user_model()
         User.objects.create_user("a1", "a1@example.com", "MotDePasse!2026")
         User.objects.create_user("a2", "a2@example.com", "MotDePasse!2026", is_active=False)
-        response = self.client.get(reverse("core:home"))
+        response = self.client.get(reverse("core:about"))
         counters = response.context["counters"]
         self.assertEqual(counters[0]["value"], 1)
 

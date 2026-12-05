@@ -842,7 +842,8 @@
 }
 
 .bo-form__grid > .field:has(textarea),
-.bo-form__grid > .bo-form__file {
+.bo-form__grid > .bo-form__file,
+.bo-form__grid > .bo-form__wide {
   grid-column: 1 / -1;
 }
 
@@ -1480,4 +1481,54 @@
   .bo-cms__banners {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* --- Événements à l'accueil : cartes affichées en ce moment, recherche d'un événement -------- */
+
+.bo-panel {
+  display: grid;
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+  padding: var(--s-4) var(--s-5);
+}
+
+.bo-panel__title {
+  margin: 0;
+  font-weight: 750;
+}
+
+.bo-panel__list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bo-panel__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.bo-panel__list a {
+  font-weight: 650;
+}
+
+.bo-panel__rank {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--c-brand);
+  color: var(--c-brand-ink);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+.bo-select-search {
+  width: 100%;
+  margin-bottom: var(--s-2);
 }

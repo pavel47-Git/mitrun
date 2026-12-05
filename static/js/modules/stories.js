@@ -2,20 +2,26 @@
  * Lecteur de stories plein écran (cahier des charges 5.3) :
  * - barres de progression, avance automatique (5 s, ou durée de la vidéo) ;
  * - clic à gauche / à droite, flèches du clavier, maintien appuyé = pause ;
+ * - glisser à gauche / à droite = membre suivant / précédent, vers le bas = fermer ;
  * - enchaînement sur le membre suivant du bandeau ;
+ * - textes et emojis posés sur la story (story-overlays.js), fond flou derrière
+ *   les photos horizontales, attente du chargement, message en cas d'échec ;
  * - auteur en haut à droite, cliquable ; réactions emoji en bas ;
  * - l'auteur voit les vues (et les réactions) et peut supprimer sa story ;
- * - une story vue disparaît du bandeau à la fermeture.
+ * - une story vue passe en gris dans le bandeau à la fermeture.
  * Ouverture : [data-story-open="pseudo"] (bandeau) ; avec data-story-wall, toutes
  * les stories du membre, y compris les expirées (« Revoir les stories »).
  */
 
 import { fetchJSON, request } from "./http.js";
 import { openModal, openRemote } from "./modal.js";
+import { renderOverlays } from "./story-overlays.js";
 import { toast } from "./toast.js";
 
 const PHOTO_SECONDS = 5;
 const HOLD_DELAY = 220;
+const SWIPE_X = 60;
+const SWIPE_DOWN = 90;
 
 const state = {
   dialog: null,
@@ -34,6 +40,9 @@ const state = {
   heldForPause: false,
   finishedAuthors: new Set(),
   changed: false,
+  ready: false,
+  swipe: null,
+  swiped: false,
 };
 
 const $ = (selector) => state.dialog.querySelector(selector);
@@ -55,6 +64,12 @@ function setBar(index, ratio) {
 
 function tick() {
   if (state.paused) return;
+  if (!state.ready) {
+    // Photo encore en chargement : le compte à rebours attend.
+    state.start = performance.now() - state.elapsed * 1000;
+    state.frame = requestAnimationFrame(tick);
+    return;
+  }
   let ratio;
   if (state.video) {
     const total = state.video.duration || state.duration;
@@ -156,41 +171,12 @@ function show(index) {
   });
   $("[data-story-when]").textContent = story.expired ? `${story.when} · archivée` : story.when;
 
-  const media = $("[data-story-media]");
-  media.innerHTML = "";
-  state.duration = PHOTO_SECONDS;
-  if (story.kind === "video") {
-    const video = document.createElement("video");
-    video.src = story.url;
-    video.playsInline = true;
-    video.autoplay = true;
-    video.preload = "auto";
-    video.setAttribute("aria-label", `Vidéo de ${state.data.author.name}`);
-    video.addEventListener("ended", () => next());
-    video.addEventListener("error", () => next());
-    state.duration = story.duration || 30;
-    state.video = video;
-    media.append(video);
-    video.play().catch(() => {
-      video.muted = true;
-      video.play().catch(() => {});
-    });
-  } else if (story.kind === "photo") {
-    const img = document.createElement("img");
-    img.src = story.url;
-    img.alt = `Story de ${state.data.author.name}`;
-    media.append(img);
-  } else {
-    const text = document.createElement("p");
-    text.className = `story-viewer__text story-bg--${story.background}`;
-    text.textContent = story.text;
-    media.append(text);
-  }
-
+  renderMedia(story);
   renderReactions(story);
   const owner = $("[data-story-owner]");
   owner.hidden = !story.delete_url;
   $("[data-story-views]").hidden = !state.data.is_owner;
+  $("[data-story-add]").hidden = !state.data.is_owner;
   $("[data-story-views-count]").textContent = String(story.views);
   const report = $("[data-story-report]");
   report.hidden = !story.report_url;
@@ -208,6 +194,67 @@ function show(index) {
   state.elapsed = 0;
   state.start = performance.now();
   state.frame = requestAnimationFrame(tick);
+}
+
+function setLoading(loading) {
+  state.ready = !loading;
+  $("[data-story-loading]").hidden = !loading;
+}
+
+function mediaFailed() {
+  setLoading(false);
+  $("[data-story-error]").hidden = false;
+}
+
+function renderMedia(story) {
+  const media = $("[data-story-media]");
+  const backdrop = $("[data-story-backdrop]");
+  media.innerHTML = "";
+  backdrop.style.backgroundImage = "";
+  $("[data-story-error]").hidden = true;
+  renderOverlays($("[data-story-layer]"), story.overlays || []);
+  state.duration = PHOTO_SECONDS;
+  if (story.kind === "video") {
+    setLoading(true);
+    const video = document.createElement("video");
+    video.playsInline = true;
+    video.autoplay = true;
+    video.preload = "auto";
+    video.setAttribute("aria-label", `Vidéo de ${state.data.author.name}`);
+    video.addEventListener("ended", () => next());
+    video.addEventListener("playing", () => setLoading(false));
+    video.addEventListener("loadeddata", () => setLoading(false), { once: true });
+    video.addEventListener("error", () => {
+      state.video = null;
+      mediaFailed();
+    });
+    video.src = story.url;
+    state.duration = story.duration || 30;
+    state.video = video;
+    media.append(video);
+    video.play().catch(() => {
+      video.muted = true;
+      video.play().catch(() => {});
+    });
+  } else if (story.kind === "photo") {
+    setLoading(true);
+    const img = document.createElement("img");
+    img.alt = story.text ? `Story de ${state.data.author.name} : ${story.text}` : `Story de ${state.data.author.name}`;
+    img.decoding = "async";
+    img.addEventListener("load", () => setLoading(false), { once: true });
+    img.addEventListener("error", mediaFailed, { once: true });
+    img.src = story.url;
+    backdrop.style.backgroundImage = `url("${story.url}")`;
+    media.append(img);
+  } else {
+    setLoading(false);
+    const text = document.createElement("p");
+    text.className = `story-viewer__text story-bg--${story.background}`;
+    // Avec des textes posés, le fond seul ; sinon le texte centré (anciennes stories).
+    if (!(story.overlays || []).length) text.textContent = story.text;
+    else text.setAttribute("aria-label", story.text);
+    media.append(text);
+  }
 }
 
 async function loadAuthor(position, { last = false } = {}) {
@@ -230,9 +277,19 @@ async function loadAuthor(position, { last = false } = {}) {
     renderBars();
     show(last ? data.stories.length - 1 : 0);
   } catch {
-    toast("Impossible de charger les stories.", "error");
+    toast("Impossible de charger les stories. Vérifie ta connexion puis réessaie.", "error");
     close();
   }
+}
+
+function nextAuthor() {
+  if (state.queueIndex + 1 < state.queue.length) loadAuthor(state.queueIndex + 1);
+  else close();
+}
+
+function prevAuthor() {
+  if (state.queueIndex > 0) loadAuthor(state.queueIndex - 1);
+  else show(0);
 }
 
 function next() {
@@ -359,11 +416,13 @@ function onClosed() {
   if (state.video) state.video.pause();
   state.video = null;
   $("[data-story-media]").innerHTML = "";
-  // Une story vue disparaît du bandeau (sauf la sienne).
+  $("[data-story-layer]").replaceChildren();
+  $("[data-story-backdrop]").style.backgroundImage = "";
+  // Un membre dont on a tout vu passe en gris dans le bandeau (sauf soi).
   if (!state.wall) {
     state.finishedAuthors.forEach((username) => {
       document.querySelectorAll(`[data-story-rail] [data-story-open="${CSS.escape(username)}"]`).forEach((chip) => {
-        if (!chip.closest(".story-chip--me")) chip.closest("li")?.remove();
+        if (!chip.closest(".story-chip--me")) chip.classList.add("is-seen");
       });
     });
   }
@@ -375,11 +434,46 @@ function open(trigger) {
   state.wall = trigger.hasAttribute("data-story-wall");
   const rail = trigger.closest("[data-story-rail]");
   const start = trigger.dataset.storyOpen;
-  state.queue = rail && !state.wall ? [...rail.querySelectorAll("[data-story-open]")].map((node) => node.dataset.storyOpen) : [start];
+  state.queue =
+    rail && !state.wall
+      ? [...rail.querySelectorAll("[data-story-open]:not([hidden])")].map((node) => node.dataset.storyOpen)
+      : [start];
   state.queue = [...new Set(state.queue)];
   state.changed = false;
   openModal(state.dialog);
   loadAuthor(Math.max(0, state.queue.indexOf(start)));
+}
+
+/** Ouvre les stories d'un membre (par exemple les siennes, juste après publication). */
+export function openStoriesOf(username, { wall = false } = {}) {
+  if (!state.dialog || !username) return;
+  state.wall = wall;
+  state.queue = [username];
+  state.changed = false;
+  openModal(state.dialog);
+  loadAuthor(0);
+}
+
+function onSwipeStart(event) {
+  if (event.target.closest(".story-viewer__top a, .story-viewer__top button, .story-viewer__foot, .story-viewer__sheet, .story-viewer__error")) return;
+  state.swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  state.swiped = false;
+}
+
+function onSwipeEnd(event) {
+  const swipe = state.swipe;
+  state.swipe = null;
+  if (!swipe || swipe.id !== event.pointerId || event.type === "pointercancel") return;
+  const dx = event.clientX - swipe.x;
+  const dy = event.clientY - swipe.y;
+  if (Math.abs(dx) > SWIPE_X && Math.abs(dx) > Math.abs(dy)) {
+    state.swiped = true;
+    if (dx < 0) nextAuthor();
+    else prevAuthor();
+  } else if (dy > SWIPE_DOWN && dy > Math.abs(dx)) {
+    state.swiped = true;
+    close();
+  }
 }
 
 export function initStories() {
@@ -410,6 +504,11 @@ export function initStories() {
       }),
     );
     button.addEventListener("click", (event) => {
+      if (state.swiped) {
+        state.swiped = false;
+        event.preventDefault();
+        return;
+      }
       if (state.heldForPause) {
         state.heldForPause = false;
         event.preventDefault();
@@ -428,6 +527,10 @@ export function initStories() {
     setPaused(false);
   });
   $("[data-story-report]").addEventListener("click", () => setPaused(true));
+  $("[data-story-retry]").addEventListener("click", () => show(state.index));
+  const stage = $("[data-story-stage]");
+  stage.addEventListener("pointerdown", onSwipeStart);
+  ["pointerup", "pointercancel"].forEach((type) => stage.addEventListener(type, onSwipeEnd));
   state.dialog.addEventListener("close", onClosed);
 
   state.dialog.addEventListener("keydown", (event) => {
@@ -442,6 +545,10 @@ export function initStories() {
       setPaused(!state.paused);
     }
   });
+
+  // Profil ouvert avec #stories (après « Voir ma story ») : le lecteur démarre seul.
+  const fromHash = window.location.hash === "#stories" && document.getElementById("stories");
+  if (fromHash && fromHash.matches("[data-story-open]")) open(fromHash);
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && state.dialog.open) setPaused(true);

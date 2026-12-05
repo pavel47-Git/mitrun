@@ -1,0 +1,22 @@
+{% load mitrun_tags %}
+{# Choix de 1 à 5 disciplines (formulaire « Devenir pro » et page « Mon profil coach »). #}
+{% with field=form.disciplines %}
+<fieldset class="field discipline-picker{% if field.errors %} has-error{% endif %}" data-discipline-picker data-max="{{ form.max_disciplines }}" aria-describedby="{{ field.auto_id }}_helptext">
+  <legend class="field__label discipline-picker__head">
+    <span>Disciplines<span class="field__required" aria-hidden="true">*</span></span>
+    <span class="discipline-picker__count" data-discipline-count aria-live="polite">{{ form.disciplines_order_value|length }} / {{ form.max_disciplines }}</span>
+  </legend>
+  <input type="hidden" name="{{ form.disciplines_order_name }}" value="{{ form.disciplines_order_value|join:',' }}" data-discipline-order>
+  <div class="discipline-picker__list">
+    {% for option in field %}
+      <label class="discipline-chip" for="{{ option.id_for_label }}">
+        {{ option.tag }}
+        <span class="discipline-chip__rank" data-discipline-rank aria-hidden="true"></span>
+        <span>{{ option.choice_label }}</span>
+      </label>
+    {% endfor %}
+  </div>
+  <p class="field__help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>
+  {% if field.errors %}<ul class="field__errors" role="alert">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+</fieldset>
+{% endwith %}

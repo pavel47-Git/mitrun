@@ -1,11 +1,12 @@
 {% load mitrun_tags %}
-{# Bandeau des stories : ma story (+), puis mes abonnements aux stories non vues, puis les autres membres. Paramètre : rail. #}
+{# Bandeau des stories : ma story (+), puis les stories non vues (abonnements d'abord), puis celles déjà vues (anneau gris). Paramètre : rail. #}
+{# [data-story-compose] ouvre l'éditeur plein écran (story-editor.js) ; sans JavaScript, le lien mène au formulaire. #}
 <section class="story-rail" aria-label="Stories">
   <ul class="story-rail__list" role="list" data-story-rail>
     {% if not user.is_authenticated %}
       <li>
         <a class="story-chip story-chip--add" href="{% url 'posts:story_create' %}" data-requires-auth>
-          <span class="story-chip__ring story-chip__ring--add">{% icon "plus" 26 %}</span>
+          <span class="story-chip__ring story-chip__ring--add">{% icon "plus" 28 %}</span>
           <span class="story-chip__name">Ta story</span>
         </a>
       </li>
@@ -14,20 +15,17 @@
       <li>
         {% if entry.is_me %}
           <div class="story-chip story-chip--me">
-            {% if entry.count %}
-              <button class="story-chip__ring is-mine" type="button" data-story-open="{{ entry.author.username }}" aria-label="Voir ma story ({{ entry.count }})">
-                {% include "partials/_avatar.html" with person=entry.author avatar_class="avatar--story" %}
-              </button>
-            {% else %}
-              <a class="story-chip__ring story-chip__ring--empty" href="{% url 'posts:story_create' %}" data-modal-url="{% url 'posts:story_create' %}" aria-label="Publier une story">
-                {% include "partials/_avatar.html" with person=entry.author avatar_class="avatar--story" %}
-              </a>
-            {% endif %}
-            <a class="story-chip__plus" href="{% url 'posts:story_create' %}" data-modal-url="{% url 'posts:story_create' %}" aria-label="Ajouter une story">{% icon "plus" 14 %}</a>
+            <button class="story-chip__ring is-mine" type="button" data-story-open="{{ entry.author.username }}" data-story-mine aria-label="Voir ma story{% if entry.count %} ({{ entry.count }}){% endif %}"{% if not entry.count %} hidden{% endif %}>
+              {% include "partials/_avatar.html" with person=entry.author avatar_class="avatar--story" %}
+            </button>
+            <a class="story-chip__ring story-chip__ring--empty" href="{% url 'posts:story_create' %}" data-story-compose data-story-mine-empty aria-label="Publier une story"{% if entry.count %} hidden{% endif %}>
+              {% include "partials/_avatar.html" with person=entry.author avatar_class="avatar--story" %}
+            </a>
+            <a class="story-chip__plus" href="{% url 'posts:story_create' %}" data-story-compose aria-label="Ajouter une story">{% icon "plus" 16 %}</a>
             <span class="story-chip__name">Ma story</span>
           </div>
         {% else %}
-          <button class="story-chip" type="button" data-story-open="{{ entry.author.username }}" aria-label="Stories de {{ entry.author.display_name }}, {{ entry.unseen }} non vue{{ entry.unseen|pluralize }}">
+          <button class="story-chip{% if entry.seen %} is-seen{% endif %}" type="button" data-story-open="{{ entry.author.username }}" aria-label="Stories de {{ entry.author.display_name }}{% if entry.unseen %}, {{ entry.unseen }} non vue{{ entry.unseen|pluralize }}{% else %}, déjà vues{% endif %}">
             <span class="story-chip__ring{% if entry.followed %} is-followed{% endif %}">
               {% include "partials/_avatar.html" with person=entry.author avatar_class="avatar--story" %}
             </span>
@@ -37,7 +35,7 @@
       </li>
     {% endfor %}
     {% if user.is_authenticated and rail|length == 1 %}
-      <li class="story-rail__hint">Aucune nouvelle story. Abonne-toi à des sportifs pour voir les leurs ici.</li>
+      <li class="story-rail__hint">Pas d'autre story pour l'instant. Abonne-toi à des sportifs pour voir les leurs ici.</li>
     {% elif not user.is_authenticated and not rail %}
       <li class="story-rail__hint">Pas de story en ce moment.</li>
     {% endif %}

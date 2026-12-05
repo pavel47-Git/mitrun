@@ -11,7 +11,16 @@
 
 import { reducedMotion } from "./motion.js";
 
-const DEGREES_PER_SECOND = 9;
+// Rotation très lente : un tour complet en 120 s (une carte passe toutes les 10 s avec 12 cartes).
+const DEGREES_PER_SECOND = 3;
+// Anneau des coachs : au moins 10 cartes (les coachs sont répétés s'il y en a peu),
+// séparées par un petit espace régulier. Le rayon découle de cet espace : 32 px donnent
+// un cercle environ 6 % plus large qu'avec l'ancien espace de 16 px.
+const RING_MIN_CARDS = 10;
+const RING_GAP = 32;
+// Sur ordinateur (écran d'au moins 1024 px), le cercle est 20 % plus grand ; tablette et mobile ne changent pas.
+const DESKTOP_RING = window.matchMedia("(min-width: 1024px)");
+const DESKTOP_RING_SCALE = 1.2;
 const DRAG_FACTOR = 0.35;
 const DRAG_THRESHOLD = 6;
 
@@ -26,6 +35,20 @@ function setupCarousel3d(root) {
     return;
   }
 
+  // Copies décoratives : même ordre que les originaux, ignorées par les lecteurs d'écran et le clavier.
+  const originals = items.length;
+  const total = originals * Math.ceil(RING_MIN_CARDS / originals);
+  for (let index = originals; index < total; index += 1) {
+    const copy = items[index % originals].cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    copy.dataset.c3dCopy = "1";
+    copy.querySelectorAll("a, button").forEach((element) => {
+      element.tabIndex = -1;
+    });
+    ring.appendChild(copy);
+    items.push(copy);
+  }
+
   const step = 360 / items.length;
   let radius = 0;
   let angle = 0;
@@ -38,8 +61,9 @@ function setupCarousel3d(root) {
 
   const layout = () => {
     const width = items[0].offsetWidth || 250;
-    // Rayon de l'anneau : les cartes se suivent avec un espace confortable entre elles.
-    radius = Math.max(320, Math.round((width / 2 / Math.tan(Math.PI / items.length)) * 1.3) + 48);
+    // Rayon de l'anneau : les cartes se suivent, séparées seulement par RING_GAP pixels.
+    const scale = DESKTOP_RING.matches ? DESKTOP_RING_SCALE : 1;
+    radius = Math.round(((width + RING_GAP) / 2 / Math.tan(Math.PI / items.length)) * scale);
     items.forEach((item, index) => {
       item.style.transform = `rotateY(${index * step}deg) translateZ(${radius}px)`;
     });
@@ -52,7 +76,7 @@ function setupCarousel3d(root) {
       item.style.opacity = String(0.25 + 0.75 * ((facing + 1) / 2));
       item.classList.toggle("is-back", facing < 0.15);
       const link = item.querySelector("a");
-      if (link) link.tabIndex = facing > 0.9 ? 0 : -1;
+      if (link) link.tabIndex = facing > 0.9 && !item.dataset.c3dCopy ? 0 : -1;
     });
   };
 

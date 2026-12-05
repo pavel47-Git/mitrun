@@ -184,6 +184,9 @@ class Story(models.Model):
     text = models.CharField("texte", max_length=TEXT_MAX, blank=True)
     background = models.CharField("fond", max_length=10, choices=Background.choices, default=Background.GREEN)
     duration = models.FloatField("durée (s)", default=PHOTO_SECONDS)
+    # Textes et emojis posés sur la story : [{"type": "text", "text": "…", "x": 0.5, "y": 0.4, "size": 0.08, …}].
+    # Positions et taille relatives à l'écran 9:16 (0 à 1), contrôlées par StoryForm.clean_overlays.
+    overlays = models.JSONField("textes et emojis", default=list, blank=True)
     is_hidden = models.BooleanField("masquée par la modération", default=False)
     created_at = models.DateTimeField("publiée le", auto_now_add=True, db_index=True)
     expires_at = models.DateTimeField("visible jusqu'au", db_index=True)

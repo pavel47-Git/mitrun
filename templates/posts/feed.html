@@ -11,11 +11,11 @@
   <header class="feed-head">
     <div>
       <span class="eyebrow">Publications</span>
-      <h1 class="h1">Le fil du sport.</h1>
+      <h1 class="h1">Le fil du sport<span class="hero__dot">.</span></h1>
     </div>
     {% if user.is_authenticated %}
       <div class="cluster">
-        <a class="btn btn--soft" href="{% url 'posts:story_create' %}" data-modal-url="{% url 'posts:story_create' %}">{% icon "plus" 18 %} Story</a>
+        <a class="btn btn--soft" href="{% url 'posts:story_create' %}" data-story-compose>{% icon "plus" 18 %} Story</a>
         <a class="btn btn--primary btn--arrow" href="{% url 'posts:create' %}" data-modal-url="{% url 'posts:create' %}">Publier <span class="btn__arrow">{% icon "edit" 16 %}</span></a>
       </div>
     {% endif %}

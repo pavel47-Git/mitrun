@@ -26,7 +26,7 @@ AJAX = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
 def coach_data(**extra):
     data = {
         "activity": "coach",
-        "discipline": "football",
+        "disciplines": ["football"],
         "experience_years": "6",
         "zone": "Bonapriso, Akwa",
         "hourly_rate": "5000",
@@ -96,7 +96,7 @@ class ApplicationFormTests(TestCase):
         self.assertFalse(Notification.objects.filter(recipient=self.member).exists())
 
     def test_coach_requires_a_discipline(self):
-        response = self.client.post(self.url, coach_data(discipline=""))
+        response = self.client.post(self.url, coach_data(disciplines=[]))
         self.assertContains(response, "obligatoire pour cette activité", status_code=400)
 
     def test_seller_has_no_discipline(self):
@@ -281,5 +281,5 @@ class SwitchModeTests(TestCase):
         self.assertContains(profile, "pro-badges")
         self.assertContains(profile, "Football")
         dashboard = self.client.get(reverse("accounts:dashboard"))
-        self.assertContains(dashboard, "Mes comptes pro.")
+        self.assertContains(dashboard, 'Mes comptes pro<span class="hero__dot">.</span>')
         self.assertContains(dashboard, "Basculer sur ce compte")

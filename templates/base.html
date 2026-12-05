@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   <link rel="stylesheet" href="{% static 'css/layout.css' %}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/stories.css' %}">
   {% block extra_css %}{% endblock %}
   {% js_importmap %}
   <script type="module" src="{% static 'js/app.js' %}" nonce="{{ csp_nonce }}"></script>
@@ -41,6 +42,8 @@
   {% include "partials/_cart_drawer_shell.html" %}
 
   {% block modals %}{% endblock %}
+  {# Éditeur de story plein écran : le « + Story » s'ouvre de n'importe quelle page #}
+  {% if user.is_authenticated %}{% include "posts/_story_composer.html" %}{% endif %}
   {% block extra_js %}{% endblock %}
 </body>
 </html>

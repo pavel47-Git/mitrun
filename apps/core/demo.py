@@ -77,6 +77,40 @@ def raw_photo(name: str) -> ContentFile:
         return ContentFile(handle.read(), name=name)
 
 
+# --- Événements à venir de l'accueil -------------------------------------------------------------
+
+# Quatre événements publiés, étalés sur un mois : la section « Événements » de l'accueil
+# garde ses quatre cartes empilées pendant des semaines après le chargement de la démo.
+HOME_EVENTS = [
+    ("Marche santé de Bonapriso", "athletisme", "Esplanade de Bonapriso", 4, 7, 0, 150, "communaute.jpg",
+     "Cinq kilomètres de marche rapide en groupe, encadrés par un coach. Ouvert à tous, eau offerte à l'arrivée."),
+    ("Tournoi de basket 3x3", "basketball", "Playground d'Akwa", 10, 16, 3000, 48, "evenement.jpg",
+     "Seize équipes de trois, matchs de dix minutes, finale en nocturne. Inscription par équipe ou en solo."),
+    ("Initiation à la boxe éducative", "boxe", "Salle Ring 237, Makepe", 17, 10, 2500, 20, "pompes.jpg",
+     "Deux heures pour découvrir la boxe sans contact : déplacements, garde, enchaînements. Gants fournis."),
+    ("Sortie vélo vers Japoma", "cyclisme", "Départ du rond-point de Ndokoti", 24, 6, 1500, 60, "piste.jpg",
+     "Quarante kilomètres aller-retour à allure régulière, voiture d'assistance et pause fruits à mi-parcours."),
+]
+
+
+def add_home_events(organizer, report: Report | None = None) -> int:
+    """Crée les événements de HOME_EVENTS qui n'existent pas encore (sans doublon si relancé)."""
+    created = 0
+    for title, sport, venue, starts_in, hour, price, capacity, picture, description in HOME_EVENTS:
+        if SportEvent.objects.filter(organizer=organizer, title=title).exists():
+            continue
+        start = (timezone.localtime() + timedelta(days=starts_in)).replace(hour=hour, minute=0, second=0, microsecond=0)
+        item = SportEvent(organizer=organizer, title=title, sport=sport, city="Douala", venue=venue, price=price,
+                          capacity=capacity, starts_at=start, ends_at=start + timedelta(hours=3),
+                          description=description, status=SportEvent.Status.PUBLISHED)
+        item.cover.save("couverture.jpg", photo(picture, width=1600, ratio=1.6), save=False)
+        item.save()
+        created += 1
+    if report and created:
+        report.add("événements", created)
+    return created
+
+
 # --- Paiement simulé ----------------------------------------------------------------------------
 
 
@@ -110,9 +144,9 @@ MEMBERS = [
 ]
 
 APPLICATIONS = [
-    ("coach_paul", {"activity": "coach", "discipline": "running", "experience_years": 9, "zone": "Bonapriso, Akwa, Bonanjo",
+    ("coach_paul", {"activity": "coach", "disciplines": ["running", "athletisme"], "experience_years": 9, "zone": "Bonapriso, Akwa, Bonanjo",
                     "hourly_rate": 5000, "description": "Préparation 10 km, semi et marathon. Séances au stade Omnisports et au bord du Wouri."}),
-    ("coach_mireille", {"activity": "coach", "discipline": "fitness", "experience_years": 6, "zone": "Bastos, Mvog-Mbi",
+    ("coach_mireille", {"activity": "coach", "disciplines": ["fitness", "crossfit", "yoga"], "experience_years": 6, "zone": "Bastos, Mvog-Mbi",
                         "hourly_rate": 4000, "description": "Renforcement musculaire et cardio, en salle ou en plein air, seule ou en petit groupe."}),
     ("five_arena", {"activity": "facility_manager", "structure_name": "Five Arena Bonamoussadi",
                     "description": "Deux terrains de five couverts, vestiaires et parking."}),
@@ -283,6 +317,7 @@ def load(password: str = DEFAULT_PASSWORD) -> Report:
           "Tournoi à 8 équipes de 5. Inscription individuelle, équipes tirées au sort sur place.")
     event("Stage de natation pour débutants", "natation", "Piscine du Bois des Singes", 14, 9, 15000, 12, "espace.jpg",
           "Trois matinées pour apprendre à nager sereinement.", status="draft")
+    add_home_events(club, report)
 
     # Paiements de bout en bout (reçus, grand livre, commission, parrainage, notifications).
     pay(offers.start_subscription(pack, brice).payment)  # filleul d'Arsène : récompense de parrainage

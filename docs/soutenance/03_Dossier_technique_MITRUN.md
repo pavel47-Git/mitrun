@@ -1742,10 +1742,11 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 | `user` | Clé étrangère | membre | → User (suppr. en cascade) |
 | `activity` | Texte court | activité | 20 car. max, 4 valeurs |
 | `status` | Texte court | statut | 10 car. max, 3 valeurs, indexé |
-| `discipline` | Texte court | discipline | 30 car. max, 17 valeurs |
+| `discipline` | Texte court | discipline principale | 30 car. max, 17 valeurs ; la première de la liste |
+| `disciplines` | Liste (JSON) | disciplines | 1 à 5 valeurs différentes parmi les 17 |
 | `experience_years` | Petit entier ≥ 0 | années d'expérience | vide possible |
 | `zone` | Texte court | zone d'intervention | 120 car. max |
-| `hourly_rate` | Entier ≥ 0 | tarif horaire (XAF) | vide possible |
+| `hourly_rate` | Entier ≥ 0 | tarif horaire de base (XAF) | vide possible |
 | `structure_name` | Texte court | nom de la structure | 120 car. max |
 | `city` | Texte court | ville | 80 car. max |
 | `phone` | Texte court | téléphone professionnel | 20 car. max |
@@ -1775,10 +1776,11 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 | `validated_at` | Date et heure | validée le |  |
 | `updated_at` | Date et heure | modifiée le |  |
 | `user` | Clé unique (1-1) | membre | → User (suppr. en cascade), unique |
-| `discipline` | Texte court | discipline | 30 car. max, 17 valeurs |
+| `discipline` | Texte court | discipline principale | 30 car. max, 17 valeurs ; la première de la liste |
+| `disciplines` | Liste (JSON) | disciplines | 1 à 5 valeurs différentes parmi les 17 |
 | `experience_years` | Petit entier ≥ 0 | années d'expérience |  |
 | `zone` | Texte court | zone d'intervention | 120 car. max |
-| `hourly_rate` | Entier ≥ 0 | tarif horaire (XAF) | vide possible |
+| `hourly_rate` | Entier ≥ 0 | tarif horaire de base (XAF) | vide possible |
 
 #### FacilityManagerProfile — table `professional_profiles_facilitymanagerprofile`
 

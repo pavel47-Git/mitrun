@@ -1,3 +1,6 @@
+import json
+import math
+
 from django import forms
 from django.core.exceptions import ValidationError
 
@@ -12,6 +15,47 @@ MEDIA_TYPES = "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quickti
 POST_PHOTO_WIDTH = 1600
 STORY_PHOTO_WIDTH = 1080
 VIDEO_EXTENSIONS = {"mp4": ".mp4", "quicktime": ".mov", "webm": ".webm"}
+
+# Textes et emojis posés sur une story (éditeur de static/js/modules/story-editor.js).
+OVERLAY_MAX = 12
+OVERLAY_TEXT_MAX = 120
+OVERLAY_EMOJI_MAX = 16
+OVERLAY_COLORS = ("#ffffff", "#0a0d06", "#b8ff4f", "#ffd34d", "#ff7a45", "#5ee7ff", "#ff5fa2")
+OVERLAY_FONTS = ("classique", "titre", "etroit", "italique")
+OVERLAY_STYLES = ("simple", "fond")
+
+
+def _unit(value, low: float, high: float, default: float) -> float:
+    """Nombre borné (positions et tailles relatives à l'écran de la story)."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return default
+    if math.isnan(number) or math.isinf(number):
+        return default
+    return round(min(high, max(low, number)), 4)
+
+
+def clean_overlay(item) -> dict | None:
+    """Un texte ou un emoji posé sur la story, réduit aux seules valeurs autorisées."""
+    if not isinstance(item, dict) or item.get("type") not in ("text", "emoji"):
+        return None
+    kind = item["type"]
+    text = str(item.get("text") or "").strip()[: OVERLAY_TEXT_MAX if kind == "text" else OVERLAY_EMOJI_MAX]
+    if not text:
+        return None
+    overlay = {
+        "type": kind,
+        "text": text,
+        "x": _unit(item.get("x"), 0, 1, 0.5),
+        "y": _unit(item.get("y"), 0, 1, 0.5),
+        "size": _unit(item.get("size"), 0.03, 0.5, 0.08 if kind == "text" else 0.16),
+    }
+    if kind == "text":
+        overlay["color"] = item.get("color") if item.get("color") in OVERLAY_COLORS else OVERLAY_COLORS[0]
+        overlay["font"] = item.get("font") if item.get("font") in OVERLAY_FONTS else OVERLAY_FONTS[0]
+        overlay["style"] = item.get("style") if item.get("style") in OVERLAY_STYLES else OVERLAY_STYLES[0]
+    return overlay
 
 
 class MultipleMediaInput(forms.ClearableFileInput):
@@ -123,12 +167,31 @@ class StoryForm(forms.Form):
         widget=forms.Textarea(attrs={"rows": 3, "maxlength": Story.TEXT_MAX, "placeholder": "Écris ton message…", "data-story-text": ""}),
     )
     background = forms.ChoiceField(label="Fond", choices=Story.Background.choices, initial=Story.Background.GREEN, widget=forms.RadioSelect)
+    overlays = forms.CharField(required=False, max_length=8000, widget=forms.HiddenInput)
+
+    def clean_overlays(self):
+        raw = (self.cleaned_data.get("overlays") or "").strip()
+        if not raw:
+            return []
+        try:
+            items = json.loads(raw)
+        except ValueError:
+            raise ValidationError("Les textes posés sur la story sont illisibles. Réessaie.") from None
+        if not isinstance(items, list):
+            raise ValidationError("Les textes posés sur la story sont illisibles. Réessaie.")
+        if len(items) > OVERLAY_MAX:
+            raise ValidationError(f"{OVERLAY_MAX} textes ou emojis au maximum sur une story.")
+        return [overlay for overlay in map(clean_overlay, items) if overlay]
 
     def clean(self):
         cleaned = super().clean()
         kind = cleaned.get("kind")
         upload = cleaned.get("media")
         cleaned["duration"] = None
+        overlays = cleaned.get("overlays") or []
+        if not (cleaned.get("text") or "").strip() and overlays:
+            # Texte lisible de la story (modération, lecteurs d'écran) : ce qui est écrit dessus.
+            cleaned["text"] = " ".join(item["text"] for item in overlays)[: Story.TEXT_MAX]
         if kind == Story.Kind.TEXT:
             cleaned["media"] = None
             if not (cleaned.get("text") or "").strip():

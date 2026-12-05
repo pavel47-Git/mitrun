@@ -117,10 +117,39 @@ function initLive() {
   timer = window.setTimeout(refresh, LIVE_MS);
 }
 
+/** Liste déroulante longue (ex. événements) : un champ de recherche au-dessus filtre ses choix. */
+function initFilterableSelects() {
+  document.querySelectorAll("select[data-bo-filterable]").forEach((select) => {
+    const search = document.createElement("input");
+    search.type = "search";
+    search.className = "input bo-select-search";
+    search.placeholder = select.dataset.boFilterable || "Rechercher…";
+    search.setAttribute("aria-label", search.placeholder);
+    search.setAttribute("aria-controls", select.id);
+    select.parentNode.insertBefore(search, select);
+    // Recherche sans accents ni majuscules : « yaounde » trouve « Yaoundé ».
+    const normalize = (text) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    search.addEventListener("input", () => {
+      const words = normalize(search.value).split(/\s+/).filter(Boolean);
+      let firstMatch = null;
+      [...select.options].forEach((option) => {
+        if (!option.value) return;
+        const match = words.every((word) => normalize(option.text).includes(word));
+        option.hidden = !match;
+        if (match && !firstMatch) firstMatch = option;
+      });
+      // Le premier résultat est présélectionné quand le choix actuel ne correspond plus à la recherche.
+      const current = select.selectedOptions[0];
+      if (words.length && firstMatch && (!current || !current.value || current.hidden)) select.value = firstMatch.value;
+    });
+  });
+}
+
 export function initBackoffice() {
   if (!document.querySelector(".bo")) return;
   initNavToggle();
   initAutoSubmit();
+  initFilterableSelects();
   initPilot();
   initConfirmations();
   initLive();

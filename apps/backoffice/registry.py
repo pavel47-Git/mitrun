@@ -52,6 +52,7 @@ class Filter:
     field: str
     label: str
     choices: tuple = ()
+    lookup: Callable | None = None  # filtre calculé : lookup(queryset, valeur), avec `choices`
 
     def options(self, model) -> list[tuple[str, str]]:
         if self.choices:
@@ -62,6 +63,10 @@ class Filter:
         return [(str(value), str(label)) for value, label in model_field.choices]
 
     def apply(self, queryset, raw: str):
+        if self.lookup is not None:
+            if raw not in {str(value) for value, _ in self.choices}:
+                return queryset
+            return self.lookup(queryset, raw)
         model_field = queryset.model._meta.get_field(self.field)
         if model_field.get_internal_type() == "BooleanField":
             if raw not in ("0", "1"):
@@ -125,6 +130,7 @@ class Section:
     create_form_class: type | None = None
     hint: str = ""
     file_kinds: dict = field(default_factory=dict)  # champ fichier -> image / video
+    panel: Callable | None = None  # encart HTML affiché au-dessus de la liste (état en direct)
 
     def __post_init__(self):
         if self.readonly:

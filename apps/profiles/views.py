@@ -16,7 +16,7 @@ from apps.core.navigation import optional_reverse
 from apps.finance.models import ProClick
 from apps.finance.options import is_boosted, is_verified
 from apps.finance.visits import record_visit
-from apps.professional_profiles.models import CoachProfile
+from apps.professional_profiles.models import CoachProfile, discipline_q
 from apps.professional_profiles.services import pro_profiles
 from apps.offers.services import visible_offers
 from apps.reviews import services as reviews
@@ -147,7 +147,7 @@ def coach_list(request):
             Q(user__username__icontains=query) | Q(user__profile__display_name__icontains=query) | Q(description__icontains=query)
         )
     if discipline in dict(SPORTS):
-        coaches = coaches.filter(discipline=discipline)
+        coaches = coaches.filter(discipline_q(discipline))
     if city:
         coaches = coaches.filter(Q(city__icontains=city) | Q(zone__icontains=city))
     coaches = decorate_coaches(coaches).order_by("-is_boosted", "-is_verified", "-validated_at")

@@ -64,14 +64,12 @@
           <p class="apply__hint muted" data-activity-hint>Choisis d'abord une activité : les champs s'adaptent.</p>
 
           <div class="form" data-for-activity="coach">
+            {% include "professional_profiles/_discipline_picker.html" %}
             <div class="form__row">
-              {% field form.discipline %}
               {% field form.experience_years %}
-            </div>
-            <div class="form__row">
               {% field form.zone %}
-              {% field form.hourly_rate %}
             </div>
+            {% field form.hourly_rate %}
           </div>
 
           <div class="form" data-for-activity="facility_manager seller organizer">

@@ -1,5 +1,6 @@
 """
-Les 29 sections du back-office (cahier des charges 11.3), dans l'ordre du menu.
+Les 29 sections du back-office (cahier des charges 11.3), dans l'ordre du menu, plus
+« Événements à l'accueil » (mise en avant manuelle de la section Événements de l'accueil).
 
 Paiements, grand livre, reçus et journal d'audit sont en lecture seule. Ce qui
 naît d'un parcours du site (paiement, demande pro, signalement…) ne se crée pas
@@ -7,29 +8,39 @@ ici : la section l'explique à la place du bouton « Ajouter ».
 """
 
 from django.contrib.auth import get_user_model
+from django.db.models import Q
 from django.urls import reverse
+from django.utils import timezone
+from django.utils.html import format_html, format_html_join
+from django.utils.safestring import mark_safe
 
 from apps.bookings.models import Booking
 from apps.communities.models import Community
 from apps.core.models import AuditLog, ContactMessage, FeaturedItem, SiteAsset, SiteBanner
-from apps.events.models import SportEvent
+from apps.events.models import FeaturedEvent, SportEvent
 from apps.facilities.models import Facility
 from apps.finance.models import BoostSubscription, LedgerEntry, Receipt, ReferralReward, VerificationRequest
 from apps.marketplace.models import Category, Order, Product, Shop
 from apps.offers.models import Offer, OfferPurchase
 from apps.payments.models import Payment
 from apps.posts.models import Comment, Post, Story
-from apps.professional_profiles.models import CoachProfile, ProfessionalApplication
+from apps.core.constants import SPORTS
+from apps.professional_profiles.forms import CoachProfileStaffForm
+from apps.professional_profiles.models import CoachProfile, ProfessionalApplication, discipline_q
 from apps.profiles.models import Profile
 from apps.reports.models import Report
 
 from . import actions
-from .forms import MemberCreateForm
+from .forms import FeaturedEventForm, MemberCreateForm
 from .registry import Action, Column, Filter, Section, register
 
 User = get_user_model()
 
 PAID_FLOW = "Créé(e) par le parcours de paiement du site : on le consulte et on le corrige ici, sans le créer."
+
+
+def _coach_with_discipline(queryset, code):
+    return queryset.filter(discipline_q(code))
 
 
 def _profile_url(user) -> str:
@@ -124,14 +135,15 @@ register(Section(
     model=CoachProfile,
     columns=[
         Column("user", "Coach", "user"),
-        Column(lambda c: c.get_discipline_display(), "Discipline", "title"),
+        Column(lambda c: c.get_disciplines_display(), "Disciplines", "title"),
         Column("zone", "Zone"),
-        Column("hourly_rate", "Tarif horaire", "money"),
+        Column("hourly_rate", "Tarif horaire de base", "money"),
         Column("is_active", "Actif", "bool"),
     ],
     search=["user__username", "zone", "city", "description"],
-    filters=[Filter("discipline", "Discipline"), Filter("is_active", "Actif")],
-    fields=["discipline", "experience_years", "zone", "hourly_rate", "city", "phone", "description", "useful_links", "is_active"],
+    filters=[Filter("discipline", "Discipline", choices=tuple(SPORTS), lookup=_coach_with_discipline), Filter("is_active", "Actif")],
+    fields=["disciplines", "experience_years", "zone", "hourly_rate", "city", "phone", "description", "useful_links", "is_active"],
+    form_class=CoachProfileStaffForm,
     can_create=False, create_note="Un profil coach naît de l'acceptation d'une demande pro.",
     date_field="validated_at", ordering=("-validated_at",), related=("user",),
     public_url=lambda c: _profile_url(c.user),
@@ -583,6 +595,84 @@ register(Section(
     fields=["label", "title", "text", "image", "url", "position", "is_active", "starts_at", "ends_at"],
     ordering=("position", "-created_at"),
     hint="Sélection de l'équipe affichée sur l'accueil. Lien interne au site uniquement (ex. /evenements/).",
+))
+
+HOME_SOURCES = {
+    "manual": ("verified", "Choisi par l'équipe"),
+    "boosted": ("booked", "Organisateur Boosté"),
+    "upcoming": ("neutral", "Le plus proche"),
+}
+
+
+def _home_events_panel():
+    """Les cartes affichées en ce moment sur l'accueil, avec la raison de leur présence."""
+    from apps.events.services import home_events
+
+    events = home_events()
+    if not events:
+        return mark_safe(
+            '<div class="card card--surface bo-panel"><p class="bo-panel__title">Sur l’accueil maintenant</p>'
+            '<p class="muted">Aucun événement publié à venir : la section n’affiche pas de cartes.</p></div>'
+        )
+    items = format_html_join(
+        "",
+        '<li><span class="bo-panel__rank">{}</span><a href="{}">{}</a> <span class="muted">· {}</span> '
+        '<span class="badge badge--{}">{}</span></li>',
+        (
+            (
+                index,
+                event.get_absolute_url(),
+                event.title,
+                timezone.localtime(event.starts_at).strftime("%d/%m/%Y %H:%M"),
+                *HOME_SOURCES[event.home_source],
+            )
+            for index, event in enumerate(events, start=1)
+        ),
+    )
+    return format_html(
+        '<div class="card card--surface bo-panel"><p class="bo-panel__title">Sur l’accueil maintenant ({} / {})</p>'
+        '<ol class="bo-panel__list" role="list">{}</ol></div>',
+        len(events),
+        FeaturedEvent.SLOTS,
+        items,
+    )
+
+
+def _feature_state(queryset, raw):
+    now = timezone.now()
+    open_event = Q(
+        event__status=SportEvent.Status.PUBLISHED, event__starts_at__gt=now, event__organizer__is_active=True
+    )
+    if raw == FeaturedEvent.State.EXPIRED:
+        return queryset.filter(ends_at__lte=now)
+    if raw == FeaturedEvent.State.UNAVAILABLE:
+        return queryset.filter(ends_at__gt=now).exclude(open_event)
+    if raw == FeaturedEvent.State.SCHEDULED:
+        return queryset.filter(open_event, starts_at__gt=now)
+    return queryset.running(now).filter(open_event)
+
+
+register(Section(
+    key="evenements-accueil", label="Événements à l'accueil", singular="mise en avant d'événement", group="site",
+    icon="trophy", model=FeaturedEvent,
+    columns=[
+        Column("event.title", "Événement", "title"),
+        Column("position", "Priorité", "number"),
+        Column("starts_at", "Début d'affichage", "datetime"),
+        Column("ends_at", "Fin d'affichage", "datetime"),
+        Column(lambda f: f.get_state_display(), "État"),
+        Column("added_by", "Ajouté par", "user"),
+    ],
+    search=["event__title", "event__city", "event__organizer__username"],
+    filters=[Filter("etat", "État", choices=tuple(FeaturedEvent.State.choices), lookup=_feature_state)],
+    fields=["event", "position", "starts_at", "duration", "ends_at"],
+    form_class=FeaturedEventForm,
+    ordering=("-ends_at", "position"), date_field="starts_at", related=("event", "event__organizer", "added_by"),
+    public_url=lambda f: f.event.get_absolute_url(),
+    panel=_home_events_panel,
+    detail_fields=["event", "position", "starts_at", "ends_at", "added_by", "created_at"],
+    hint="4 cartes au plus sur l'accueil : d'abord les événements choisis ici pendant leur période d'affichage (par priorité), "
+         "puis ceux des organisateurs Boostés, puis les plus proches. Supprimer une mise en avant la retire de l'accueil.",
 ))
 
 register(Section(

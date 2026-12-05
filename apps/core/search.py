@@ -43,8 +43,11 @@ def _labels(choices, word: str) -> list[str]:
     return [code for code, label in choices if word in str(label).lower() or word in str(code).lower()]
 
 
-def _match(words: list[str], fields: list[str], choice_fields: dict | None = None) -> Q:
-    """Chaque mot doit être trouvé dans au moins un des champs."""
+def _match(words: list[str], fields: list[str], choice_fields: dict | None = None, choice_lists: dict | None = None) -> Q:
+    """
+    Chaque mot doit être trouvé dans au moins un des champs. `choice_lists` : champs JSON
+    contenant une liste de codes (ex. les disciplines d'un coach).
+    """
     per_word = []
     for word in words:
         options = [Q(**{f"{name}__icontains": word}) for name in fields]
@@ -52,6 +55,8 @@ def _match(words: list[str], fields: list[str], choice_fields: dict | None = Non
             codes = _labels(choices, word)
             if codes:
                 options.append(Q(**{f"{name}__in": codes}))
+        for name, choices in (choice_lists or {}).items():
+            options.extend(Q(**{f"{name}__icontains": f'"{code}"'}) for code in _labels(choices, word))
         per_word.append(reduce(or_, options))
     return reduce(and_, per_word)
 
@@ -90,6 +95,7 @@ def search(query: str, user) -> list[Section]:
                 words,
                 ["user__username", "user__profile__display_name", "description", "city", "zone"],
                 {"discipline": SPORTS},
+                {"disciplines": SPORTS},
             )
         )
     ).order_by("-is_boosted", "-is_verified", "-validated_at")

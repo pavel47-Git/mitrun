@@ -11,7 +11,7 @@
   <header class="pro-head">
     <div>
       <span class="eyebrow">Espace pro{% if panel %} · {{ panel.label }}{% endif %}</span>
-      <h1 class="h1">Ton activité,<br><span class="muted">en direct.</span></h1>
+      <h1 class="h1">Ton activité,<br><span class="muted">en direct<span class="hero__dot">.</span></span></h1>
       <div class="cluster pro-head__tags">
         {% for profile in profiles %}<span class="chip{% if panel and profile.activity == panel.kind %} is-active{% endif %}">{% icon profile.icon 14 %} {{ profile.activity.label }}</span>{% endfor %}
         {% if is_verified %}<span class="badge badge--verified">{% icon "verified" 14 %} Vérifié jusqu'au {{ verified_until|date:"j F" }}</span>{% endif %}

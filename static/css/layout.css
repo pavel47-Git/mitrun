@@ -97,7 +97,7 @@
   padding-inline: 16px;
   border-radius: var(--r-pill);
   font-size: var(--fs-sm);
-  font-weight: 500;
+  font-weight: 700; /* liens de navigation en gras */
   color: var(--c-text-2);
   white-space: nowrap;
   transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
@@ -110,7 +110,6 @@ a.main-nav__link:hover {
 .main-nav__link.is-active {
   color: var(--c-invert-text);
   background: var(--c-invert-bg);
-  font-weight: 600;
 }
 
 .main-nav__link.is-disabled {
@@ -453,9 +452,19 @@ a.main-nav__link:hover {
 
 /* --- Responsive --------------------------------------------------------- */
 
+/* Membre connecté, écran moyen : la navigation en gras reste sur une ligne ;
+   le nom du compte se replie sous l'avatar (il reste dans le menu du compte). */
+@media (min-width: 1081px) and (max-width: 1320px) {
+  .site-header .account-btn__text,
+  .site-header .account-btn > .icon--chevron-down {
+    display: none;
+  }
+}
+
 @media (max-width: 1180px) {
   .main-nav__link {
-    padding-inline: 12px;
+    /* Les liens en gras sont plus larges : l'espacement se resserre jusqu'au passage au menu mobile. */
+    padding-inline: clamp(6px, (100vw - 1080px) / 10 + 6px, 12px);
   }
 }
 

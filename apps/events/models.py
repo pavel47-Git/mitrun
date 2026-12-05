@@ -144,3 +144,71 @@ class EventRegistration(models.Model):
     @property
     def is_active(self) -> bool:
         return self.status in (self.Status.PENDING, self.Status.CONFIRMED)
+
+
+class FeaturedEventQuerySet(models.QuerySet):
+    def running(self, now=None):
+        """Mises en avant dont la période d'affichage est en cours."""
+        now = now or timezone.now()
+        return self.filter(starts_at__lte=now, ends_at__gt=now)
+
+
+class FeaturedEvent(models.Model):
+    """
+    Événement placé à la main par l'équipe dans la section « Événements » de l'accueil,
+    pour une période donnée. Prioritaire sur la sélection automatique (Boostés, puis
+    événements les plus proches) ; à la fin de la période, il quitte la sélection tout seul.
+    """
+
+    SLOTS = 4
+
+    class State(models.TextChoices):
+        SCHEDULED = "scheduled", "Programmé"
+        RUNNING = "running", "Affiché"
+        EXPIRED = "expired", "Expiré"
+        UNAVAILABLE = "unavailable", "Événement indisponible"
+
+    event = models.ForeignKey(SportEvent, verbose_name="événement", on_delete=models.CASCADE, related_name="home_features")
+    position = models.PositiveSmallIntegerField(
+        "priorité",
+        default=1,
+        validators=[MinValueValidator(1), MaxValueValidator(SLOTS)],
+        help_text="1 = première carte. À priorité égale, la mise en avant la plus ancienne passe devant.",
+    )
+    starts_at = models.DateTimeField("début d'affichage", default=timezone.now)
+    ends_at = models.DateTimeField("fin d'affichage")
+    added_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, verbose_name="ajouté par", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField("ajouté le", auto_now_add=True)
+
+    objects = FeaturedEventQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = "événement à l'accueil"
+        verbose_name_plural = "événements à l'accueil"
+        ordering = ["position", "starts_at", "pk"]
+
+    def __str__(self) -> str:
+        return f"{self.event} · accueil"
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
+            raise ValidationError({"ends_at": "La fin d'affichage doit suivre le début."})
+
+    @property
+    def state(self) -> str:
+        now = timezone.now()
+        if self.ends_at <= now:
+            return self.State.EXPIRED
+        event = self.event
+        if event.status != SportEvent.Status.PUBLISHED or event.starts_at <= now or not event.organizer.is_active:
+            return self.State.UNAVAILABLE
+        if self.starts_at > now:
+            return self.State.SCHEDULED
+        return self.State.RUNNING
+
+    def get_state_display(self) -> str:
+        return self.State(self.state).label

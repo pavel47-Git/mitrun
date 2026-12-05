@@ -1,7 +1,8 @@
 {% load mitrun_tags %}
 {# Lecteur de stories plein écran (rempli par static/js/modules/stories.js). #}
-<dialog class="story-viewer" id="story-viewer" aria-label="Lecteur de stories" data-story-viewer data-feed-url="{% url 'posts:story_feed' '__user__' %}">
+<dialog class="story-viewer on-media" id="story-viewer" aria-label="Lecteur de stories" data-story-viewer data-feed-url="{% url 'posts:story_feed' '__user__' %}">
   <div class="story-viewer__stage" data-story-stage>
+    <div class="story-viewer__backdrop" data-story-backdrop aria-hidden="true"></div>
     <div class="story-viewer__bars" data-story-bars aria-hidden="true"></div>
     <header class="story-viewer__top">
       <button class="icon-btn story-viewer__close" type="button" aria-label="Fermer les stories" data-story-close>{% icon "close" 20 %}</button>
@@ -13,6 +14,13 @@
     </header>
 
     <div class="story-viewer__media" data-story-media aria-live="polite"></div>
+    <div class="story-layer" data-story-layer></div>
+    <span class="spinner story-viewer__loading" role="status" aria-label="Chargement de la story" data-story-loading hidden></span>
+    <div class="story-viewer__error" role="alert" data-story-error hidden>
+      {% icon "alert" 28 %}
+      <p>Impossible de charger cette story.</p>
+      <button class="btn btn--sm btn--primary" type="button" data-story-retry>{% icon "refresh" 16 %} Réessayer</button>
+    </div>
 
     <button class="story-viewer__nav story-viewer__nav--prev" type="button" aria-label="Story précédente" data-story-prev></button>
     <button class="story-viewer__nav story-viewer__nav--next" type="button" aria-label="Story suivante" data-story-next></button>
@@ -21,7 +29,8 @@
     <footer class="story-viewer__foot">
       <div class="story-viewer__reactions" role="group" aria-label="Réagir à la story" data-story-reactions hidden></div>
       <div class="story-viewer__owner" data-story-owner hidden>
-        <button class="btn btn--soft btn--sm" type="button" data-story-views>{% icon "users" 16 %} <span data-story-views-count>0</span> vue(s)</button>
+        <button class="btn btn--soft btn--sm" type="button" data-story-views>{% icon "eye" 16 %} <span data-story-views-count>0</span> vue(s)</button>
+        <a class="btn btn--soft btn--sm" href="{% url 'posts:story_create' %}" data-story-compose data-story-add hidden>{% icon "plus" 16 %} Ajouter</a>
         <button class="btn btn--ghost btn--sm story-viewer__delete" type="button" data-story-delete>{% icon "trash" 16 %} Supprimer</button>
       </div>
       <a class="story-viewer__report" href="#" data-story-report hidden>{% icon "flag" 14 %} Signaler</a>

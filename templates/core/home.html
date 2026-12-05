@@ -68,6 +68,15 @@
           <span class="card__label"><span class="card__label-icon">{% icon "bolt" 16 %}</span> Paiement</span>
           <span class="corner" aria-hidden="true">{% icon "arrow-up-right" 18 %}</span>
         </div>
+        {# Anneau de texte 3D qui tourne (décoratif) : lettres placées par static/js/modules/pay-ring.js #}
+        <div class="pay-ring" data-pay-ring data-text="Paiement rapide et sécurisé" aria-hidden="true">
+          <div class="pay-ring__scene">
+            <div class="pay-ring__tilt">
+              <div class="pay-ring__spin" data-pay-ring-spin></div>
+            </div>
+          </div>
+          <span class="pay-ring__shadow"></span>
+        </div>
         <div class="card__bottom">
           <p class="hero__pay-value">3 clics</p>
           <p class="card__text">MTN Mobile Money, Orange Money ou carte. Un reçu numéroté avec QR code à chaque paiement.</p>
@@ -98,24 +107,6 @@
   </div>
 </section>
 
-{# Compteurs #}
-<section class="container stats" aria-label="MITRUN en chiffres">
-  <div class="bento">
-    {% for counter in counters %}
-      <div class="card stat-card span-3{% if forloop.counter == 2 %} card--brand{% elif forloop.counter == 3 %} card--invert{% endif %}" data-reveal data-reveal-delay="{{ forloop.counter0 }}">
-        <div class="card__top">
-          <span class="index">0{{ forloop.counter }} /</span>
-          {% if forloop.first %}<span class="badge badge--sponsored">En direct</span>{% endif %}
-        </div>
-        <div>
-          <span class="stat__value" data-count-to="{{ counter.value }}" data-count-suffix="{{ counter.suffix }}">{{ counter.value }}{{ counter.suffix }}</span>
-          <span class="stat__label">{{ counter.label }}</span>
-        </div>
-      </div>
-    {% endfor %}
-  </div>
-</section>
-
 {# 2. Bandeau défilant des rubriques #}
 <div class="rubriques-wrap">
   <section class="rubriques" aria-label="Rubriques de MITRUN">
@@ -125,7 +116,6 @@
           {% for rubrique in rubriques %}
             <li class="marquee__item">
               <span class="rubriques__item">{{ rubrique }}</span>
-              <svg class="rubriques__star" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0 14.6 9.4 24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
             </li>
           {% endfor %}
         </ul>
@@ -151,7 +141,7 @@
   <header class="section-head">
     <div data-reveal>
       <span class="eyebrow">01 / Tout en un</span>
-      <h2 class="h1 section-head__title" id="aio-title">Tout ton sport.<br><span class="muted">Une seule plateforme.</span></h2>
+      <h2 class="h1 section-head__title" id="aio-title">Tout ton sport<span class="hero__dot">.</span><br><span class="muted">Une seule plateforme<span class="hero__dot">.</span></span></h2>
     </div>
     <div class="section-head__aside" data-reveal data-reveal-delay="1">
       <p>Trouve un coach, réserve un terrain, équipe-toi et rejoins ta communauté sans changer d'application. Chaque paiement donne un reçu que tout le monde peut vérifier.</p>

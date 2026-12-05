@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Mon profil coach · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}"><link rel="stylesheet" href="{% static 'css/places.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Espace coach</span>
+      <h1 class="h1 section-head__title">Mon profil coach<span class="hero__dot">.</span></h1>
+    </div>
+    <div class="section-head__aside">
+      <p>Ce que les sportifs voient sur ta fiche publique et dans l'annuaire des coachs. Tu peux présenter jusqu'à 5 disciplines.</p>
+      <div class="cluster">
+        <a class="btn btn--soft btn--sm" href="{% url 'profiles:detail' coach.user.username %}">Voir ma fiche publique {% icon "arrow-up-right" 14 %}</a>
+      </div>
+    </div>
+  </header>
+
+  <form class="card card--surface form coach-profile-form" method="post" novalidate>
+    {% csrf_token %}
+    <h2 class="card__title">Mes disciplines et mon activité</h2>
+    {% include "partials/_form_errors.html" %}
+    {% include "professional_profiles/_discipline_picker.html" %}
+    <div class="form__row">
+      {% field form.experience_years %}
+      {% field form.hourly_rate %}
+    </div>
+    <div class="form__row">
+      {% field form.zone %}
+      {% field form.city %}
+    </div>
+    {% field form.phone %}
+    {% field form.description %}
+    {% field form.useful_links %}
+    <div class="cluster">
+      <button class="btn btn--primary btn--lg btn--arrow" type="submit">Enregistrer <span class="btn__arrow">{% icon "check" 18 %}</span></button>
+      <a class="btn btn--soft btn--lg" href="{% url 'pro_space:home' %}">Retour à l'espace pro</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

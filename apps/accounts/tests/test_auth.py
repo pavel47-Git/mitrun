@@ -219,7 +219,7 @@ class LogoutAndDashboardTests(TestCase):
         response = self.client.get(reverse("accounts:dashboard"))
         self.assertContains(response, self.user.referral_code)
         self.assertContains(response, f"/inscription/?ref={self.user.referral_code}")
-        self.assertContains(response, "Salut, membre.")
+        self.assertContains(response, 'Salut, membre<span class="hero__dot">.</span>')
 
     def test_header_shows_member_menu(self):
         self.client.force_login(self.user)

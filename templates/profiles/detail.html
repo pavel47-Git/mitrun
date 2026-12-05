@@ -93,15 +93,18 @@
       {% if coach %}
         <section class="card card--surface coach-facts" aria-labelledby="coach-title">
           <div class="card__top">
-            <h2 class="card__title" id="coach-title">{% icon "stopwatch" 20 %} Coach {{ coach.get_discipline_display|lower }}</h2>
+            <h2 class="card__title" id="coach-title">{% icon "stopwatch" 20 %} Coach {{ coach.discipline_labels.0|lower }}</h2>
             {% if is_verified %}<span class="badge badge--verified">{% icon "verified" 14 %} Vérifié</span>{% endif %}
           </div>
           <dl class="coach-facts__grid">
-            <div><dt>Discipline</dt><dd>{{ coach.get_discipline_display }}</dd></div>
+            <div class="coach-facts__wide">
+              <dt>Discipline{{ coach.discipline_labels|length|pluralize }}</dt>
+              <dd><ul class="discipline-tags" role="list">{% for label in coach.discipline_labels %}<li class="chip{% if forloop.first %} is-active{% endif %}">{{ label }}</li>{% endfor %}</ul></dd>
+            </div>
             <div><dt>Expérience</dt><dd>{{ coach.experience_years }} an{{ coach.experience_years|pluralize }}</dd></div>
             {% if coach.zone %}<div><dt>Zone</dt><dd>{{ coach.zone }}</dd></div>{% endif %}
             {% if coach.city %}<div><dt>Ville</dt><dd>{{ coach.city }}</dd></div>{% endif %}
-            {% if coach.hourly_rate %}<div><dt>Tarif indicatif</dt><dd>{{ coach.hourly_rate|xaf }} / h</dd></div>{% endif %}
+            {% if coach.hourly_rate %}<div><dt>Tarif horaire de base</dt><dd>{{ coach.hourly_rate|xaf }} / h</dd></div>{% endif %}
           </dl>
           {% if coach.description %}<p class="coach-facts__text">{{ coach.description|linebreaksbr }}</p>{% endif %}
           {% if coach.links %}

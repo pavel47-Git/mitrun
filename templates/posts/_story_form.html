@@ -1,6 +1,7 @@
 {% load mitrun_tags %}
-{# Nouvelle story : photo, vidéo de 30 s, ou texte sur fond coloré. Paramètre : form. #}
-<div class="modal__panel story-form" data-modal-size="wide">
+{# Nouvelle story, formulaire simple (sans JavaScript, ou adresse /stories/nouvelle/ ouverte directement). #}
+{# Avec JavaScript, les boutons « + Story » ouvrent l'éditeur plein écran (_story_composer.html). Paramètre : form. #}
+<div class="modal__panel sf" data-modal-size="wide">
   <div class="modal__header">
     <div>
       <span class="eyebrow">Story · visible 24 h</span>
@@ -8,45 +9,61 @@
     </div>
     {% if in_modal %}<button class="icon-btn icon-btn--soft" type="button" data-modal-close aria-label="Fermer">{% icon "close" %}</button>{% endif %}
   </div>
-  <div class="modal__body">
-    <form class="form story-form__grid" method="post" enctype="multipart/form-data" action="{% url 'posts:story_create' %}"{% if in_modal %} data-modal-form{% endif %} novalidate data-story-form>
-      {% csrf_token %}
-      <div class="story-form__preview story-bg--{{ form.background.value|default:'vert' }}" data-story-preview>
-        <img class="story-form__media" alt="" hidden data-story-preview-img>
-        <video class="story-form__media" muted playsinline loop hidden data-story-preview-video></video>
-        <p class="story-form__text" data-story-preview-text>{{ form.text.value|default:"Ton message ici" }}</p>
-        <p class="story-form__placeholder" data-story-placeholder>{% icon "image" 28 %}<span>Choisis une photo ou une vidéo de 30 s</span></p>
+  <form class="sf__form" method="post" enctype="multipart/form-data" action="{% url 'posts:story_create' %}"{% if in_modal %} data-modal-form{% endif %} novalidate data-story-form>
+    {% csrf_token %}
+    <div class="modal__body sf__body">
+      {% include "partials/_form_errors.html" %}
+
+      {# 1. Photo/vidéo ou texte : deux pastilles #}
+      <div class="sf__tabs" role="radiogroup" aria-label="Type de story">
+        <label class="sf__tab"><input class="visually-hidden" type="radio" name="kind" value="photo"{% if form.kind.value != "text" %} checked{% endif %} data-story-kind><span>{% icon "image" 18 %} Photo / vidéo</span></label>
+        <label class="sf__tab"><input class="visually-hidden" type="radio" name="kind" value="text"{% if form.kind.value == "text" %} checked{% endif %} data-story-kind><span>{% icon "type" 18 %} Texte</span></label>
       </div>
 
-      <div class="story-form__fields">
-        {% include "partials/_form_errors.html" %}
-        <div class="segmented" role="radiogroup" aria-label="Type de story">
-          <label class="segmented__item"><input type="radio" name="kind" value="photo"{% if form.kind.value != "text" %} checked{% endif %} data-story-kind><span>{% icon "image" 16 %} Photo ou vidéo</span></label>
-          <label class="segmented__item"><input type="radio" name="kind" value="text"{% if form.kind.value == "text" %} checked{% endif %} data-story-kind><span>{% icon "type" 16 %} Texte</span></label>
-        </div>
-
-        <div class="story-form__media-field" data-story-media-field>
-          <label class="composer__dropzone" for="{{ form.media.id_for_label }}">
-            {% icon "plus" 20 %}
-            <span><strong>Choisir un fichier</strong><br>{{ form.media.help_text }}</span>
+      <div class="sf__grid">
+        {# 2. Aperçu immédiat, au format de la story #}
+        <div class="sf__preview story-bg--{{ form.background.value|default:'vert' }}" data-story-preview>
+          <img class="sf__media" alt="Aperçu de ta story" hidden data-story-preview-img>
+          <video class="sf__media" muted playsinline loop hidden data-story-preview-video></video>
+          <p class="sf__text" data-story-preview-text>{{ form.text.value|default:"Ton message ici" }}</p>
+          <label class="sf__placeholder" for="{{ form.media.id_for_label }}" data-story-placeholder>
+            {% icon "image" 30 %}<span>L'aperçu s'affiche ici</span>
           </label>
-          <div class="visually-hidden">{{ form.media }}</div>
-          {% for error in form.media.errors %}<p class="field__errors" role="alert">{{ error }}</p>{% endfor %}
         </div>
 
-        <div class="story-form__text-field" data-story-text-field>
-          {% field form.text %}
-          <fieldset class="swatches">
-            <legend class="field__label">Fond</legend>
-            {% for choice in form.background %}
-              <label class="swatch swatch--{{ choice.data.value }}" title="{{ choice.choice_label }}">{{ choice.tag }}<span class="visually-hidden">{{ choice.choice_label }}</span></label>
-            {% endfor %}
-          </fieldset>
-        </div>
+        <div class="sf__fields">
+          <div class="sf__media-field" data-story-media-field>
+            <label class="sf__pick" for="{{ form.media.id_for_label }}">
+              <span class="sf__pick-icon">{% icon "camera" 26 %}</span>
+              <span><strong data-story-pick-label>Choisir ou prendre une photo / vidéo</strong><small data-story-pick-name>{{ form.media.help_text }}</small></span>
+            </label>
+            <div class="visually-hidden">{{ form.media }}</div>
+            {% for error in form.media.errors %}<p class="field__errors" role="alert">{{ error }}</p>{% endfor %}
+          </div>
 
-        <p class="field__help with-icon">{% icon "info" 14 %} Ta story reste 24 h à l'accueil, puis sur ton profil dans « Revoir les stories ».</p>
-        <button class="btn btn--primary btn--lg btn--block btn--arrow" type="submit">Publier la story <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span></button>
+          <div class="sf__text-field" data-story-text-field>
+            {% field form.text %}
+            <fieldset class="sf__backgrounds">
+              <legend class="field__label">Fond</legend>
+              {% for choice in form.background %}
+                <label class="sf__swatch story-bg--{{ choice.data.value }}" title="{{ choice.choice_label }}">{{ choice.tag }}<span class="visually-hidden">{{ choice.choice_label }}</span></label>
+              {% endfor %}
+            </fieldset>
+          </div>
+
+          <p class="field__help with-icon">{% icon "info" 14 %} Visible 24 h à l'accueil, puis sur ton profil dans « Revoir les stories ».</p>
+        </div>
       </div>
-    </form>
-  </div>
+    </div>
+
+    {# 3. Annuler / Publier, toujours visibles #}
+    <div class="modal__footer sf__actions">
+      {% if in_modal %}
+        <button class="btn btn--ghost btn--lg" type="button" data-modal-close>Annuler</button>
+      {% else %}
+        <a class="btn btn--ghost btn--lg" href="{% url 'posts:feed' %}">Annuler</a>
+      {% endif %}
+      <button class="btn btn--primary btn--lg sf__publish" type="submit">Publier {% icon "send" 18 %}</button>
+    </div>
+  </form>
 </div>

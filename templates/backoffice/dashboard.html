@@ -12,7 +12,7 @@
   <header class="bo-head">
     <div>
       <span class="eyebrow">Centre de contrôle</span>
-      <h1 class="bo-head__title">Bonjour, {{ user.display_name }}.</h1>
+      <h1 class="bo-head__title">Bonjour, {{ user.display_name }}<span class="hero__dot">.</span></h1>
       <p class="muted">{% if todo_total %}{{ todo_total }} élément{{ todo_total|pluralize }} t'attend{{ todo_total|pluralize:"ent" }}.{% else %}Rien en attente : tout est traité.{% endif %} Vue 360° de la plateforme, 30 derniers jours comparés aux 30 précédents.</p>
     </div>
     <div class="cluster">

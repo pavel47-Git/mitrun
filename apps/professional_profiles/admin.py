@@ -34,8 +34,14 @@ class ProProfileAdmin(admin.ModelAdmin):
 
 @admin.register(CoachProfile)
 class CoachProfileAdmin(ProProfileAdmin):
-    list_display = ("user", "discipline", "city", "experience_years", "is_active", "validated_at")
+    list_display = ("user", "disciplines_list", "city", "experience_years", "is_active", "validated_at")
     list_filter = ("is_active", "discipline")
+    # La discipline principale découle de la liste (la première) : elle n'est pas saisie à part.
+    readonly_fields = ("discipline",)
+
+    @admin.display(description="disciplines")
+    def disciplines_list(self, obj):
+        return obj.get_disciplines_display()
 
 
 admin.site.register(FacilityManagerProfile, ProProfileAdmin)

@@ -140,7 +140,16 @@ function setupStoryForm(form) {
   const textarea = form.querySelector("textarea[data-story-text]");
   const mediaField = form.querySelector("[data-story-media-field]");
   const textField = form.querySelector("[data-story-text-field]");
+  const pickLabel = form.querySelector("[data-story-pick-label]");
+  const pickName = form.querySelector("[data-story-pick-name]");
+  const pickHelp = pickName ? pickName.textContent : "";
   let hasMedia = false;
+
+  // Le grand bouton dit ce qui est choisi : « Changer… » + nom du fichier.
+  const showPicked = (file) => {
+    if (pickLabel) pickLabel.textContent = file ? "Changer de photo / vidéo" : "Choisir ou prendre une photo / vidéo";
+    if (pickName) pickName.textContent = file ? file.name : pickHelp;
+  };
 
   const setBackground = () => {
     const chosen = form.querySelector('input[name="background"]:checked');
@@ -173,6 +182,7 @@ function setupStoryForm(form) {
   input?.addEventListener("change", () => {
     clearMedia();
     const file = input.files[0];
+    showPicked(null);
     if (!file) {
       setKind();
       return;
@@ -184,6 +194,7 @@ function setupStoryForm(form) {
       setKind();
       return;
     }
+    showPicked(file);
     const url = URL.createObjectURL(file);
     if (file.type.startsWith("video/")) {
       video.src = url;
@@ -194,6 +205,7 @@ function setupStoryForm(form) {
             toast(`Vidéo trop longue (${Math.round(video.duration)} s) : 30 secondes au maximum.`, "error");
             input.value = "";
             clearMedia();
+            showPicked(null);
           }
           setKind();
         },

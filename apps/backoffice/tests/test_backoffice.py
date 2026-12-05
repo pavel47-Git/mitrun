@@ -38,6 +38,8 @@ SPEC_SECTIONS = {
     "boutiques", "produits", "categories", "commandes", "paiements", "grand-livre", "boosters", "badges-verifie",
     "parrainages", "recus", "bannieres", "visuels", "a-la-une", "journal",
 }
+# Ajoutée après le cahier des charges : les événements placés à la main sur l'accueil.
+EXTRA_SECTIONS = {"evenements-accueil"}
 READ_ONLY = {"paiements", "grand-livre", "recus", "journal"}
 
 
@@ -65,10 +67,10 @@ class BackofficeBase(TestCase):
 
 
 class RegistryTests(TestCase):
-    def test_the_29_sections_of_the_spec(self):
+    def test_the_29_sections_of_the_spec_plus_home_events(self):
         keys = {section.key for section in all_sections()}
-        self.assertEqual(len(keys), 29)
-        self.assertEqual(keys, SPEC_SECTIONS)
+        self.assertEqual(len(keys), 30)
+        self.assertEqual(keys, SPEC_SECTIONS | EXTRA_SECTIONS)
 
     def test_money_and_journal_are_read_only(self):
         for key in READ_ONLY:

@@ -82,7 +82,6 @@ def home(request):
         request,
         "core/home.html",
         {
-            "counters": sections.platform_counters(),
             "rubriques": RUBRIQUES,
             "all_in_one": all_in_one_cards(),
             "story_rail": story_rail,

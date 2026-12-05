@@ -26,6 +26,9 @@ SHORTCUTS = {
         ("Booster & Vérifié", "verified", "finance:pro_options", "Visibilité et confiance"),
         ("Mes avis", "star", "reviews:mine", "Ce que disent tes clients"),
     ),
+    Activity.COACH: (
+        ("Mon profil coach", "stopwatch", "pro:coach_profile", "Disciplines, tarif horaire de base, présentation"),
+    ),
     Activity.FACILITY_MANAGER: (
         ("Mes espaces", "pitch", "facilities:mine", "Publier, modifier, horaires"),
         ("Réservations reçues", "calendar", "bookings:received", "Confirmer ou refuser"),

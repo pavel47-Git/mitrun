@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from apps.accounts.decorators import member_required
 from apps.core.audit import audit
-from apps.core.http import is_ajax, json_error
+from apps.core.http import is_ajax, json_error, wants_json
 from apps.core.modal import panel_done, render_panel
 from apps.core.models import AuditLog
 from apps.core.ratelimit import rate_limit
@@ -317,6 +317,7 @@ def story_feed(request, username):
                     "url": story.media.url if story.media else "",
                     "text": story.text,
                     "background": story.background,
+                    "overlays": story.overlays or [],
                     "duration": story.duration,
                     "when": _when(story.created_at),
                     "expired": not story.is_active,
@@ -382,17 +383,31 @@ def story_delete(request, pk):
 @rate_limit("stories", by="user")
 def story_create(request):
     form = StoryForm(request.POST or None, request.FILES or None)
+    # L'éditeur plein écran (story-editor.js) demande du JSON : ni rechargement, ni fragment HTML.
+    editor = request.method == "POST" and wants_json(request)
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
         try:
-            services.create_story(
+            story = services.create_story(
                 author=request.user, kind=data["kind"], upload=data.get("media"), text=data.get("text", ""),
-                background=data["background"], duration=data.get("duration"),
+                background=data["background"], duration=data.get("duration"), overlays=data.get("overlays") or [],
             )
         except PostError as error:
             form.add_error(None, str(error))
         else:
+            if editor:
+                return JsonResponse(
+                    {
+                        "ok": True,
+                        "message": "Ta story est en ligne pour 24 h.",
+                        "story": {"id": story.pk, "kind": story.kind, "url": story.media.url if story.media else ""},
+                        "username": request.user.username,
+                    }
+                )
             return panel_done(request, message="Ta story est en ligne pour 24 h.", reload=True, fallback=reverse("posts:feed"))
+    if editor:
+        errors = [str(message) for messages_ in form.errors.values() for message in messages_]
+        return json_error(errors[0] if errors else "Publication impossible. Réessaie.", errors=errors)
     return render_panel(
         request, "posts/_story_form.html", {"form": form}, title="Nouvelle story", sheets=SHEETS,
         status=400 if request.method == "POST" else 200,

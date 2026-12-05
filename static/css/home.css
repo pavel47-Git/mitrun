@@ -167,6 +167,140 @@
   gap: var(--s-6);
 }
 
+/* Anneau de texte 3D de la carte Paiement : un cylindre invisible, incliné, qui tourne.
+   Face extérieure des lettres noire, face intérieure gris foncé et en miroir (vue à travers). */
+.pay-ring {
+  --ring-font: 16px;
+  --ring-diameter: 240px;
+  --ring-speed: 28s; /* un tour complet, lent et régulier */
+  --ring-shift: 0px; /* calé par pay-ring.js : centre l'anneau entre « Paiement » et « 3 clics » */
+  position: relative;
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  min-height: 0; /* prend l'espace libre de la carte sans changer sa taille */
+  margin-block: calc(var(--s-6) * -0.5);
+  margin-inline: calc(var(--s-6) * -1); /* toute la largeur de la carte */
+  pointer-events: none;
+  perspective: 900px;
+  perspective-origin: 50% 30%;
+}
+
+.pay-ring__scene,
+.pay-ring__tilt,
+.pay-ring__spin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.pay-ring__scene {
+  margin-top: var(--ring-shift);
+}
+
+/* Vu légèrement du dessus (cylindre aplati en ellipse) et penché, comme la référence. */
+.pay-ring__tilt {
+  transform: rotateZ(-9deg) rotateX(-21deg);
+}
+
+.pay-ring__spin {
+  animation: pay-ring-spin var(--ring-speed) linear infinite;
+}
+
+.pay-ring.is-paused .pay-ring__spin {
+  animation-play-state: paused;
+}
+
+@keyframes pay-ring-spin {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-360deg);
+  }
+}
+
+.pay-ring__char {
+  position: absolute;
+  top: calc(var(--ring-font) * -0.5);
+  left: 0;
+  height: var(--ring-font);
+  transform-style: preserve-3d;
+  font-size: var(--ring-font);
+  font-weight: 900;
+  font-stretch: 88%;
+  line-height: 1;
+  text-align: center;
+  white-space: pre;
+}
+
+.pay-ring__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pay-ring__face--out {
+  color: #000;
+}
+
+.pay-ring__face--in {
+  color: #333;
+  transform: rotateY(180deg) scaleX(-1);
+}
+
+.pay-ring__char--dot .pay-ring__face {
+  font-weight: 700;
+}
+
+/* Ombre douce sous l'anneau. */
+.pay-ring__shadow {
+  position: absolute;
+  top: calc(50% + var(--ring-shift) + var(--ring-diameter) * 0.2);
+  left: 50%;
+  width: calc(var(--ring-diameter) * 0.96);
+  height: calc(var(--ring-diameter) * 0.2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(11 15 6 / 0.42), rgb(11 15 6 / 0.16) 60%, transparent);
+  transform: translateX(-50%) rotate(-9deg);
+  filter: blur(7px);
+}
+
+/* Mesure des lettres (invisible) et anneau masqué tant qu'il n'est pas construit. */
+.pay-ring__probe {
+  position: absolute;
+  visibility: hidden;
+  font-size: 100px;
+  font-weight: 900;
+  font-stretch: 88%;
+  white-space: pre;
+}
+
+.pay-ring__probe span {
+  display: inline-block;
+}
+
+.pay-ring:not(.is-ready) .pay-ring__shadow {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pay-ring__spin {
+    animation: none;
+    transform: rotateY(-24deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .pay-ring {
+    min-height: 200px;
+  }
+}
+
 .hero__pay-value {
   font-size: clamp(3.4rem, 2.6rem + 2vw, 4.8rem);
   font-weight: 800;
@@ -182,10 +316,6 @@
 
 /* --- Compteurs ---------------------------------------------------------- */
 
-.stats {
-  padding-top: var(--s-4);
-}
-
 /* --- Bandeau défilant des rubriques ------------------------------------- */
 
 .rubriques-wrap {
@@ -195,24 +325,38 @@
 
 .rubriques {
   --marquee-duration: 42s;
-  padding-block: 18px;
+  padding-block: clamp(22px, 2.6vw, 38px);
   margin-inline: -2vw;
-  background: var(--c-brand);
-  color: var(--c-brand-ink);
-  transform: rotate(-2deg);
+  /* Bandeau noir, mots blancs pleins et mots en contour, en alternance */
+  background: #050505;
+  border-block: 1px solid rgb(244 246 242 / 0.08);
+  color: #f4f6f2;
+  transform: rotate(-2deg); /* inclinaison d'origine, inchangée */
+}
+
+/* Espacement régulier entre les mots, sans séparateur */
+.rubriques .marquee__track,
+.rubriques .marquee__item {
+  gap: clamp(28px, 3.4vw, 60px);
+}
+
+.rubriques .marquee__track {
+  padding-right: clamp(28px, 3.4vw, 60px);
 }
 
 .rubriques__item {
-  font-size: clamp(1.9rem, 1.3rem + 2vw, 3.2rem);
-  font-weight: 800;
-  font-stretch: 72%;
+  font-size: clamp(1.35rem, 0.8rem + 1.9vw, 2.6rem);
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   line-height: 1;
 }
 
-.rubriques__star {
-  width: 26px;
-  height: 26px;
+/* Un mot sur deux en contour gris */
+.rubriques .marquee__item:nth-child(even) .rubriques__item {
+  color: transparent;
+  -webkit-text-stroke: max(1px, 0.022em) rgb(244 246 242 / 0.55);
 }
 
 /* --- Tout en un ---------------------------------------------------------- */
@@ -438,79 +582,350 @@
   scroll-snap-align: start;
 }
 
-/* --- 7. Espace événements ------------------------------------------------------- */
+/* --- 7. Espace événements : cartes empilées au défilement ----------------------------------
+   Même mécanique que la section « Études de cas » de bigtee.dev : chaque carte occupe un écran
+   et reste collée (sticky) ; la suivante monte par-dessus, 28 px plus bas. Pendant tout le
+   passage de la section, les cartes déjà posées rétrécissent depuis l'origine haute jusqu'à
+   95 %, 90 %, 85 %… (la plus ancienne le plus), et la photo de chaque carte qui arrive se
+   « dézoome » de 130 % à 100 %. Le calcul suit le défilement : static/js/modules/event-stack.js. */
 
-.home-events__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) repeat(3, minmax(0, 1fr));
-  gap: var(--s-4);
-  align-items: stretch;
+.event-stack {
+  --stack-step: 28px;
+  position: relative;
+  margin-top: calc(var(--s-6) * -1);
 }
 
-.home-events__stage {
+.event-stack__slot {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  height: 100svh;
+  padding-top: var(--header-h);
+}
+
+.event-stack__card {
+  --i: 0;
   position: relative;
+  top: calc(var(--i) * var(--stack-step) - 5vh);
   display: grid;
-  place-items: center;
-  min-height: 380px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  width: min(72%, 1180px);
+  height: min(580px, calc(100svh - var(--header-h) - 100px));
+  min-height: 420px;
+  border: 1px solid rgb(255 255 255 / 0.06);
   border-radius: var(--r-xl);
   overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c-brand) 30%, transparent), transparent 60%),
-    #0b0d0a;
+  transform-origin: top center;
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: 0 -18px 50px -24px rgb(0 0 0 / 0.55);
+  will-change: transform;
+}
+
+.event-stack__slot:nth-child(2) .event-stack__card {
+  --i: 1;
+}
+
+.event-stack__slot:nth-child(3) .event-stack__card {
+  --i: 2;
+}
+
+.event-stack__slot:nth-child(4) .event-stack__card {
+  --i: 3;
+}
+
+/* Quatre tons MITRUN, comme les cartes du site : vert de la marque, surface, inversé, encre. */
+.event-stack__slot:nth-child(4n + 1) .event-stack__card {
+  --cta-bg: var(--c-brand-ink);
+  --cta-text: var(--c-brand);
+  background: var(--c-brand);
+  color: var(--c-brand-ink);
+}
+
+.event-stack__slot:nth-child(4n + 3) .event-stack__card {
+  background: var(--c-invert-bg);
+  color: var(--c-invert-text);
+}
+
+.event-stack__slot:nth-child(4n + 4) .event-stack__card {
+  background: #0b0d0a;
   color: #f4f6f2;
 }
 
-.home-events__ring {
-  position: absolute;
-  width: 140px;
-  height: 140px;
+.event-stack__info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s-5);
+  min-width: 0;
+  padding: clamp(24px, 3.4vw, 52px);
+}
+
+.event-stack__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 clamp(14px, 2vw, 28px);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.event-stack__meta > span:not(.event-stack__flag) {
+  opacity: 0.6;
+}
+
+.event-stack__sep {
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  border: 2px solid var(--c-brand);
-  opacity: 0;
-  animation: event-ring 3.6s var(--ease) infinite;
+  background: currentColor;
+  opacity: 0.3 !important;
 }
 
-.home-events__ring--2 {
-  animation-delay: 1.2s;
+.event-stack__flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  letter-spacing: 0.1em;
 }
 
-.home-events__ring--3 {
-  animation-delay: 2.4s;
-}
-
-@keyframes event-ring {
-  0% {
-    transform: scale(0.6);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
-.home-events__count {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  text-align: center;
-}
-
-.home-events__count strong {
-  font-size: 5rem;
+.event-stack__title {
+  display: -webkit-box;
+  margin: 0 0 var(--s-3);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: clamp(1.55rem, 0.9rem + 1.6vw, 2.5rem);
   font-weight: 850;
   font-stretch: var(--stretch-condensed);
-  line-height: 1;
-  color: var(--c-brand);
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 
-.home-events__count span {
+.event-stack__text {
+  display: -webkit-box;
+  max-width: 46ch;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  opacity: 0.7;
+}
+
+.event-stack__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3) var(--s-4);
+  margin: clamp(16px, 2vw, 26px) 0 0;
+}
+
+.event-stack__facts div {
+  min-width: 0;
+}
+
+.event-stack__facts dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.event-stack__facts dd {
+  margin: 0;
   font-size: var(--fs-sm);
   font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.event-stack__foot {
+  padding-top: var(--s-4);
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.event-stack__cta {
+  background: var(--cta-bg, var(--c-brand));
+  color: var(--cta-text, var(--c-brand-ink));
+}
+
+.event-stack__cta:hover {
+  filter: brightness(1.08);
+}
+
+.event-stack__media {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: #0b0d0a;
+}
+
+.event-stack__zoom {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.3);
+  will-change: transform;
+}
+
+.event-stack__zoom img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.event-stack__date {
+  left: 18px;
+  bottom: 18px;
+}
+
+/* Écran trop bas pour empiler (téléphone à l'horizontale) : les cartes se suivent simplement. */
+@media (max-height: 560px) {
+  .event-stack {
+    display: grid;
+    gap: var(--s-5);
+    margin-top: 0;
+  }
+
+  .event-stack__slot {
+    position: static;
+    height: auto;
+    padding-top: 0;
+  }
+
+  .event-stack__card {
+    top: 0;
+    height: 420px;
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-stack__zoom {
+    transform: none;
+  }
+}
+
+@media (max-width: 1280px) {
+  .event-stack__card {
+    width: 76%;
+  }
+}
+
+@media (max-width: 1024px) {
+  .event-stack__card {
+    width: 84%;
+  }
+}
+
+@media (max-width: 860px) {
+  .event-stack__card {
+    width: 90%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  }
+}
+
+/* Téléphone : la photo passe en bandeau au-dessus des informations, l'empilement reste. */
+@media (max-width: 640px) {
+  .event-stack {
+    --stack-step: 18px;
+  }
+
+  .event-stack__card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(120px, 30%) minmax(0, 1fr);
+    width: calc(100% - 24px);
+    height: calc(100svh - var(--header-h) - 96px);
+    min-height: 0;
+    max-height: 640px;
+    border-radius: var(--r-lg);
+  }
+
+  .event-stack__media {
+    order: -1;
+  }
+
+  .event-stack__info {
+    gap: var(--s-3);
+    padding: 20px 20px 18px;
+  }
+
+  .event-stack__meta {
+    margin-bottom: 10px;
+  }
+
+  .event-stack__title {
+    margin-bottom: var(--s-2);
+    font-size: clamp(1.35rem, 1rem + 2.4vw, 1.75rem);
+  }
+
+  .event-stack__facts {
+    gap: var(--s-2) var(--s-3);
+    margin-top: var(--s-3);
+  }
+
+  .event-stack__foot {
+    padding-top: var(--s-3);
+  }
+
+  .event-stack__cta {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
+  }
+
+  .event-stack__date {
+    left: 12px;
+    bottom: 12px;
+    min-width: 52px;
+    padding: 6px 8px 5px;
+  }
+
+  .event-stack__date strong {
+    font-size: 1.5rem;
+  }
+}
+
+/* Téléphones peu hauts : photo plus basse et description raccourcie, puis masquée, pour que
+   la carte tienne entière à l'écran (le texte complet reste sur la page de l'événement). */
+@media (max-width: 640px) and (max-height: 780px) {
+  .event-stack__card {
+    grid-template-rows: minmax(96px, 22%) minmax(0, 1fr);
+  }
+
+  .event-stack__text {
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-width: 640px) and (max-height: 700px) {
+  .event-stack__text {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .event-stack__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .home-events__empty {
-  grid-column: span 3;
   display: grid;
   align-content: center;
   gap: var(--s-2);
@@ -769,7 +1184,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-events__ring,
   .booster-motion__lines path,
   .booster-motion__bars rect {
     animation: none;
@@ -785,17 +1199,6 @@
     --per-view: 3;
   }
 
-  .home-events__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .home-events__stage {
-    min-height: 260px;
-  }
-
-  .home-events__empty {
-    grid-column: span 1;
-  }
 }
 
 @media (max-width: 860px) {
@@ -833,10 +1236,6 @@
   .hcarousel,
   .hcarousel--4 {
     --per-view: 1.2;
-  }
-
-  .home-events__grid {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .carousel-controls .icon-btn {

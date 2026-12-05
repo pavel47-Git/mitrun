@@ -9,7 +9,7 @@
   <header class="section-head">
     <div>
       <span class="eyebrow">Espace vendeur</span>
-      <h1 class="h1 section-head__title">{% if shop %}Ma boutique.{% else %}Ouvre ta boutique.{% endif %}</h1>
+      <h1 class="h1 section-head__title">{% if shop %}Ma boutique<span class="hero__dot">.</span>{% else %}Ouvre ta boutique<span class="hero__dot">.</span>{% endif %}</h1>
     </div>
     <div class="section-head__aside">
       <p>{% if shop %}Une boutique par vendeur. Les acheteurs voient ton nom, ta ville et ton téléphone pour organiser la livraison.{% else %}Nom, ville et téléphone suffisent. Tu ajouteras ensuite tes produits : aucune commission sur tes 10 premières ventes.{% endif %}</p>

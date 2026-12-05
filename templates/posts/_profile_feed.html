@@ -8,6 +8,7 @@
         <button class="btn btn--soft btn--sm" type="button" data-story-open="{{ member.username }}" data-story-wall id="stories">{% icon "play" 16 %} Revoir les stories</button>
       {% endif %}
       {% if is_owner %}
+        <a class="btn btn--soft btn--sm" href="{% url 'posts:story_create' %}" data-story-compose>{% icon "plus" 16 %} Story</a>
         <a class="btn btn--primary btn--sm" href="{% url 'posts:create' %}" data-modal-url="{% url 'posts:create' %}">{% icon "edit" 16 %} Publier</a>
       {% endif %}
     </div>
