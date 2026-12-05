@@ -39,8 +39,8 @@ SPEC_SECTIONS = {
     "parrainages", "recus", "bannieres", "visuels", "a-la-une", "journal",
 }
 # Ajoutée après le cahier des charges : les événements placés à la main sur l'accueil.
-EXTRA_SECTIONS = {"evenements-accueil"}
-READ_ONLY = {"paiements", "grand-livre", "recus", "journal"}
+EXTRA_SECTIONS = {"evenements-accueil", "cotisations", "auteurs"}
+READ_ONLY = {"paiements", "grand-livre", "recus", "journal", "cotisations"}
 
 
 def image_file(name="visuel.jpg", size=(800, 500)):
@@ -67,9 +67,9 @@ class BackofficeBase(TestCase):
 
 
 class RegistryTests(TestCase):
-    def test_the_29_sections_of_the_spec_plus_home_events(self):
+    def test_the_29_sections_of_the_spec_plus_extras(self):
         keys = {section.key for section in all_sections()}
-        self.assertEqual(len(keys), 30)
+        self.assertEqual(len(keys), 32)
         self.assertEqual(keys, SPEC_SECTIONS | EXTRA_SECTIONS)
 
     def test_money_and_journal_are_read_only(self):
@@ -429,8 +429,13 @@ class VisualsTests(BackofficeBase):
         asset = SiteAsset.objects.get(key="home_visual")
         self.assertEqual(asset.alt, "Coureuse à Douala")
         self.assertEqual(asset_url("home_visual", "img/photos/athlete.jpg"), asset.file.url)
+        sent = asset.file.name
         self.client.post(reverse("backoffice:visual_reset", args=["home_visual"]))
-        self.assertFalse(SiteAsset.objects.filter(key="home_visual").exists())
+        # L'original revient en ligne ; le fichier envoyé reste dans la médiathèque.
+        asset.refresh_from_db()
+        self.assertFalse(asset.file)
+        self.assertTrue(asset.versions.filter(file=sent).exists())
+        self.assertTrue(asset.file.storage.exists(sent))
         self.assertTrue(asset_url("home_visual", "img/photos/athlete.jpg").split("?")[0].endswith("img/photos/athlete.jpg"))
 
     def test_fake_image_is_refused(self):

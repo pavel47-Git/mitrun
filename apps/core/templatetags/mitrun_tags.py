@@ -115,6 +115,31 @@ def site_asset(key, fallback=""):
     return asset_url(key, fallback)
 
 
+@register.simple_tag
+def site_asset_mono(key):
+    """Classe « photo-mono » si le visuel du site est affiché en noir et blanc, sinon rien.
+    Usage : <img class="… {% site_asset_mono 'home_visual' %}" …>"""
+    from apps.core.assets import MONO_CLASS, asset_mode
+    from apps.core.models import DisplayMode
+
+    return MONO_CLASS if asset_mode(key) == DisplayMode.MONO else ""
+
+
+@register.filter
+def mono(image, default=None):
+    """
+    Classe « photo-mono » si l'équipe affiche cette image en noir et blanc (back-office),
+    sinon rien. Le fichier n'est jamais modifié. `default` : rendu quand rien n'a été choisi
+    (sinon DISPLAY_DEFAULTS du modèle, sinon la couleur).
+    Usage : <img class="… {{ event.cover|mono }}" …>   ou   {{ community.photo|mono:"mono" }}
+    """
+    from apps.core.assets import mono_class
+
+    if not image:
+        return ""
+    return mono_class(image, default)
+
+
 LOGO_STATIC = "img/logo-mitrun.png"
 LOGO_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif"}
 
@@ -191,7 +216,9 @@ def og_tags(context, title="", description="", image=None, kind="website"):
     elif isinstance(image, str):
         image_url = image
     if not image_url:
-        image_url, is_default = static(OG_DEFAULT_IMAGE), True
+        from apps.core.assets import asset_url, has_asset
+
+        image_url, is_default = asset_url("og_image", OG_DEFAULT_IMAGE), not has_asset("og_image")
     text = " ".join(strip_tags(str(description or OG_DEFAULT_DESCRIPTION)).split())
     return {
         "title": " ".join(str(title or OG_DEFAULT_TITLE).split())[:110],

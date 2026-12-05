@@ -9,6 +9,7 @@ from django.utils.formats import date_format
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.accounts.decorators import member_required
+from apps.core.assets import mono_class
 from apps.core.audit import audit
 from apps.core.http import is_ajax, json_error, wants_json
 from apps.core.modal import panel_done, render_panel
@@ -275,6 +276,8 @@ def _person(user) -> dict:
         "name": user.display_name,
         "initials": user.initials,
         "avatar": avatar,
+        # Noir et blanc choisi par l'équipe (back-office) : appliqué par le lecteur de stories.
+        "avatar_mono": bool(avatar) and mono_class(profile.avatar) != "",
         "url": reverse("profiles:detail", args=[user.username]),
     }
 

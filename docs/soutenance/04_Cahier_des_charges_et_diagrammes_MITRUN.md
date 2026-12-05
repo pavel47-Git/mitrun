@@ -46,14 +46,14 @@ Ce dossier formalise **ce que MITRUN doit faire** (cahier des charges fonctionne
 
 | Notation | Signification |
 |---|---|
-| **EF01 … EF18** | Exigence fonctionnelle : un service rendu à un utilisateur |
-| **RG01 … RG18** | Règle de gestion : contrainte métier stricte, codée dans les services et vérifiée par des tests |
+| **EF01 … EF22** | Exigence fonctionnelle : un service rendu à un utilisateur (EF19 à EF22 ajoutées en décembre 2026) |
+| **RG01 … RG21** | Règle de gestion : contrainte métier stricte, codée dans les services et vérifiée par des tests |
 | **ENF01 …** | Exigence non fonctionnelle : performance, ergonomie, sécurité, qualité |
 | **Priorité** | **Essentielle** (le produit n'a pas de sens sans elle) · **Importante** (forte valeur) · **Utile** (confort) |
 | **Statut** | ✅ réalisée et testée dans la version 3.1 |
 
 > [!NOTE]
-> Les diagrammes entité-association du chapitre 4 sont **générés à partir du code source** (outil `docs/soutenance/_outils/inventaire.py`) : ils représentent exactement les 53 tables de la base de données.
+> Les diagrammes entité-association du chapitre 4 sont **générés à partir du code source** (outil `docs/soutenance/_outils/inventaire.py`) : ils représentent exactement les 60 tables de la base de données.
 
 <div style="page-break-after: always;"></div>
 
@@ -80,10 +80,10 @@ MITRUN est une plateforme web qui réunit l'écosystème sportif camerounais : r
 |---|---|---|---|---|:-:|
 | **EF01** | Créer un compte, se connecter (fenêtre), se déconnecter, réinitialiser son mot de passe par e-mail | Visiteur, membre | Essentielle | `accounts` | ✅ |
 | **EF02** | Personnaliser son profil public (photo, bannière recadrées, bio, ville) et s'abonner à d'autres membres | Membre | Essentielle | `profiles` | ✅ |
-| **EF03** | Demander une activité professionnelle (coach, gestionnaire, vendeur, organisateur), validée par l'équipe, et basculer entre compte personnel et compte pro | Membre, équipe | Essentielle | `professional_profiles` | ✅ |
+| **EF03** | Demander une activité professionnelle (coach, gestionnaire, vendeur, organisateur), validée par l'équipe, et basculer entre compte personnel et compte pro ; un coach indique de 1 à 5 disciplines | Membre, équipe | Essentielle | `professional_profiles` | ✅ |
 | **EF04** | Publier du texte, des photos et des vidéos ; consulter un fil à quatre onglets (Pour toi, Récent, Abonnements, Offres pro) | Membre | Essentielle | `posts` | ✅ |
 | **EF05** | Aimer, commenter, répondre à un commentaire, partager une publication, mentionner un membre | Membre | Importante | `posts` | ✅ |
-| **EF06** | Publier et regarder des stories éphémères, y réagir, voir qui les a vues | Membre | Utile | `posts` | ✅ |
+| **EF06** | Publier et regarder des stories éphémères (éditeur plein écran : texte déplaçable, emojis, recadrage), y réagir, voir qui les a vues | Membre | Utile | `posts` | ✅ |
 | **EF07** | Échanger par messagerie privée et de groupe : texte, photo, message vocal, réponse, modification | Membre | Importante | `messaging` | ✅ |
 | **EF08** | Créer et rejoindre des communautés publiques ou privées, discuter dans leur chat de groupe | Membre | Importante | `communities` | ✅ |
 | **EF09** | Trouver un coach (filtres) et souscrire à ses offres : forfait de séances, abonnement mensuel, package | Sportif, coach | Essentielle | `profiles`, `offers` | ✅ |
@@ -95,7 +95,7 @@ MITRUN est une plateforme web qui réunit l'écosystème sportif camerounais : r
 | **EF15** | Appliquer le modèle économique : commission après démarrage offert, Booster, badge Vérifié, parrainage | Pro, équipe | Essentielle | `finance` | ✅ |
 | **EF16** | Suivre son activité pro en direct : revenus, indicateurs, santé de l'activité, exports CSV | Pro | Importante | `pro_space` | ✅ |
 | **EF17** | Recevoir des notifications et des rappels automatiques ; rechercher dans tout le site | Membre | Importante | `notifications`, `core` | ✅ |
-| **EF18** | Administrer la plateforme : tableau de bord 360°, 29 sections, modération, demandes pro, paramètres, visuels sans code, journal d'audit | Équipe | Essentielle | `backoffice` | ✅ |
+| **EF18** | Administrer la plateforme : tableau de bord 360°, 32 sections rangées en 9 catégories, modération, demandes pro, paramètres, visuels sans code, journal d'audit | Équipe | Essentielle | `backoffice` | ✅ |
 
 ## Les 18 règles de gestion
 
@@ -122,27 +122,44 @@ Chaque règle est codée **à un seul endroit** (le service indiqué) et vérifi
 | **RG17** | Chaque paiement réussi donne un **reçu numéroté** MIT-AAAA-NNNNNN, **vérifiable publiquement** par QR code ou par son code de vérification | `finance/receipts.py`, `finance/views.py` |
 | **RG18** | Les **rappels automatiques** (veille d'une réservation, événement à venir…) ne sont envoyés **qu'une fois** par membre | `core/reminders.py` |
 
+## Exigences ajoutées en décembre 2026
+
+Après la livraison, le cahier des charges a été complété par quatre exigences et trois règles de gestion. Elles s'ajoutent aux précédentes sans en modifier aucune.
+
+| ID | Exigence | Acteurs | Priorité | Module | Statut |
+|---|---|---|---|---|:-:|
+| **EF19** | Payer une réservation à plusieurs (**cotisation d'équipe**) : le capitaine fixe le nombre de joueurs et une date limite, chacun paie sa part par un lien d'invitation et reçoit son propre reçu | Sportif, gestionnaire | Importante | `bookings`, `payments` | ✅ |
+| **EF20** | Gérer **toutes les images du site** sans code, classées par page et par section : remplacer avec aperçu, annuler, restaurer l'original, historique complet ; un remplacement ne supprime jamais l'ancien fichier | Équipe | Importante | `core`, `backoffice` | ✅ |
+| **EF21** | Choisir pour chaque image l'affichage **« Couleur » ou « Noir et blanc »**, avec aperçu immédiat et retour à la couleur en un clic, appliqué partout sur le site sans modifier le fichier | Équipe | Utile | `core`, `backoffice` | ✅ |
+| **EF22** | Consulter des **statistiques par rubrique** (jour, semaine, mois, année) et les exporter en CSV ; présenter les **auteurs** de la page « Découvrir Mitrun » ; placer un **événement à l'accueil** pour une période donnée | Équipe | Utile | `backoffice`, `core`, `events` | ✅ |
+
+| ID | Règle de gestion | Implémentation |
+|---|---|---|
+| **RG19** | Cotisation d'équipe : **2 à 30 participants** ; le créneau reste bloqué jusqu'à la date limite ; une part en cours de paiement est réservée **15 minutes** ; le total ne peut **jamais être dépassé** ; un paiement tardif ou en trop est **remboursé automatiquement** ; sans la somme à l'échéance, **chaque part est remboursée** et le créneau libéré | `bookings/team.py` |
+| **RG20** | Remplacer ou retirer une image **ne supprime jamais de fichier** : chaque fichier envoyé reste dans l'historique et retirer une image personnalisée fait revenir l'image d'origine. Seule une ancienne version peut être effacée, volontairement et après confirmation, **jamais** l'image en ligne ni celle que rétablit « Annuler » | `core/image_history.py`, `backoffice/views.py` |
+| **RG21** | Le mode « Noir et blanc » est un **réglage d'affichage** (filtre CSS) : le fichier d'origine n'est jamais modifié ; sans choix de l'équipe, chaque image garde le rendu prévu par MITRUN | `core/assets.py`, `core/models.py` |
+
 ## Traçabilité : exigences, modules et tests
 
 | Exigences | Modules | Tests automatiques |
 |---|---|--:|
 | EF01, RG01, RG02 | `accounts` | 47 |
 | EF02 | `profiles` | 21 |
-| EF03, RG03 | `professional_profiles` | 25 |
-| EF04 à EF06, RG04, RG05 | `posts` (+ `reports`) | 30 |
+| EF03, RG03 | `professional_profiles` | 42 |
+| EF04 à EF06, RG04, RG05 | `posts` (+ `reports`) | 48 |
 | EF07, RG06 | `messaging` | 14 |
 | EF08 | `communities` | 8 |
 | EF09, RG10 | `offers` | 22 |
-| EF10, RG07 | `facilities`, `bookings` | 9 + 16 |
+| EF10, EF19, RG07, RG19 | `facilities`, `bookings` | 9 + 35 |
 | EF11 | `reviews` | 13 |
 | EF12, RG08, RG09 | `marketplace` | 34 |
-| EF13 | `events` | 12 |
+| EF13, EF22 | `events` | 28 |
 | EF14, RG16, RG17 | `payments`, `finance` | 15 + 38 |
 | EF15, RG11 à RG15 | `finance` | (inclus ci-dessus) |
 | EF16 | `pro_space` | 17 |
-| EF17, RG18 | `notifications`, `core` | 8 + 86 |
-| EF18 | `backoffice` | 44 |
-| **Total** | **19 applications** | **459** |
+| EF17, RG18 | `notifications`, `core` | 8 + 89 |
+| EF18, EF20 à EF22, RG20, RG21 | `backoffice` | 99 |
+| **Total** | **19 applications** | **587** |
 
 <div style="page-break-after: always;"></div>
 
@@ -163,11 +180,11 @@ Chaque règle est codée **à un seul endroit** (le service indiqué) et vérifi
 | **ENF09** | Sécurité | Confidentialité des données | Secrets dans `.env` ; métadonnées GPS des photos supprimées ; noms de fichiers aléatoires ; HTTPS et HSTS en production | ✅ |
 | **ENF10** | Fiabilité | Aucune incohérence financière | Transactions, verrous de ligne, idempotence des paiements, grand livre en lecture seule | ✅ |
 | **ENF11** | Fiabilité | Une erreur secondaire ne bloque jamais la page | Rappels isolés (`try/except` journalisé), pages d'erreur 403, 404, 429 et 500 dédiées | ✅ |
-| **ENF12** | Maintenabilité | Code testé et documenté | 459 tests automatiques ; logique métier isolée dans les services ; docstrings en français | ✅ |
+| **ENF12** | Maintenabilité | Code testé et documenté | 587 tests automatiques ; logique métier isolée dans les services ; docstrings en français | ✅ |
 | **ENF13** | Maintenabilité | Peu de dépendances | 3 dépendances Python (Django, Pillow, mysqlclient) | ✅ |
 | **ENF14** | Localisation | Interface en français, montants en FCFA, heure du Cameroun | `LANGUAGE_CODE = "fr"`, filtre `xaf`, `TIME_ZONE = "Africa/Douala"`, numéros Mobile Money camerounais | ✅ |
 | **ENF15** | Compatibilité | Navigateurs modernes sur ordinateur et smartphone | Vérifié sous Chromium (Chrome, Edge) ; Safari et iPhone restent à valider | 🟡 |
-| **ENF17** | Portabilité | Même code sur MySQL et SQLite | Règles d'unicité par colonnes calculées, requêtes compatibles ; les 459 tests passent sur les deux bases | ✅ |
+| **ENF17** | Portabilité | Même code sur MySQL et SQLite | Règles d'unicité par colonnes calculées, requêtes compatibles ; les tests passent sur les deux bases | ✅ |
 | **ENF16** | Évolutivité | Passage en production sans réécriture | Configuration par variables d'environnement ; base MySQL ou SQLite au choix par simple réglage ; passerelle de paiement isolée | ✅ |
 
 ## Temps de réponse mesurés
@@ -202,10 +219,10 @@ Mesures réalisées sur les données de démonstration : 5 requêtes par page ap
 | Langage et framework | Python 3.12+ et Django 6.1 |
 | Base de données | MySQL 8.4 (moteur InnoDB) en développement comme en production ; SQLite en option pour une démonstration sans serveur |
 | Interface | HTML rendu côté serveur, CSS natif à jetons de design, JavaScript natif en modules ; aucun framework |
-| Identité visuelle | Noir `#050505`, vert citron `#b8ff4f`, police Archivo, photographie de sport en noir et blanc |
+| Identité visuelle | Noir `#050505`, vert citron `#b8ff4f`, police Archivo, photographie de sport en noir et blanc (chaque image peut repasser en couleur depuis le back-office) |
 | Paiement | Interface unique pour MTN Mobile Money, Orange Money et carte ; passerelle simulée en développement |
 | Fichiers envoyés | Photos 5 Mo, vidéos 30 Mo, audio 10 Mo, PDF 10 Mo ; contrôle de la vraie nature du fichier |
-| Qualité | Au moins 190 tests automatiques exigés (459 livrés) ; `manage.py check` sans erreur |
+| Qualité | Au moins 190 tests automatiques exigés (587 livrés) ; `manage.py check` sans erreur |
 | Sécurité | Aucun script ni style en ligne (CSP stricte) ; aucun secret dans le code ni dans Git |
 
 <div style="page-break-after: always;"></div>
@@ -239,10 +256,12 @@ flowchart LR
     U13(["Payer, recevoir un reçu"])
     U14(["Noter un coach, un espace"])
     U15(["Demander une activité pro"])
+    U16(["Cotisation d'équipe"])
   end
   V --- U1 & U2 & U3
-  S --- U4 & U5 & U6 & U7 & U8 & U9 & U10 & U11 & U12 & U14 & U15
-  U9 & U10 & U11 -. "inclut" .-> U13
+  S --- U4 & U5 & U6 & U7 & U8 & U9 & U10 & U11 & U12 & U14 & U15 & U16
+  U9 & U10 & U11 & U16 -. "inclut" .-> U13
+  U16 -. "étend" .-> U10
   U12 -. "étend" .-> U13
   U13 --- OP
 ```
@@ -286,10 +305,13 @@ flowchart LR
     A2(["Valider demandes pro et badges"])
     A3(["Modérer les signalements"])
     A4(["Paramètres économiques"])
-    A5(["Bannières et visuels"])
-    A6(["29 sections et journal d'audit"])
+    A5(["Médiathèque : remplacer,<br/>annuler, restaurer"])
+    A6(["32 sections et journal d'audit"])
+    A7(["Couleur ou noir et blanc"])
+    A8(["Statistiques par rubrique"])
+    A9(["Auteurs, événements<br/>à l'accueil"])
   end
-  E --- A1 & A2 & A3 & A4 & A5 & A6
+  E --- A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9
 ```
 
 ## Description des cas d'utilisation principaux
@@ -302,6 +324,8 @@ flowchart LR
 | Demander une activité pro | Sportif | Connecté ; activité non déjà validée | Choisit l'activité → détaille → accepte les conditions pro → envoie | Demande en attente, équipe notifiée |
 | Valider une demande pro | Équipe | Demande en attente | Lit la demande → accepte ou refuse avec un message | Activité validée (mode disponible) ou refus notifié |
 | Modérer un signalement | Équipe | Contenu signalé | Lit le contenu et les motifs → classe sans suite ou masque | Signalements traités, historique enregistré |
+| Payer à plusieurs (cotisation d'équipe) | Sportif (capitaine), coéquipiers | Connecté ; créneau libre | Le capitaine choisit « Cotisation d'équipe », le nombre de joueurs et la date limite → partage le lien → chacun paie sa part | Somme réunie : réservation réglée, à confirmer par le gestionnaire ; sinon, tout le monde remboursé et créneau libéré |
+| Remplacer une image du site | Équipe | Connecté avec un compte équipe | Ouvre la médiathèque → choisit un fichier (aperçu) → envoie ; peut annuler, restaurer l'original, choisir couleur ou noir et blanc | Nouvelle image en ligne, ancienne gardée dans l'historique, action inscrite au journal d'audit |
 
 <div style="page-break-after: always;"></div>
 
@@ -309,7 +333,7 @@ flowchart LR
 
 ## Lecture des diagrammes
 
-La base de données compte **53 tables**, présentées par domaine pour rester lisibles. Chaque boîte est une table : sa **clé primaire** (PK), ses **clés étrangères** (FK) et ses principaux champs métier. Une table d'un autre domaine apparaît sous forme réduite, avec sa seule clé.
+La base de données compte **60 tables**, présentées par domaine pour rester lisibles. Chaque boîte est une table : sa **clé primaire** (PK), ses **clés étrangères** (FK) et ses principaux champs métier. Une table d'un autre domaine apparaît sous forme réduite, avec sa seule clé.
 
 | Symbole | Cardinalité | Exemple dans MITRUN |
 |---|---|---|
@@ -551,6 +575,12 @@ erDiagram
     string status
     bigint payment_id FK
   }
+  TeamCollection {
+    bigint id PK
+    bigint booking_id FK
+    bigint captain_id FK
+    string status
+  }
   Review {
     bigint id PK
     bigint author_id FK
@@ -587,6 +617,8 @@ erDiagram
   Facility ||--o{ Booking : "facility"
   User ||--o{ Booking : "client"
   Payment |o--o| Booking : "payment"
+  Booking ||--o| TeamCollection : "booking"
+  User ||--o{ TeamCollection : "captain"
   User ||--o{ Review : "author"
   User ||--o{ Review : "pro"
   User ||--o{ Offer : "owner"
@@ -856,6 +888,13 @@ erDiagram
     string status
     int price
   }
+  FeaturedEvent {
+    bigint id PK
+    bigint event_id FK
+    datetime starts_at
+    datetime ends_at
+    bigint added_by_id FK
+  }
   Payment {
     bigint id PK "table d'une autre partie"
   }
@@ -875,6 +914,8 @@ erDiagram
   SportEvent ||--o{ EventRegistration : "event"
   User ||--o{ EventRegistration : "member"
   Payment |o--o| EventRegistration : "payment"
+  SportEvent ||--o{ FeaturedEvent : "event"
+  User |o--o{ FeaturedEvent : "added_by"
 ```
 
 <!-- auto:erd-communaute:end -->
@@ -899,6 +940,27 @@ erDiagram
   SiteAsset {
     bigint id PK
     string key
+    bigint previous_version_id FK
+  }
+  SiteAssetVersion {
+    bigint id PK
+    bigint asset_id FK
+    bigint created_by_id FK
+  }
+  ImageDisplay {
+    bigint id PK
+    bigint content_type_id FK
+    bigint updated_by_id FK
+  }
+  ImageSlot {
+    bigint id PK
+    bigint content_type_id FK
+  }
+  ImageVersion {
+    bigint id PK
+    bigint slot_id FK
+    string name
+    bigint created_by_id FK
   }
   SiteBanner {
     bigint id PK
@@ -913,17 +975,32 @@ erDiagram
     datetime starts_at
     datetime ends_at
   }
+  AboutAuthor {
+    bigint id PK
+    string role
+  }
   ContactMessage {
     bigint id PK
     string name
     string email
     bigint user_id FK
   }
+  ContentType {
+    bigint id PK "table d'une autre partie"
+  }
   User {
     bigint id PK "table d'une autre partie"
   }
   User |o--o{ AuditLog : "actor"
   User ||--o{ ReminderLog : "user"
+  SiteAssetVersion |o--o{ SiteAsset : "previous_version"
+  SiteAsset ||--o{ SiteAssetVersion : "asset"
+  User |o--o{ SiteAssetVersion : "created_by"
+  ContentType ||--o{ ImageDisplay : "content_type"
+  User |o--o{ ImageDisplay : "updated_by"
+  ContentType ||--o{ ImageSlot : "content_type"
+  ImageSlot ||--o{ ImageVersion : "slot"
+  User |o--o{ ImageVersion : "created_by"
   User |o--o{ ContactMessage : "user"
 ```
 
@@ -1033,7 +1110,7 @@ flowchart TB
   WS["Serveur web HTTPS<br/>Nginx · runserver"]
   subgraph DJ["Django 6.1 · MITRUN"]
     direction LR
-    MW["Intergiciels<br/>sécurité, session"] --> VW["Routes et vues<br/>179 routes"] --> SV["Services<br/>RG01 à RG18"] --> ORM["ORM<br/>53 modèles"]
+    MW["Intergiciels<br/>sécurité, session"] --> VW["Routes et vues<br/>196 routes"] --> SV["Services<br/>RG01 à RG21"] --> ORM["ORM<br/>60 modèles"]
   end
   DB[("Base de données<br/>MySQL 8.4 · InnoDB")]
   ST[("Statiques<br/>CSS, JS, images")]

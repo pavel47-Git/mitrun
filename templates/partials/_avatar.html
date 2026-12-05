@@ -1,2 +1,2 @@
-{# Avatar d'un membre : photo si elle existe, sinon initiale. Paramètres : person, avatar_class. #}
-<span class="avatar{% if avatar_class %} {{ avatar_class }}{% endif %}">{% if person.profile.avatar %}<img src="{{ person.profile.avatar.url }}" alt="" loading="lazy" decoding="async">{% else %}{{ person.initials }}{% endif %}</span>
+{% load mitrun_tags %}{# Avatar d'un membre : photo si elle existe, sinon initiale. Paramètres : person, avatar_class. #}
+<span class="avatar{% if avatar_class %} {{ avatar_class }}{% endif %}">{% if person.profile.avatar %}<img class="{{ person.profile.avatar|mono }}" src="{{ person.profile.avatar.url }}" alt="" loading="lazy" decoding="async">{% else %}{{ person.initials }}{% endif %}</span>

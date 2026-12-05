@@ -25,7 +25,7 @@
       {% for facility in facilities %}
         <li class="manage-row">
           <div class="manage-row__media">
-            {% if facility.cover %}<img src="{{ facility.cover.url }}" alt="" loading="lazy">{% else %}<img class="photo-mono" src="{% static 'img/photos/espace.jpg' %}" alt="" loading="lazy">{% endif %}
+            {% if facility.cover %}<img class="{{ facility.cover|mono }}" src="{{ facility.cover.url }}" alt="" loading="lazy">{% else %}<img class="{% site_asset_mono 'default_facility' %}" src="{% site_asset 'default_facility' %}" alt="" loading="lazy">{% endif %}
           </div>
           <div class="manage-row__main">
             <p class="manage-row__title"><a href="{{ facility.get_absolute_url }}">{{ facility.name }}</a></p>

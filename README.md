@@ -1,93 +1,64 @@
-# mitrun
+# MITRUN — Creative Sport Ecosystem
 
+Plateforme web du sport au Cameroun : réseau social sportif (publications, stories, communautés,
+messagerie), coachs et espaces sportifs avec réservation en ligne, cotisation d'équipe, boutique
+multi-vendeurs, événements, paiements simulés (MTN Mobile Money, Orange Money, carte) avec reçus
+vérifiables par QR code, espace pro en direct et back-office de l'équipe.
 
+Python / Django 6.1, MySQL 8.4 (SQLite en option), CSS et JavaScript sans framework.
 
-## Getting started
+## En chiffres
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+| | |
+|---|--:|
+| Applications Django | 19 |
+| Modèles de données | 60 |
+| Routes | 196 |
+| Sections du back-office | 32 |
+| Tests automatiques | 587, tous au vert |
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Démarrer
 
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+python manage.py migrate
+python manage.py check
+python manage.py test
+python manage.py runserver
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/pavelgoudjo47/mitrun.git
-git branch -M main
-git push -uf origin main
-```
 
-## Integrate with your tools
+La configuration de MySQL, les données de démonstration (`python manage.py mitrun_demo`) et les
+comptes de test sont décrits dans [MITRUN_V3_LISEZMOI.md](MITRUN_V3_LISEZMOI.md).
 
-* [Set up project integrations](https://gitlab.com/pavelgoudjo47/mitrun/-/settings/integrations)
+## Dernières évolutions (décembre 2026)
 
-## Collaborate with your team
+- **Cotisation d'équipe** : chaque joueur paie sa part d'un terrain par un lien d'invitation ; sans la
+  somme à la date limite, tout le monde est remboursé.
+- **Éditeur de stories** plein écran (galerie, appareil photo, texte, emojis, recadrage).
+- **Coachs multi-disciplines** (jusqu'à 5) et **accueil retravaillé** (événements en cartes empilées).
+- **Médiathèque** du back-office : toutes les images du site, remplacer, annuler, restaurer l'original,
+  historique ; affichage **couleur ou noir et blanc** de chaque image, sans modifier le fichier.
+- **Auteurs de la page « Découvrir Mitrun »** gérés dans *Gestion des médias › Auteurs*.
+- **Statistiques par rubrique** (jour, semaine, mois, année, export CSV) et back-office plus ergonomique
+  (menu en 9 catégories avec recherche, confirmations, chargements visibles, aperçus d'images).
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## Documentation
 
-## Test and Deploy
+| Document | Emplacement |
+|---|---|
+| Installation et recette | [MITRUN_V3_LISEZMOI.md](MITRUN_V3_LISEZMOI.md) |
+| Rapport de projet | [docs/soutenance/01_Rapport_de_projet_MITRUN.md](docs/soutenance/01_Rapport_de_projet_MITRUN.md) |
+| Guide utilisateur | [docs/soutenance/02_Guide_utilisateur_MITRUN.md](docs/soutenance/02_Guide_utilisateur_MITRUN.md) |
+| Dossier technique | [docs/soutenance/03_Dossier_technique_MITRUN.md](docs/soutenance/03_Dossier_technique_MITRUN.md) |
+| Cahier des charges et diagrammes | [docs/soutenance/04_Cahier_des_charges_et_diagrammes_MITRUN.md](docs/soutenance/04_Cahier_des_charges_et_diagrammes_MITRUN.md) |
+| Présentation et discours de soutenance | [docs/soutenance/](docs/soutenance/) |
 
-Use the built-in continuous integration in GitLab.
+Chaque document existe aussi en PDF dans `docs/soutenance/`.
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+## Sécurité
 
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Le fichier `.env` (secrets, mot de passe MySQL), la base `db.sqlite3` et le dossier `media/` ne sont
+jamais versionnés.

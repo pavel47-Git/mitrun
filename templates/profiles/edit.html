@@ -28,7 +28,7 @@
         {% if profile.banner %}
           <img id="banner-preview" src="{{ profile.banner.url }}" alt="Aperçu de la bannière">
         {% else %}
-          <img id="banner-preview" class="photo-mono" src="{% static 'img/photos/piste.jpg' %}" alt="Aperçu de la bannière">
+          <img id="banner-preview" class="{% site_asset_mono 'default_profile_cover' %}" src="{% site_asset 'default_profile_cover' %}" alt="Aperçu de la bannière">
         {% endif %}
         <label class="btn btn--soft btn--sm media-editor__change" for="{{ form.banner.id_for_label }}">{% icon "plus" 16 %} Changer la bannière</label>
       </div>

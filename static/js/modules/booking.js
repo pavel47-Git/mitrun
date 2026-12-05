@@ -30,11 +30,29 @@ function setupWidget(widget) {
   const submit = widget.querySelector("[data-booking-submit]");
   let slots = [];
 
+  // Cotisation d'équipe : affichage indicatif de la part de chacun (le serveur fait le vrai calcul).
+  const payerOptions = [...widget.querySelectorAll("[data-payer-option]")];
+  const teamBox = widget.querySelector("[data-payer-team]");
+  const teamCount = widget.querySelector("[data-payer-count]");
+  const teamShare = widget.querySelector("[data-payer-share]");
+  const submitLabel = widget.querySelector("[data-submit-label]");
+  const isTeam = () => payerOptions.some((option) => option.checked && option.value === "equipe");
+
   const refresh = () => {
     const ready = dateInput.value && hourInput.value !== "";
     submit.disabled = !ready;
-    total.textContent = ready ? `${formatter.format(price * Number(duration.value))} XAF` : "—";
+    const amount = price * Number(duration.value);
+    total.textContent = ready ? `${formatter.format(amount)} XAF` : "—";
+    if (!teamBox) return;
+    const team = isTeam();
+    teamBox.hidden = !team;
+    if (teamCount) teamCount.required = team;
+    if (submitLabel) submitLabel.textContent = team ? "Réserver et lancer la cotisation" : "Réserver et payer";
+    const players = Math.min(30, Math.max(2, Number(teamCount?.value) || 2));
+    teamShare.textContent = ready ? `${formatter.format(Math.ceil(amount / players))} XAF` : "—";
   };
+  payerOptions.forEach((option) => option.addEventListener("change", refresh));
+  teamCount?.addEventListener("input", refresh);
 
   const limitDuration = (startHour) => {
     // Durée maximale = heures libres consécutives à partir de l'heure choisie.

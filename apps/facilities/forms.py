@@ -90,3 +90,28 @@ class BookingForm(forms.Form):
     start_hour = forms.IntegerField(label="Heure de début", min_value=0, max_value=23)
     hours = forms.IntegerField(label="Durée", min_value=1, max_value=6)
     note = forms.CharField(label="Message au gestionnaire", required=False, max_length=300)
+    # Cotisation d'équipe : « solo » (je paie tout) ou « equipe » (chacun paie sa part).
+    payer = forms.ChoiceField(
+        label="Qui paie ?", choices=(("solo", "Je paie tout"), ("equipe", "Cotisation d'équipe")), required=False
+    )
+    participants = forms.IntegerField(label="Nombre de participants", min_value=2, max_value=30, required=False)
+    deadline_hours = forms.TypedChoiceField(
+        label="Date limite de la collecte",
+        coerce=int,
+        choices=((2, "2 heures"), (6, "6 heures"), (12, "12 heures"), (24, "24 heures"), (48, "48 heures")),
+        required=False,
+        empty_value=24,
+    )
+
+    def clean(self):
+        data = super().clean()
+        if data.get("payer") == "equipe" and not data.get("participants"):
+            self.add_error("participants", "Indique combien de personnes participent (entre 2 et 30).")
+        return data
+
+    @property
+    def team(self):
+        """(participants, heures de collecte) pour une cotisation d'équipe, sinon None."""
+        if self.cleaned_data.get("payer") != "equipe":
+            return None
+        return self.cleaned_data["participants"], self.cleaned_data.get("deadline_hours") or 24

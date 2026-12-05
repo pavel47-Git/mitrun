@@ -1,6 +1,7 @@
 """
-Les 29 sections du back-office (cahier des charges 11.3), dans l'ordre du menu, plus
-« Événements à l'accueil » (mise en avant manuelle de la section Événements de l'accueil).
+Les 32 sections du back-office : les 29 du cahier des charges (11.3), plus
+« Événements à l'accueil », « Cotisations d'équipe » et « Auteurs (Découvrir Mitrun) »,
+dans l'ordre du menu.
 
 Paiements, grand livre, reçus et journal d'audit sont en lecture seule. Ce qui
 naît d'un parcours du site (paiement, demande pro, signalement…) ne se crée pas
@@ -14,9 +15,9 @@ from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 
-from apps.bookings.models import Booking
+from apps.bookings.models import Booking, TeamCollection
 from apps.communities.models import Community
-from apps.core.models import AuditLog, ContactMessage, FeaturedItem, SiteAsset, SiteBanner
+from apps.core.models import AboutAuthor, AuditLog, ContactMessage, FeaturedItem, SiteAsset, SiteBanner
 from apps.events.models import FeaturedEvent, SportEvent
 from apps.facilities.models import Facility
 from apps.finance.models import BoostSubscription, LedgerEntry, Receipt, ReferralReward, VerificationRequest
@@ -30,7 +31,7 @@ from apps.professional_profiles.models import CoachProfile, ProfessionalApplicat
 from apps.profiles.models import Profile
 from apps.reports.models import Report
 
-from . import actions
+from . import actions, stats
 from .forms import FeaturedEventForm, MemberCreateForm
 from .registry import Action, Column, Filter, Section, register
 
@@ -73,7 +74,10 @@ register(Section(
         Column("date_joined", "Inscription", "date"),
     ],
     search=["username", "email", "first_name", "last_name", "phone", "profile__display_name"],
-    filters=[Filter("role", "Mode"), Filter("is_active", "Actif"), Filter("is_staff", "Équipe")],
+    filters=[
+        Filter("compte", "Type de compte", choices=stats.ACCOUNT_TYPES, lookup=stats.account_queryset),
+        Filter("role", "Mode"), Filter("is_active", "Actif"), Filter("is_staff", "Équipe"),
+    ],
     fields=["username", "email", "phone", "first_name", "last_name", "role", "is_active", "is_staff"],
     create_form_class=MemberCreateForm,
     date_field="date_joined", ordering=("-date_joined",), related=("profile",),
@@ -131,7 +135,7 @@ register(Section(
 ))
 
 register(Section(
-    key="profils-coachs", label="Profils coachs", singular="profil coach", group="membres", icon="stopwatch",
+    key="profils-coachs", label="Profils coachs", singular="profil coach", group="coachs", icon="stopwatch",
     model=CoachProfile,
     columns=[
         Column("user", "Coach", "user"),
@@ -151,7 +155,7 @@ register(Section(
 ))
 
 register(Section(
-    key="communautes", label="Communautés", singular="communauté", group="membres", icon="users", model=Community,
+    key="communautes", label="Communautés", singular="communauté", group="contenus", icon="users", model=Community,
     columns=[
         Column("name", "Nom", "title"),
         Column(lambda c: c.get_sport_display(), "Sport"),
@@ -275,7 +279,7 @@ register(Section(
 # --- Activités -----------------------------------------------------------------------------------
 
 register(Section(
-    key="evenements", label="Événements", singular="événement", group="activites", icon="trophy", model=SportEvent,
+    key="evenements", label="Événements", singular="événement", group="evenements", icon="trophy", model=SportEvent,
     columns=[
         Column("title", "Titre", "title"),
         Column("organizer", "Organisateur", "user"),
@@ -297,7 +301,7 @@ register(Section(
 ))
 
 register(Section(
-    key="espaces", label="Espaces", singular="espace", group="activites", icon="map-pin", model=Facility,
+    key="espaces", label="Espaces", singular="espace", group="espaces", icon="map-pin", model=Facility,
     columns=[
         Column("name", "Nom", "title"),
         Column("manager", "Gestionnaire", "user"),
@@ -316,7 +320,7 @@ register(Section(
 ))
 
 register(Section(
-    key="reservations", label="Réservations", singular="réservation", group="activites", icon="calendar", model=Booking,
+    key="reservations", label="Réservations", singular="réservation", group="espaces", icon="calendar", model=Booking,
     columns=[
         Column("facility", "Espace", "title"),
         Column("client", "Client", "user"),
@@ -333,7 +337,26 @@ register(Section(
 ))
 
 register(Section(
-    key="offres", label="Offres", singular="offre", group="activites", icon="tag", model=Offer,
+    key="cotisations", label="Cotisations d'équipe", singular="cotisation", group="espaces", icon="users",
+    model=TeamCollection,
+    columns=[
+        Column("booking.facility", "Espace", "title"),
+        Column("captain", "Capitaine", "user"),
+        Column("total", "Total", "money"),
+        Column("participants", "Joueurs", "number"),
+        Column("deadline", "Date limite", "datetime"),
+        Column("status", "Statut", "status"),
+    ],
+    search=["booking__facility__name", "captain__username", "token"],
+    filters=[Filter("status", "Statut")],
+    readonly=True, ordering=("-created_at",), related=("booking__facility", "captain"),
+    public_url=lambda obj: obj.get_absolute_url(),
+    hint="Chaque part est un paiement ordinaire (rubrique Paiements). Somme réunie : la réservation est réglée ; "
+         "date limite dépassée ou annulation : chaque part est remboursée automatiquement.",
+))
+
+register(Section(
+    key="offres", label="Offres", singular="offre", group="coachs", icon="tag", model=Offer,
     columns=[
         Column("title", "Offre", "title"),
         Column("owner", "Pro", "user"),
@@ -351,7 +374,7 @@ register(Section(
 ))
 
 register(Section(
-    key="souscriptions", label="Souscriptions", singular="souscription", group="activites", icon="check", model=OfferPurchase,
+    key="souscriptions", label="Souscriptions", singular="souscription", group="coachs", icon="check", model=OfferPurchase,
     columns=[
         Column("title", "Offre", "title"),
         Column("member", "Membre", "user"),
@@ -550,7 +573,7 @@ register(Section(
 # --- Site ----------------------------------------------------------------------------------------
 
 register(Section(
-    key="bannieres", label="Bannières des pages", singular="bannière", group="site", icon="image", model=SiteBanner,
+    key="bannieres", label="Bannières des pages", singular="bannière", group="medias", icon="image", model=SiteBanner,
     columns=[
         Column(lambda b: b.get_page_display(), "Page", "title"),
         Column("image", "Image", "image"),
@@ -566,7 +589,7 @@ register(Section(
 ))
 
 register(Section(
-    key="visuels", label="Logo, photos et vidéos", singular="visuel", group="site", icon="image", model=SiteAsset,
+    key="visuels", label="Médiathèque · toutes les images", singular="visuel", group="medias", icon="image", model=SiteAsset,
     columns=[
         Column(lambda a: a.get_key_display(), "Emplacement", "title"),
         Column("file", "Fichier", "image"),
@@ -574,15 +597,17 @@ register(Section(
         Column("updated_at", "Modifié", "date"),
     ],
     search=["alt"],
-    fields=["key", "file", "alt"],
+    # Tout passe par la médiathèque (page dédiée) : historique des versions, original et mode d'affichage.
+    fields=[], can_create=False, can_delete=False,
+    create_note="Les visuels se remplacent dans la médiathèque « Visuels du site » : l'ancien fichier reste dans l'historique.",
     file_kinds={"file": "image"},
     date_field="updated_at", ordering=("key",),
     page_url="backoffice:visuals",
-    hint="Logo, image de connexion, visuel de l'accueil, vidéo Booster, photo À propos et images par défaut.",
+    hint="Toutes les images du site, classées par page : logo, bannières, visuels de l'accueil, images par défaut des contenus.",
 ))
 
 register(Section(
-    key="a-la-une", label="À la une", singular="élément à la une", group="site", icon="star", model=FeaturedItem,
+    key="a-la-une", label="À la une", singular="élément à la une", group="medias", icon="star", model=FeaturedItem,
     columns=[
         Column("title", "Titre", "title"),
         Column("image", "Image", "image"),
@@ -595,6 +620,24 @@ register(Section(
     fields=["label", "title", "text", "image", "url", "position", "is_active", "starts_at", "ends_at"],
     ordering=("position", "-created_at"),
     hint="Sélection de l'équipe affichée sur l'accueil. Lien interne au site uniquement (ex. /evenements/).",
+))
+
+register(Section(
+    key="auteurs", label="Auteurs (Découvrir Mitrun)", singular="auteur", group="medias", icon="users", model=AboutAuthor,
+    columns=[
+        Column("full_name", "Nom", "title"),
+        Column("photo", "Photo", "image"),
+        Column("role", "Rôle"),
+        Column("position", "Ordre", "number"),
+        Column("is_active", "Affiché", "bool"),
+    ],
+    search=["first_name", "last_name", "role", "bio"],
+    filters=[Filter("is_active", "Affiché")],
+    fields=["first_name", "last_name", "role", "bio", "photo", "position", "is_active"],
+    ordering=("position", "id"),
+    public_url=lambda a: reverse("core:about") + "#authors-title",
+    hint="Cartes de la section « Les auteurs » de la page Découvrir Mitrun : portrait, nom, rôle et courte présentation. "
+         "Les photos s'affichent en noir et blanc par défaut ; tant qu'aucune carte n'existe, la liste en texte des paramètres est utilisée.",
 ))
 
 HOME_SOURCES = {
@@ -653,7 +696,7 @@ def _feature_state(queryset, raw):
 
 
 register(Section(
-    key="evenements-accueil", label="Événements à l'accueil", singular="mise en avant d'événement", group="site",
+    key="evenements-accueil", label="Événements à l'accueil", singular="mise en avant d'événement", group="evenements",
     icon="trophy", model=FeaturedEvent,
     columns=[
         Column("event.title", "Événement", "title"),
@@ -676,7 +719,7 @@ register(Section(
 ))
 
 register(Section(
-    key="journal", label="Journal d'audit", singular="entrée du journal", group="site", icon="list", model=AuditLog,
+    key="journal", label="Journal d'audit", singular="entrée du journal", group="rapports", icon="list", model=AuditLog,
     columns=[
         Column(lambda e: e.get_action_display(), "Action", "title"),
         Column("actor", "Auteur", "user"),

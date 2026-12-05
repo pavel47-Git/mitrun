@@ -3,11 +3,11 @@
 <article class="offer-card is-link{% if offer.kind == 'monthly' %} offer-card--monthly{% endif %}">
   <div class="offer-card__media">
     {% if offer.photo %}
-      <img src="{{ offer.photo.url }}" alt="" loading="lazy" decoding="async">
+      <img class="{{ offer.photo|mono }}" src="{{ offer.photo.url }}" alt="" loading="lazy" decoding="async">
     {% elif offer.activity == "coach" %}
-      <img class="photo-mono" src="{% static 'img/photos/pompes.jpg' %}" alt="" loading="lazy" decoding="async">
+      <img class="{% site_asset_mono 'default_offer' %}" src="{% site_asset 'default_offer' %}" alt="" loading="lazy" decoding="async">
     {% else %}
-      <img class="photo-mono" src="{% static 'img/photos/espace.jpg' %}" alt="" loading="lazy" decoding="async">
+      <img class="{% site_asset_mono 'default_facility' %}" src="{% site_asset 'default_facility' %}" alt="" loading="lazy" decoding="async">
     {% endif %}
     <span class="glass-chip offer-card__kind">{{ offer.get_kind_display }}</span>
     {% if offer.is_boosted %}<span class="badge offer-card__sponsored">Sponsorisé</span>{% endif %}

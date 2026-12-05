@@ -25,13 +25,27 @@
       </nav>
 
       <div class="header-actions">
-        <button class="icon-btn theme-toggle hide-mobile" type="button" data-theme-toggle aria-label="Basculer entre le mode clair et le mode sombre">
-          {% icon "moon" %}{% icon "sun" %}
-        </button>
+        {% comment %}Bouton flottant « + » : regroupe les icônes de la barre (thème, recherche, notifications, messages,
+           panier). Il se déploie au survol (souris) ou au toucher ; sa pastille additionne les compteurs des icônes.{% endcomment %}
+        <div class="quick-dock" data-quick-dock>
+          <button class="quick-dock__toggle" type="button" data-quick-dock-toggle aria-expanded="false" aria-controls="quick-dock-panel" aria-label="Raccourcis">
+            <svg class="quick-dock__plus" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 4.5v15M4.5 12h15"/></svg>
+            <span class="icon-btn__badge quick-dock__badge" data-quick-dock-badge hidden></span>
+          </button>
+          <div class="quick-dock__panel" id="quick-dock-panel" data-quick-dock-panel>
+            <button class="icon-btn theme-toggle hide-mobile" type="button" data-theme-toggle aria-label="Basculer entre le mode clair et le mode sombre">
+              {% icon "moon" %}{% icon "sun" %}
+            </button>
 
-        {% if search_url %}
-          <a class="icon-btn hide-mobile" href="{{ search_url }}" aria-label="Rechercher">{% icon "search" %}</a>
-        {% endif %}
+            {% if search_url %}
+              <a class="icon-btn hide-mobile" href="{{ search_url }}" aria-label="Rechercher">{% icon "search" %}</a>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+              {% include "partials/_header_member_icons.html" %}
+            {% endif %}
+          </div>
+        </div>
 
         {% if user.is_authenticated %}
           {% include "partials/_header_member.html" %}

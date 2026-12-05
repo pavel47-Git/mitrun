@@ -32,7 +32,7 @@
           </div>
           <div class="booking-row__main">
             <p class="booking-row__title">{{ booking.facility.name }}</p>
-            <p class="booking-row__meta">{{ booking.start_at|time:"H:i" }} – {{ booking.end_at|time:"H:i" }} · {{ booking.hours }} h · {{ booking.price|xaf }} · <a href="{% url 'profiles:detail' booking.client.username %}">@{{ booking.client.username }}</a></p>
+            <p class="booking-row__meta">{{ booking.start_at|time:"H:i" }} – {{ booking.end_at|time:"H:i" }} · {{ booking.hours }} h · {{ booking.price|xaf }} · <a href="{% url 'profiles:detail' booking.client.username %}">@{{ booking.client.username }}</a>{% if booking.collection %} · <span class="booking-row__team">{% icon "users" 14 %} payé par cotisation d'équipe</span>{% endif %}</p>
             {% if booking.note %}<p class="booking-row__msg">Client : « {{ booking.note }} »</p>{% endif %}
             {% if booking.manager_message %}<p class="booking-row__msg">Toi : « {{ booking.manager_message }} »</p>{% endif %}
           </div>

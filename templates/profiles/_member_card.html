@@ -9,11 +9,11 @@ Paramètre : member (annoté avec followers, post_count, is_verified et is_follo
 <article class="profile-card on-media">
   <div class="profile-card__media">
     {% if member.profile.avatar %}
-      <img class="profile-card__photo" src="{{ member.profile.avatar.url }}" alt="" loading="lazy" decoding="async">
+      <img class="profile-card__photo {{ member.profile.avatar|mono }}" src="{{ member.profile.avatar.url }}" alt="" loading="lazy" decoding="async">
     {% elif member.profile.banner %}
-      <img class="profile-card__photo" src="{{ member.profile.banner.url }}" alt="" loading="lazy" decoding="async">
+      <img class="profile-card__photo {{ member.profile.banner|mono }}" src="{{ member.profile.banner.url }}" alt="" loading="lazy" decoding="async">
     {% else %}
-      <img class="profile-card__photo photo-mono" src="{% static 'img/photos/communaute.jpg' %}" alt="" loading="lazy" decoding="async">
+      <img class="profile-card__photo {% site_asset_mono 'default_member_photo' %}" src="{% site_asset 'default_member_photo' %}" alt="" loading="lazy" decoding="async">
       <span class="profile-card__initial" aria-hidden="true">{{ member.initials }}</span>
     {% endif %}
     <span class="profile-card__blur" aria-hidden="true"></span>

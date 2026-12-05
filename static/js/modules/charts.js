@@ -240,6 +240,487 @@ export function donut(container, { segments = [], center = "", caption = "" } = 
   }
 }
 
+const CHAR_WIDTH = 6.1; // largeur moyenne d'un caractère des étiquettes (10 px, gras)
+const GAP = 5;
+const SUMMARY_WIDTH = 220;
+
+/** Haut d'échelle « rond » et proche du maximum (4 graduations entières : 4, 8, 12, 20, 40…). */
+function columnsMax(value) {
+  if (value <= 4) return 4;
+  const step = value / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(step));
+  const nice = [1, 2, 3, 4, 5, 6, 8, 10].find((factor) => factor * magnitude >= step) * magnitude;
+  return Math.ceil(nice) * 4;
+}
+
+/** Moyenne glissante centrée sur 3 périodes : la courbe de tendance qui ondule au-dessus des barres. */
+function movingAverage(values) {
+  return values.map((_, index) => {
+    const window = values.slice(Math.max(0, index - 1), index + 2);
+    return window.reduce((sum, value) => sum + value, 0) / window.length;
+  });
+}
+
+/** Dégradé horizontal (bleu glacier vers la couleur de la série) pour la courbe de tendance. */
+function trendGradient(svg, width, tone) {
+  gradientId += 1;
+  const id = `viz-trend-${gradientId}`;
+  const defs = svgEl("defs", {}, svg);
+  const gradient = svgEl("linearGradient", { id, gradientUnits: "userSpaceOnUse", x1: 0, y1: 0, x2: width, y2: 0 }, defs);
+  svgEl("stop", { offset: "0%", class: "viz__trend-stop viz__trend-stop--start" }, gradient);
+  svgEl("stop", { offset: "100%", class: `viz__trend-stop viz__trend-stop--${tone}` }, gradient);
+  return id;
+}
+
+const ARROWS = {
+  up: "M12 20V5M5 11.5 12 4.5l7 7",
+  down: "M12 4v15M5 12.5l7 7 7-7",
+  flat: "M4 12h16M14 6l6 6-6 6",
+};
+
+function arrowIcon(direction) {
+  const svg = svgEl("svg", { class: "viz-sum__arrow", viewBox: "0 0 24 24", width: 30, height: 30, "aria-hidden": "true" });
+  svgEl("path", { d: ARROWS[direction] }, svg);
+  return svg;
+}
+
+function summaryTile(direction, title, caption, value, badge, unit = "") {
+  const tile = document.createElement("div");
+  tile.className = `viz-sum__tile is-${direction}`;
+  tile.append(arrowIcon(direction));
+  const text = document.createElement("p");
+  text.className = "viz-sum__text";
+  const strong = document.createElement("strong");
+  strong.textContent = title;
+  const small = document.createElement("span");
+  small.textContent = caption;
+  text.append(strong, small);
+  const figure = document.createElement("p");
+  figure.className = "viz-sum__value";
+  figure.textContent = value;
+  if (unit) {
+    const small = document.createElement("small");
+    small.textContent = ` ${unit}`;
+    figure.append(small);
+  }
+  const pill = document.createElement("span");
+  pill.className = "viz-sum__badge";
+  pill.textContent = badge;
+  tile.append(text, pill, figure);
+  return tile;
+}
+
+/** Résumé à côté du graphique : période en cours (évolution vs la précédente) et total de la plage affichée. */
+function summaryPanel(spec, item, labels, named = false) {
+  const values = item.values;
+  const count = values.length;
+  const current = values[count - 1] || 0;
+  const previous = values[count - 2] || 0;
+  const total = values.reduce((sum, value) => sum + (value || 0), 0);
+  const unit = spec.unit || "";
+  let direction = "flat";
+  let badge = "=";
+  if (previous) {
+    const delta = Math.round(((current - previous) * 100) / previous);
+    direction = delta > 0 ? "up" : delta < 0 ? "down" : "flat";
+    badge = `${delta > 0 ? "+" : ""}${delta} %`;
+  } else if (current) {
+    direction = "up";
+    badge = "Nouveau";
+  }
+  const panel = document.createElement("aside");
+  panel.className = "viz-sum";
+  panel.setAttribute("aria-label", `Résumé : ${item.label}`);
+  panel.append(
+    summaryTile(direction, labels[count - 1], `${named ? `${item.label} · en cours` : "En cours"} · vs ${labels[count - 2] || "—"}`, formatNumber(current), badge, unit),
+    summaryTile(
+      "flat",
+      "Total affiché",
+      `${named ? `${item.label} · ` : ""}${labels[0]} → ${labels[count - 1]}`,
+      formatNumber(total),
+      `moy. ${compact(Math.round(total / Math.max(count, 1)))}`,
+      unit,
+    ),
+  );
+  return panel;
+}
+
+/** Coupe un libellé en lignes de `size` caractères au plus, sans couper les mots (null si un mot est trop long). */
+function wrapLabel(label, size) {
+  if (size < 4) return null;
+  const lines = [];
+  label.split(/\s+/).forEach((word) => {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && `${last} ${word}`.length <= size) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  });
+  return lines.every((line) => line.length <= size) ? lines : null;
+}
+
+/**
+ * Graphique à colonnes (une ou plusieurs séries côte à côte), utilisé partout dans le back-office.
+ * spec : { labels, titles, series: [{ label, values, tone }], unit, x_title, y_title, height, current }.
+ * Style : panneau sombre, barres en pilules, courbe de tendance (moyenne sur 3 périodes),
+ * période en cours entourée de pointillés, résumé (évolution, total) à côté.
+ * - la période exacte est écrite sous chaque barre (« 01/12 », « Sem. 49 », « Déc. 2026 ») ;
+ * - étiquettes sur plusieurs lignes ou inclinées quand la place manque, défilement au-delà : jamais tronquées ;
+ * - axe des valeurs fixe à gauche, intitulés des deux axes ;
+ * - valeur au survol, au clic (épinglée) et au clavier (Tab).
+ */
+export function columnChart(container, spec) {
+  const labels = spec.labels || [];
+  const titles = spec.titles || labels;
+  const series = (spec.series || []).filter((item) => item && item.values);
+  container.innerHTML = "";
+  container.classList.add("viz--columns");
+  const count = labels.length;
+  if (!count || !series.length) {
+    const empty = document.createElement("p");
+    empty.className = "viz-columns__empty";
+    empty.textContent = "Aucune donnée pour cette période.";
+    container.append(empty);
+    return;
+  }
+  const groups = series.length;
+  const single = groups === 1;
+  const current = Boolean(spec.current) && count > 1;
+  const trend = single && current && count >= 4 && series[0].values.some((value) => value > 0);
+  const trendValues = trend ? movingAverage(series[0].values.map((value) => value || 0)) : [];
+  const max = columnsMax(Math.max(...series.flatMap((item) => item.values), ...trendValues, 0));
+  const withSummary = current;
+  const split = withSummary && container.clientWidth >= 800;
+  container.classList.toggle("is-split", split);
+
+  const stage = document.createElement("div");
+  stage.className = "viz-columns__stage";
+  container.append(stage);
+
+  const axisWidth = spec.y_title ? 56 : 42;
+  const top = 18;
+  const plotHeight = spec.height || 200;
+  const stageWidth = split ? container.clientWidth - SUMMARY_WIDTH - 14 : container.clientWidth;
+  const stageBox = getComputedStyle(stage);
+  const inset = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce((sum, key) => sum + (parseFloat(stageBox[key]) || 0), 0);
+  const visible = Math.max(180, stageWidth - inset - axisWidth);
+  const longest = Math.max(...labels.map((label) => String(label).length), 1);
+  const labelWidth = longest * CHAR_WIDTH + 10;
+  const minBar = single ? 22 : groups * 12 + (groups - 1) * GAP;
+  let slot = visible / count;
+  // Peu de barres mais des libellés longs (catégories) : retour à la ligne (3 lignes au plus) plutôt qu'inclinaison.
+  const wrapped = slot < labelWidth ? labels.map((label) => wrapLabel(String(label), Math.floor((slot - 8) / CHAR_WIDTH))) : null;
+  const wrap = Boolean(wrapped && wrapped.every((lines) => lines && lines.length <= 3));
+  const rotate = slot < labelWidth && !wrap;
+  // Étiquettes inclinées : barres plus fines pour tout faire tenir sans défilement quand c'est possible.
+  const minSlot = rotate ? Math.max(24, groups * 9 + 6) : Math.max(wrap ? 0 : labelWidth, minBar + 8);
+  slot = Math.max(slot, minSlot);
+  // Étiquettes inclinées : la première déborde à gauche de sa barre, on lui garde la place.
+  const pad = rotate ? Math.max(0, Math.ceil(longest * CHAR_WIDTH * 0.72) - slot / 2 + 4) : 0;
+  if (rotate) slot = Math.max(minSlot, (visible - pad) / count);
+  const width = Math.max(visible, slot * count + pad + (current ? 4 : 0));
+  const labelBand = rotate ? Math.ceil(longest * CHAR_WIDTH * 0.72) + 22 : wrap ? 12 * Math.max(...wrapped.map((lines) => lines.length)) + 18 : 28;
+  const height = top + plotHeight + labelBand;
+  const baseline = top + plotHeight;
+  const y = (value) => baseline - (plotHeight * value) / max;
+
+  const body = document.createElement("div");
+  body.className = "viz-columns__body";
+  stage.append(body);
+
+  // Axe des valeurs : fixe, il reste visible pendant le défilement.
+  const axis = svgEl("svg", { class: "viz-columns__axis", width: axisWidth, height, viewBox: `0 0 ${axisWidth} ${height}`, "aria-hidden": "true" }, body);
+  for (let step = 0; step <= 4; step += 1) {
+    const value = (max / 4) * step;
+    const label = svgEl("text", { class: "viz__axis", x: axisWidth - 8, y: y(value) + 3, "text-anchor": "end" }, axis);
+    label.textContent = compact(Math.round(value));
+  }
+  if (spec.y_title) {
+    const title = svgEl("text", {
+      class: "viz__axis-title", x: 10, y: top + plotHeight / 2, "text-anchor": "middle",
+      transform: `rotate(-90 10 ${top + plotHeight / 2})`,
+    }, axis);
+    title.textContent = spec.y_title;
+  }
+
+  const scroller = document.createElement("div");
+  scroller.className = "viz-columns__scroll";
+  scroller.tabIndex = width > visible + 1 ? 0 : -1;
+  if (width > visible + 1) scroller.setAttribute("aria-label", "Graphique défilant horizontalement");
+  body.append(scroller);
+  const svg = svgEl("svg", { width, height, viewBox: `0 0 ${width} ${height}`, role: "presentation" }, scroller);
+
+  for (let step = 1; step <= 4; step += 1) {
+    const lineY = y((max / 4) * step);
+    svgEl("line", { class: "viz__grid", x1: 0, x2: width, y1: lineY, y2: lineY }, svg);
+  }
+
+  const barWidth = single ? Math.max(10, Math.min(46, slot * 0.62)) : Math.max(8, Math.min(26, (slot * 0.8 - (groups - 1) * GAP) / groups));
+  const groupWidth = barWidth * groups + GAP * (groups - 1);
+  const tip = document.createElement("div");
+  tip.className = "viz-tip";
+  tip.hidden = true;
+  tip.setAttribute("role", "status");
+  let pinned = -1;
+  const slots = [];
+  const columns = [];
+  const ticks = [];
+
+  const unitFor = (item) => (spec.unit && !item.label.includes(spec.unit) ? ` ${spec.unit}` : "");
+  const heading = (index) => `${titles[index] || labels[index]}${current && index === count - 1 ? " (en cours)" : ""}`;
+  const describe = (index) => series.map((item) => `${item.label} : ${formatNumber(item.values[index] || 0)}${unitFor(item)}`).join(" · ");
+
+  const show = (index) => {
+    [slots, columns, ticks].forEach((list) => list.forEach((element, position) => element.classList.toggle("is-active", position === index)));
+    tip.replaceChildren();
+    const head = document.createElement("strong");
+    head.textContent = heading(index);
+    tip.append(head);
+    series.forEach((item) => {
+      const line = document.createElement("span");
+      line.className = `viz-tip__row is-${item.tone || "lime"}`;
+      line.textContent = `${item.label} : ${formatNumber(item.values[index] || 0)}${unitFor(item)}`;
+      tip.append(line);
+    });
+    if (trend) {
+      const line = document.createElement("span");
+      line.className = "viz-tip__row is-trend";
+      line.textContent = `Tendance (moyenne sur 3) : ${formatNumber(Math.round(trendValues[index] * 10) / 10)}`;
+      tip.append(line);
+    }
+    tip.hidden = false;
+    const box = container.getBoundingClientRect();
+    const target = slots[index].getBoundingClientRect();
+    const tipWidth = tip.offsetWidth;
+    const left = Math.min(Math.max(target.left - box.left + target.width / 2 - tipWidth / 2, 0), box.width - tipWidth);
+    tip.style.setProperty("left", `${left}px`);
+    tip.style.setProperty("top", `${Math.max(target.top - box.top - tip.offsetHeight + 8, 0)}px`);
+  };
+  const hide = () => {
+    if (pinned >= 0) return;
+    tip.hidden = true;
+    [slots, columns, ticks].forEach((list) => list.forEach((element) => element.classList.remove("is-active")));
+  };
+
+  labels.forEach((label, index) => {
+    const slotX = pad + index * slot;
+    const center = slotX + slot / 2;
+    const startX = center - groupWidth / 2;
+    const hit = svgEl("rect", {
+      class: "viz__slot", x: center - Math.min(slot, groupWidth + 16) / 2, y: top - 10,
+      width: Math.min(slot, groupWidth + 16), height: plotHeight + 14, rx: Math.min(slot, groupWidth + 16) / 2,
+      tabindex: 0, role: "img", "aria-label": `${heading(index)} : ${describe(index)}`,
+    }, svg);
+    slots.push(hit);
+    const column = svgEl("g", { class: "viz__column", "pointer-events": "none" }, svg);
+    columns.push(column);
+    // Période en cours (pas encore terminée) : pilule en pointillés sur toute la hauteur.
+    if (current && index === count - 1) {
+      const outline = groupWidth + 10;
+      svgEl("rect", { class: "viz__current", x: center - outline / 2, y: top - 6, width: outline, height: plotHeight + 6, rx: outline / 2 }, column);
+    }
+    series.forEach((item, position) => {
+      const value = item.values[index] || 0;
+      const barX = startX + position * (barWidth + GAP);
+      if (!value) {
+        // Valeur nulle : simple point discret au pied de la colonne.
+        svgEl("circle", { class: "viz__bar viz__bar--empty", cx: barX + barWidth / 2, cy: baseline - 4, r: 4 }, column);
+        return;
+      }
+      const barHeight = Math.max(barWidth, baseline - y(value));
+      svgEl("rect", {
+        class: `viz__bar viz__bar--${item.tone || "lime"}${single ? " viz__bar--plain" : ""}`,
+        x: barX, y: baseline - barHeight, width: barWidth, height: barHeight, rx: barWidth / 2,
+      }, column);
+    });
+    const textX = center;
+    const text = svgEl("text", {
+      class: "viz__axis viz__axis--x", x: textX, y: baseline + (rotate ? 14 : 20),
+      "text-anchor": rotate ? "end" : "middle",
+      ...(rotate ? { transform: `rotate(-45 ${textX} ${baseline + 14})` } : {}),
+    }, svg);
+    ticks.push(text);
+    if (wrap) {
+      wrapped[index].forEach((line, row) => {
+        const span = svgEl("tspan", { x: textX, dy: row ? 12 : 0 }, text);
+        span.textContent = line;
+      });
+    } else {
+      text.textContent = label;
+    }
+    hit.addEventListener("mouseenter", () => { if (pinned < 0) show(index); });
+    hit.addEventListener("mouseleave", hide);
+    hit.addEventListener("focus", () => show(index));
+    hit.addEventListener("blur", () => { pinned = -1; hide(); });
+    hit.addEventListener("click", (event) => {
+      event.stopPropagation();
+      pinned = pinned === index ? -1 : index;
+      if (pinned >= 0) show(index); else hide();
+    });
+  });
+
+  // Courbe de tendance par-dessus les barres (comme la courbe « année dernière » des maquettes).
+  if (trend) {
+    const tone = series[0].tone || "lime";
+    const points = trendValues.map((value, index) => [pad + index * slot + slot / 2, y(value)]);
+    svgEl("path", { class: "viz__trend", d: splinePath(points), stroke: `url(#${trendGradient(svg, width, tone)})`, "pointer-events": "none" }, svg);
+  }
+
+  if (spec.x_title) {
+    const title = document.createElement("p");
+    title.className = "viz-columns__x-title";
+    title.textContent = spec.x_title;
+    stage.append(title);
+  }
+
+  if (groups > 1 || trend || current || spec.legend) {
+    const legend = document.createElement("ul");
+    legend.className = "viz-columns__legend";
+    legend.setAttribute("role", "list");
+    series.forEach((item) => {
+      const entry = document.createElement("li");
+      entry.className = `is-${single ? "plain" : item.tone || "lime"}`;
+      entry.textContent = item.label;
+      legend.append(entry);
+    });
+    if (trend) {
+      const entry = document.createElement("li");
+      entry.className = "is-trend";
+      entry.textContent = "Tendance (moyenne sur 3 périodes)";
+      legend.append(entry);
+    }
+    if (current) {
+      const entry = document.createElement("li");
+      entry.className = "is-current";
+      entry.textContent = "Période en cours";
+      legend.append(entry);
+    }
+    stage.append(legend);
+  }
+
+  if (withSummary) container.append(summaryPanel(spec, series[0], labels, !single));
+  container.append(tip);
+
+  // Un clic ailleurs referme la bulle épinglée (un seul écouteur par graphique, même après un redessin).
+  container.vizRelease?.();
+  const release = () => { if (pinned >= 0) { pinned = -1; hide(); } };
+  document.addEventListener("click", release);
+  container.vizRelease = () => document.removeEventListener("click", release);
+
+  // Les données les plus récentes (à droite) sont visibles d'emblée.
+  if (width > visible + 1) scroller.scrollLeft = scroller.scrollWidth;
+}
+
+/**
+ * Diagramme circulaire (anneau épais) avec légende interactive.
+ * spec : { segments: [{ label, value, tone, url? }], unit, caption }.
+ * Survol, clic ou clavier sur une part ou une ligne de légende : la part ressort,
+ * les autres s'estompent et le centre affiche son pourcentage, son libellé et sa valeur.
+ */
+export function pieChart(container, spec) {
+  const segments = (spec.segments || []).map((item) => ({ ...item, value: Number(item.value) || 0 }));
+  const total = segments.reduce((sum, item) => sum + item.value, 0);
+  const unit = spec.unit ? ` ${spec.unit}` : "";
+  const share = (value) => (total ? (value * 100) / total : 0);
+  const percent = (value) => {
+    const raw = share(value);
+    return `${raw > 0 && raw < 1 ? "< 1" : formatNumber(Math.round(raw))} %`;
+  };
+  container.innerHTML = "";
+  container.classList.add("viz--pie");
+
+  const layout = document.createElement("div");
+  layout.className = "viz-pie";
+  container.append(layout);
+
+  const figure = document.createElement("div");
+  figure.className = "viz-pie__figure";
+  layout.append(figure);
+  const svg = svgEl("svg", { viewBox: "0 0 240 240", role: "img", "aria-label": `${spec.caption || ""} : ${segments.map((item) => `${item.label} ${percent(item.value)}`).join(", ")}` }, figure);
+  const ring = { cx: 120, cy: 120, r: 88, pathLength: 100, transform: "rotate(-90 120 120)" };
+  svgEl("circle", { ...ring, class: "viz-pie__track" }, svg);
+  svgEl("circle", { cx: 120, cy: 120, r: 58, class: "viz-pie__inner" }, svg);
+
+  const visible = segments.filter((item) => item.value > 0);
+  const gap = visible.length > 1 ? 1.4 : 0;
+  let offset = 0;
+  const arcs = new Map();
+  visible.forEach((item) => {
+    const part = share(item.value);
+    const length = Math.max(0.4, part - gap);
+    const arc = svgEl("circle", {
+      ...ring,
+      class: `viz-pie__arc viz-pie__arc--${item.tone || "lime"}`,
+      "stroke-dasharray": `${length} ${100 - length}`,
+      "stroke-dashoffset": -(offset + gap / 2),
+    }, svg);
+    arcs.set(item, arc);
+    offset += part;
+  });
+
+  const value = svgEl("text", { class: "viz-pie__value", x: 120, y: 120, "text-anchor": "middle" }, svg);
+  const caption = svgEl("text", { class: "viz-pie__caption", x: 120, y: 142, "text-anchor": "middle" }, svg);
+  const detail = svgEl("text", { class: "viz-pie__detail", x: 120, y: 160, "text-anchor": "middle" }, svg);
+  const rest = () => {
+    // Total lisible au centre : exact jusqu'à 9 999, puis arrondi au dixième (« 270,5 k »).
+    value.textContent = total >= 1000000 ? `${formatNumber(Math.round(total / 100000) / 10)} M` : total >= 10000 ? `${formatNumber(Math.round(total / 100) / 10)} k` : formatNumber(total);
+    caption.textContent = spec.caption || "Total";
+    detail.textContent = `${segments.length} catégories`;
+  };
+  rest();
+
+  const legend = document.createElement("ul");
+  legend.className = "viz-pie__legend";
+  legend.setAttribute("role", "list");
+  layout.append(legend);
+  const rows = new Map();
+  let pinned = null;
+
+  const focus = (item) => {
+    container.classList.toggle("has-focus", Boolean(item));
+    arcs.forEach((arc, owner) => arc.classList.toggle("is-active", owner === item));
+    rows.forEach((row, owner) => row.classList.toggle("is-active", owner === item));
+    if (!item) { rest(); return; }
+    value.textContent = percent(item.value);
+    caption.textContent = item.label;
+    detail.textContent = `${formatNumber(item.value)}${unit}`;
+  };
+  const enter = (item) => { if (!pinned) focus(item); };
+  const leave = () => { if (!pinned) focus(null); };
+  const toggle = (item) => { pinned = pinned === item ? null : item; focus(pinned); };
+
+  segments.forEach((item) => {
+    const row = document.createElement("li");
+    row.className = `viz-pie__row is-${item.tone || "lime"}${item.value ? "" : " is-empty"}`;
+    const link = document.createElement(item.url ? "a" : "button");
+    link.className = "viz-pie__item";
+    if (item.url) link.href = item.url; else link.type = "button";
+    link.setAttribute("aria-label", `${item.label} : ${formatNumber(item.value)}${unit}, ${percent(item.value)}`);
+    const name = document.createElement("span");
+    name.className = "viz-pie__label";
+    name.textContent = item.label;
+    const amount = document.createElement("strong");
+    amount.textContent = formatNumber(item.value);
+    const part = document.createElement("span");
+    part.className = "viz-pie__share";
+    part.textContent = percent(item.value);
+    link.append(name, amount, part);
+    row.append(link);
+    legend.append(row);
+    rows.set(item, row);
+    [link, arcs.get(item)].filter(Boolean).forEach((element) => {
+      element.addEventListener("mouseenter", () => enter(item));
+      element.addEventListener("mouseleave", leave);
+    });
+    link.addEventListener("focus", () => focus(item));
+    link.addEventListener("blur", () => { pinned = null; focus(null); });
+    arcs.get(item)?.addEventListener("click", (event) => { event.stopPropagation(); toggle(item); });
+  });
+
+  container.vizRelease?.();
+  const release = () => { if (pinned) { pinned = null; focus(null); } };
+  document.addEventListener("click", release);
+  container.vizRelease = () => document.removeEventListener("click", release);
+}
+
 /** Rend tous les graphiques [data-viz] d'une page à partir d'un bloc JSON (id dans data-viz-source). */
 export function renderVizIn(root, data) {
   root.querySelectorAll("[data-viz]").forEach((container) => {
@@ -248,6 +729,8 @@ export function renderVizIn(root, data) {
     if (spec.type === "bars") capsuleBars(container, spec.days, spec.values, spec);
     if (spec.type === "spline") splineChart(container, spec.days, spec.series, spec);
     if (spec.type === "donut") donut(container, spec);
+    if (spec.type === "columns") columnChart(container, spec);
+    if (spec.type === "pie") pieChart(container, spec);
   });
 }
 

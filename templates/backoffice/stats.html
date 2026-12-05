@@ -1,0 +1,115 @@
+{% extends "backoffice/base.html" %}
+{% load static mitrun_tags posts_tags %}
+
+{% block bo_title %}{{ data.title }} · Statistiques{% endblock %}
+{% block bo_css %}<link rel="stylesheet" href="{% static 'css/dashboards.css' %}">{% endblock %}
+
+{% block bo_content %}
+<div class="bo-control bo-stats" data-viz-source="bo-stats-charts">
+  {{ charts|json_script:"bo-stats-charts" }}
+
+  <header class="bo-head">
+    <div>
+      <a class="eyebrow bo-back" href="{% url 'backoffice:stats_index' %}">{% icon "arrow-left" 14 %} Statistiques et rapports</a>
+      <h1 class="bo-head__title">{{ data.title }}<span class="hero__dot">.</span></h1>
+      <p class="muted">{{ data.intro }} Graphiques : {{ data.span }}.</p>
+    </div>
+    <div class="cluster">
+      {% include "backoffice/_period_chips.html" %}
+      <a class="btn btn--soft" href="?periode={{ period }}&amp;format=csv">{% icon "file" 18 %} Rapport CSV</a>
+    </div>
+  </header>
+
+  <div class="dash-grid">
+    {% for kpi in data.kpis %}
+      {% if data.kpis|length > 4 %}{% include "backoffice/_kpi_card.html" with span="dash-span-4" %}{% else %}{% include "backoffice/_kpi_card.html" with span="dash-span-3" %}{% endif %}
+    {% endfor %}
+
+    {% for chart in data.charts %}{% include "backoffice/_chart_card.html" %}{% endfor %}
+
+    {% if data.account_types %}
+      <section class="dash-card dash-card--flat dash-span-8" aria-labelledby="types-title">
+        <div class="dash-card__head"><p class="dash-label" id="types-title">Types de comptes</p></div>
+        <p class="dash-caption">Rôles et statuts réellement définis sur MITRUN. Un pro peut cumuler plusieurs activités : les pourcentages ne s'additionnent pas.</p>
+        <div class="bo-table-wrap">
+          <table class="bo-table bo-stats-table">
+            <thead><tr><th scope="col">Type</th><th scope="col">Comptes</th><th scope="col">Part</th><th scope="col">Évolution (30 j)</th><th scope="col"><span class="visually-hidden">Liste</span></th></tr></thead>
+            <tbody>
+              {% for row in data.account_types %}
+                <tr>
+                  <th scope="row">{{ row.label }}</th>
+                  <td><strong>{{ row.count|amount }}</strong></td>
+                  <td><span class="bo-share"><span class="bo-share__track" aria-hidden="true"><span data-width="{{ row.share }}"></span></span>{{ row.share }} %</span></td>
+                  <td>+{{ row.new }} {{ row.new_label }}{% if row.delta or row.delta == 0 %} <span class="bo-delta{% if row.delta < 0 %} is-down{% endif %}">({% if row.delta >= 0 %}+{% endif %}{{ row.delta }} %)</span>{% endif %}</td>
+                  <td><a class="dash-link" href="{{ row.url }}">Voir la liste {% icon "arrow-up-right" 14 %}</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if data.recent %}
+      <section class="dash-card dash-card--flat dash-span-4" aria-labelledby="recent-title">
+        <div class="dash-card__head"><p class="dash-label" id="recent-title">Connectés récemment</p></div>
+        <ol class="dash-list" role="list">
+          {% for row in data.recent %}
+            <li>
+              <a class="dash-list__item" href="{% url 'backoffice:detail' 'membres' row.user.pk %}">
+                <span class="dash-list__icon">{% icon "user" 16 %}</span>
+                <span class="dash-list__body"><span class="dash-list__title">@{{ row.user.username }}</span><span class="dash-list__meta">{{ row.role }}{% if row.user.is_staff %} · équipe{% endif %}</span></span>
+                <time class="dash-list__meta" datetime="{{ row.at|date:'c' }}">{{ row.at|since }}</time>
+              </a>
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+    {% endif %}
+
+    {% if data.statuses %}
+      <section class="dash-card dash-card--flat dash-span-6" aria-labelledby="status-title">
+        <div class="dash-card__head"><p class="dash-label" id="status-title">Par statut</p></div>
+        <ol class="hbars" role="list">
+          {% for row in data.statuses %}
+            <li>
+              <span class="hbars__label">{% if row.url %}<a href="{{ row.url }}">{{ row.label }}</a>{% else %}{{ row.label }}{% endif %} <small>· {{ row.share }} %</small></span>
+              <span class="hbars__value">{{ row.count|amount }}</span>
+              <span class="hbars__track" aria-hidden="true"><span data-width="{{ row.share }}"></span></span>
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+    {% endif %}
+
+    {% if data.methods %}
+      <section class="dash-card dash-card--flat dash-span-6" aria-labelledby="methods-title">
+        <div class="dash-card__head"><p class="dash-label" id="methods-title">Moyens de paiement</p><a class="dash-link" href="{% url 'backoffice:list' 'paiements' %}">Paiements {% icon "arrow-up-right" 14 %}</a></div>
+        <ul class="dash-legend" role="list">
+          {% for method in data.methods %}
+            <li class="is-{{ method.tone }}"><span>{{ method.label }}</span><strong>{{ method.total|amount }}</strong><span>{{ method.share }} %</span></li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    {% for table in data.tables %}
+      <section class="dash-card dash-card--flat dash-span-6" aria-labelledby="table-{{ forloop.counter }}">
+        <div class="dash-card__head"><p class="dash-label" id="table-{{ forloop.counter }}">{{ table.title }}</p></div>
+        {% if table.rows %}
+          <div class="bo-table-wrap">
+            <table class="bo-table bo-stats-table">
+              <thead><tr>{% for column in table.columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+              <tbody>
+                {% for row in table.rows %}
+                  <tr>{% for cell in row %}{% if forloop.first %}<th scope="row">{{ cell }}</th>{% else %}<td>{{ cell }}</td>{% endif %}{% endfor %}</tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}<p class="dash-empty">{{ table.empty }}</p>{% endif %}
+      </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

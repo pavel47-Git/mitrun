@@ -51,19 +51,19 @@ Ce dossier décrit **l'intérieur** de MITRUN : avec quoi la plateforme est cons
 
 <div class="kpis">
 <div class="kpi"><strong>19</strong><span>applications Django</span></div>
-<div class="kpi"><strong>53</strong><span>modèles de données (tables)</span></div>
-<div class="kpi"><strong>179</strong><span>routes</span></div>
-<div class="kpi"><strong>459</strong><span>tests automatiques</span></div>
+<div class="kpi"><strong>60</strong><span>modèles de données (tables)</span></div>
+<div class="kpi"><strong>196</strong><span>routes</span></div>
+<div class="kpi"><strong>587</strong><span>tests automatiques</span></div>
 </div>
 
 | Élément | Quantité |
 |---|--:|
-| Lignes de Python (hors tests et migrations) | ≈ 18 750 |
-| Lignes de tests | ≈ 5 280 |
-| Migrations | 34 |
-| Gabarits HTML | 146 (≈ 8 300 lignes) |
-| Feuilles de style CSS | 21 (≈ 16 000 lignes) |
-| Modules JavaScript | 30 (≈ 4 500 lignes) |
+| Lignes de Python (hors tests et migrations) | ≈ 22 100 |
+| Lignes de tests | ≈ 7 100 |
+| Migrations | 43 |
+| Gabarits HTML | 158 (≈ 9 250 lignes) |
+| Feuilles de style CSS | 22 (≈ 19 600 lignes) |
+| Modules JavaScript | 37 (≈ 7 100 lignes) |
 | Dépendances Python externes | 3 (Django, Pillow, mysqlclient) |
 
 <div style="page-break-after: always;"></div>
@@ -80,10 +80,10 @@ Ce dossier décrit **l'intérieur** de MITRUN : avec quoi la plateforme est cons
 | Base de données | **MySQL** (moteur InnoDB) | 8.4 | Base de l'application, en local (WAMP) comme en production |
 | Pilote MySQL | **mysqlclient** | 2.3.2 | Connexion de Django à MySQL (pilote recommandé par Django) |
 | Base de démonstration | **SQLite** | intégrée à Python | En option (`MITRUN_DB_ENGINE=sqlite`), pour une démonstration sans serveur |
-| Cache | Cache mémoire de Django (`LocMemCache`) | intégré | Limitation des requêtes, visuels du site |
-| Interface | **HTML** rendu par le serveur | — | 146 gabarits Django, héritage depuis `base.html` |
-| Styles | **CSS natif** avec jetons de design | — | 21 feuilles ; couleurs, espacements et rayons définis en variables dans `tokens.css` et `theme-light.css` |
-| Interactivité | **JavaScript natif** (modules ES) | — | 30 modules chargés depuis `app.js`, sans framework ni bibliothèque |
+| Cache | Cache mémoire de Django (`LocMemCache`) | intégré | Limitation des requêtes, visuels du site et modes d'affichage des images |
+| Interface | **HTML** rendu par le serveur | — | 158 gabarits Django, héritage depuis `base.html` |
+| Styles | **CSS natif** avec jetons de design | — | 22 feuilles ; couleurs, espacements et rayons définis en variables dans `tokens.css` et `theme-light.css` |
+| Interactivité | **JavaScript natif** (modules ES) | — | 37 modules chargés depuis `app.js`, sans framework ni bibliothèque |
 | Police | Archivo (Google Fonts) | variable | Police à largeur variable de l'identité MITRUN |
 | Gestion de versions | Git, dépôt privé GitLab | — | Historique et sauvegarde du code |
 
@@ -168,14 +168,14 @@ mitrun_v3_1/
 │   ├── urls.py               routes racines : inclut les routes de chaque application
 │   ├── wsgi.py / asgi.py     points d'entrée pour un serveur de production
 ├── apps/                     les 19 applications métier (détail ci-dessous)
-├── templates/                146 gabarits HTML, un dossier par application
+├── templates/                158 gabarits HTML, un dossier par application
 │   ├── base.html             squelette commun (en-tête, pied de page, CSP, carte d'import JS)
 │   ├── partials/             morceaux réutilisés : en-tête, pied, champ, logo, aperçu de lien…
 │   └── 403 / 404 / 429 / 500.html   pages d'erreur aux couleurs de MITRUN
 ├── static/
-│   ├── css/                  21 feuilles de style (tokens.css = jetons de design)
+│   ├── css/                  22 feuilles de style (tokens.css = jetons de design)
 │   ├── js/app.js             point d'entrée JavaScript
-│   ├── js/modules/           30 modules (fenêtres, chat, graphiques, recadrage…)
+│   ├── js/modules/           37 modules (fenêtres, chat, graphiques, recadrage, éditeur de stories…)
 │   └── img/                  logo, icônes, photos par défaut (licence Unsplash)
 ├── media/                    fichiers envoyés par les membres (jamais versionné)
 ├── db.sqlite3                base SQLite de démonstration, en option (jamais versionnée)
@@ -188,7 +188,7 @@ Le code métier est découpé en **19 applications Django**, chacune responsable
 
 | Application | Domaine | S'appuie sur |
 |---|---|---|
-| `core` | Socle : sécurité, journal d'audit, accueil, recherche, rappels, visuels du site, QR codes, validation des fichiers, données de démonstration | — |
+| `core` | Socle : sécurité, journal d'audit, accueil, recherche, rappels, médiathèque (catalogue des images, historique, modes couleur / noir et blanc), auteurs de « Découvrir Mitrun », QR codes, validation des fichiers, données de démonstration | — |
 | `accounts` | Modèle `User`, connexion, inscription, verrouillage, mot de passe oublié, espace personnel | core |
 | `profiles` | Profils publics, abonnements entre membres, annuaire des membres et des coachs | accounts |
 | `professional_profiles` | Demandes d'activité pro, profils coach / espace / vendeur / organisateur, mode actif | accounts, notifications |
@@ -196,7 +196,7 @@ Le code métier est découpé en **19 applications Django**, chacune responsable
 | `payments` | Paiement générique simulé (MTN, Orange, carte), registre des effets, signaux | accounts |
 | `finance` | Paramètres économiques, commission, grand livre, reçus, Booster, Vérifié, parrainage, visites | payments |
 | `facilities` | Espaces sportifs | professional_profiles |
-| `bookings` | Réservations d'espaces | facilities, payments |
+| `bookings` | Réservations d'espaces, cotisation d'équipe | facilities, payments |
 | `reviews` | Avis et notes | facilities, profiles |
 | `offers` | Offres pro et souscriptions | payments, facilities |
 | `marketplace` | Boutiques, produits, panier, commandes | payments |
@@ -204,9 +204,9 @@ Le code métier est découpé en **19 applications Django**, chacune responsable
 | `reports` | Signalements et historique de modération | posts |
 | `communities` | Communautés et adhésions | profiles |
 | `messaging` | Messagerie privée et de groupe | communities |
-| `events` | Événements et inscriptions | payments |
+| `events` | Événements, inscriptions, mise en avant sur l'accueil | payments |
 | `pro_space` | Espace pro en direct : statistiques, santé, revenus, exports | toutes les applications pro (lecture seule) |
-| `backoffice` | Back-office de l'équipe : 29 sections, pilotage, modération, paramètres | toutes (via leurs services) |
+| `backoffice` | Back-office de l'équipe : 32 sections, pilotage, statistiques par rubrique, modération, paramètres, médiathèque | toutes (via leurs services) |
 
 ## Structure type d'une application
 
@@ -268,7 +268,7 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 |---|--:|---|
 | `admin.py` | 44 | Déclaration des modèles dans l'administration Django |
 | `apps.py` | 8 | Configuration de l'application (nom, branchement des signaux et des paiements au démarrage) |
-| `athlete.py` | 93 | Données de l'espace athlète : suivi des commandes boutique, communautés et forfaits en cours. |
+| `athlete.py` | 96 | Données de l'espace athlète : suivi des commandes boutique, communautés et forfaits en cours. |
 | `backends.py` | 26 | Authentification par pseudo ou par e-mail |
 | `decorators.py` | 57 | Décorateurs de contrôle d'accès des vues |
 | `forms.py` | 172 | Formulaires : champs, validation et messages d'erreur |
@@ -281,7 +281,7 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 
 ### `apps/backoffice`
 
-*13 modules · 2 fichiers de tests · 44 tests*
+*14 modules · 5 fichiers de tests · 99 tests*
 
 | Fichier | Lignes | Rôle |
 |---|--:|---|
@@ -289,28 +289,30 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 | `apps.py` | 8 | Configuration de l'application (nom, branchement des signaux et des paiements au démarrage) |
 | `changes.py` | 44 | Différences avant / après une modification, pour le journal d'audit. |
 | `deletion.py` | 87 | Suppression depuis le back-office. |
-| `display.py` | 152 | Mise en forme des valeurs dans les listes et les fiches du back-office. |
-| `forms.py` | 273 | Formulaires du back-office, construits à partir du registre des sections. |
+| `display.py` | 155 | Mise en forme des valeurs dans les listes et les fiches du back-office. |
+| `forms.py` | 445 | Formulaires du back-office, construits à partir du registre des sections. |
 | `insights.py` | 382 | Statistiques 360° du back-office : finances, membres, coachs, terrains, boutique, communautés et événements, qualité et contenus du site. |
 | `overview.py` | 277 | Chiffres du back-office : vue d'ensemble, liste « À traiter », pilotage de la plateforme (séries quotidiennes) et file de modération. |
-| `registry.py` | 226 | Registre des sections du back-office (cahier des charges 11.3). |
-| `sections.py` | 602 | Les 29 sections du back-office (cahier des charges 11.3), dans l'ordre du menu. |
-| `templatetags/backoffice_tags.py` | 43 | Menu latéral du back-office (sections groupées et compteurs « À traiter »). |
-| `urls.py` | 22 | Routes de l'application (adresse → vue) |
-| `views.py` | 430 | Back-office de l'équipe ( /back-office/ ), réservé aux membres is_staff. |
+| `registry.py` | 236 | Registre des sections du back-office (cahier des charges 11.3). |
+| `sections.py` | 735 | Les 32 sections du back-office : les 29 du cahier des charges (11.3), plus « Événements à l'accueil », « Cotisations d'équipe » et « Auteurs (Découvrir Mitrun) », dans l'ordre du menu. |
+| `stats.py` | 834 | Statistiques du back-office, rubrique par rubrique : utilisateurs et comptes, communauté, événements, coachs et réservations, espaces sportifs, boutique et finances. |
+| `templatetags/backoffice_tags.py` | 86 | Menu latéral du back-office (sections groupées et compteurs « À traiter »). |
+| `urls.py` | 38 | Routes de l'application (adresse → vue) |
+| `views.py` | 882 | Back-office de l'équipe ( /back-office/ ), réservé aux membres is_staff. |
 
 ### `apps/bookings`
 
-*6 modules · 1 fichiers de tests · 16 tests*
+*7 modules · 2 fichiers de tests · 35 tests*
 
 | Fichier | Lignes | Rôle |
 |---|--:|---|
 | `admin.py` | 12 | Déclaration des modèles dans l'administration Django |
-| `apps.py` | 16 | Configuration de l'application (nom, branchement des signaux et des paiements au démarrage) |
-| `models.py` | 67 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
-| `services.py` | 350 | Réservations d'espaces (cahier des charges 6.3, RG07) : - pas de chevauchement sur un même espace ; - prix = prix à l'heure × durée ; - paiement simulé, puis confirmation ou refus motivé du gestionnaire ; -… |
-| `urls.py` | 13 | Routes de l'application (adresse → vue) |
-| `views.py` | 116 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
+| `apps.py` | 17 | Configuration de l'application (nom, branchement des signaux et des paiements au démarrage) |
+| `models.py` | 144 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
+| `services.py` | 383 | Réservations d'espaces (cahier des charges 6.3, RG07) : - pas de chevauchement sur un même espace ; - prix = prix à l'heure × durée ; - paiement simulé, puis confirmation ou refus motivé du gestionnaire ; -… |
+| `team.py` | 303 | Cotisation d'équipe (paiement collectif d'une réservation). |
+| `urls.py` | 16 | Routes de l'application (adresse → vue) |
+| `views.py` | 209 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
 
 ### `apps/communities`
 
@@ -328,53 +330,55 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 
 ### `apps/core`
 
-*31 modules · 11 fichiers de tests · 86 tests*
+*33 modules · 12 fichiers de tests · 89 tests*
 
 | Fichier | Lignes | Rôle |
 |---|--:|---|
 | `admin.py` | 53 | Déclaration des modèles dans l'administration Django |
 | `apps.py` | 11 | Configuration de l'application (nom, branchement des signaux et des paiements au démarrage) |
-| `assets.py` | 57 | Visuels du site et bannières de page, modifiables sans code. |
+| `assets.py` | 159 | Visuels du site, bannières de page et modes d'affichage des images, modifiables sans code. |
 | `audit.py` | 31 | Écriture dans le journal d'audit. |
 | `constants.py` | 38 | Listes de référence partagées par toutes les applications. |
 | `context_processors.py` | 39 | Variables ajoutées à tous les gabarits |
-| `demo.py` | 410 | Données de démonstration de MITRUN (cahier des charges 17.2). |
+| `demo.py` | 445 | Données de démonstration de MITRUN (cahier des charges 17.2). |
 | `forms.py` | 70 | Formulaires : champs, validation et messages d'erreur |
-| `home.py` | 141 | Contenu des sections de l'accueil (cahier des charges 4.2) et de la page À propos (4.3). |
+| `home.py` | 134 | Contenu des sections de l'accueil (cahier des charges 4.2) et de la page À propos (4.3). |
 | `http.py` | 18 | Petits utilitaires HTTP partagés par toutes les applications. |
-| `icons.py` | 71 | Jeu d'icônes SVG de MITRUN (grille 24 × 24, trait de 1,8 px, couleur courante). |
+| `icons.py` | 74 | Jeu d'icônes SVG de MITRUN (grille 24 × 24, trait de 1,8 px, couleur courante). |
+| `image_history.py` | 153 | Historique des images des contenus (couverture d'un événement, photo d'un produit, bannière de page…), sur le modèle de la médiathèque des visuels du site : - remplacer une image ne supprime jamais l'ancienne : elle… |
 | `images.py` | 58 | Normalisation des photos envoyées : orientation corrigée, recadrage au bon format (au cas où le recadrage du navigateur aurait été contourné), redimensionnement et réencodage en JPEG. |
 | `management/commands/mitrun_demo.py` | 46 | python manage.py mitrun_demo [--mot-de-passe MOTDEPASSE] [--force] Charge les données de démonstration (comptes, pros validés, offres, boutique, événements, paiements simulés, réseau social, communautés, modération). |
 | `management/commands/mitrun_rappels.py` | 48 | Commande planifiable (cron, planificateur de tâches Windows) : python manage.py mitrun_rappels 1. |
 | `media.py` | 114 | Durée d'une vidéo envoyée, lue directement dans le conteneur, sans outil externe : - MP4 / MOV : boîte « mvhd » de la boîte « moov » (échelle de temps et durée) ; - WebM : élément « Info » (TimecodeScale et Duration). |
+| `media_catalog.py` | 127 | Catalogue de toutes les images du site, classées par page et par section. |
 | `middleware.py` | 49 | Intergiciel exécuté à chaque requête |
 | `modal.py` | 34 | Réponse d'une vue « fenêtre » : fragment pour la fenêtre commune, page complète sinon. |
-| `models.py` | 201 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
+| `models.py` | 404 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
 | `money.py` | 17 | Montants en francs CFA (XAF) : décimaux arrondis à l'unité. |
 | `navigation.py` | 54 | Navigation du site. |
 | `phone.py` | 31 | Numéros Mobile Money camerounais : 9 chiffres commençant par 6 (indicatif +237 facultatif). |
 | `qrcode.py` | 371 | Générateur de QR codes intégré (norme ISO/IEC 18004), sans dépendance. |
 | `ratelimit.py` | 77 | Limitation du nombre de requêtes (connexion, inscription, contact, recherche, chat, stories, paiements). |
 | `reminders.py` | 179 | Rappels automatiques (cahier des charges 9.3, RG18). |
-| `search.py` | 155 | Recherche globale (cahier des charges 9.4) : une seule saisie cherche dans les coachs, espaces, produits, forfaits, communautés, événements, membres et publications. |
+| `search.py` | 161 | Recherche globale (cahier des charges 9.4) : une seule saisie cherche dans les coachs, espaces, produits, forfaits, communautés, événements, membres et publications. |
 | `security.py` | 45 | Fonctions de sécurité : adresse IP du client et redirections sûres. |
 | `storage.py` | 24 | Fichiers statiques en développement : chaque adresse produite par {% static %} reçoit la date de modification du fichier (?v=1764470967). |
-| `templatetags/mitrun_tags.py` | 235 | Balises et filtres de gabarit |
+| `templatetags/mitrun_tags.py` | 262 | Balises et filtres de gabarit |
 | `urls.py` | 15 | Routes de l'application (adresse → vue) |
 | `validators.py` | 173 | Contrôle du vrai contenu des fichiers envoyés. |
-| `views.py` | 224 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
+| `views.py` | 223 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
 
 ### `apps/events`
 
-*7 modules · 1 fichiers de tests · 12 tests*
+*7 modules · 2 fichiers de tests · 28 tests*
 
 | Fichier | Lignes | Rôle |
 |---|--:|---|
 | `admin.py` | 26 | Déclaration des modèles dans l'administration Django |
 | `apps.py` | 21 | Configuration de l'application (nom, branchement des signaux et des paiements au démarrage) |
 | `forms.py` | 103 | Formulaires : champs, validation et messages d'erreur |
-| `models.py` | 146 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
-| `services.py` | 299 | Événements (cahier des charges 9.1) : - seuls les événements publiés et à venir acceptent des inscriptions, dans la limite des places ; - inscription gratuite : confirmée tout de suite ; payante : confirmée au… |
+| `models.py` | 214 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
+| `services.py` | 346 | Événements (cahier des charges 9.1) : - seuls les événements publiés et à venir acceptent des inscriptions, dans la limite des places ; - inscription gratuite : confirmée tout de suite ; payante : confirmée au… |
 | `urls.py` | 20 | Routes de l'application (adresse → vue) |
 | `views.py` | 240 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
 
@@ -386,7 +390,7 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 |---|--:|---|
 | `admin.py` | 11 | Déclaration des modèles dans l'administration Django |
 | `apps.py` | 8 | Configuration de l'application (nom, branchement des signaux et des paiements au démarrage) |
-| `forms.py` | 92 | Formulaires : champs, validation et messages d'erreur |
+| `forms.py` | 117 | Formulaires : champs, validation et messages d'erreur |
 | `models.py` | 79 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
 | `urls.py` | 15 | Routes de l'application (adresse → vue) |
 | `views.py` | 159 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
@@ -451,7 +455,7 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 | `admin.py` | 11 | Déclaration des modèles dans l'administration Django |
 | `apps.py` | 8 | Configuration de l'application (nom, branchement des signaux et des paiements au démarrage) |
 | `context_processors.py` | 8 | Variables ajoutées à tous les gabarits |
-| `models.py` | 68 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
+| `models.py` | 71 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
 | `services.py` | 50 | Envoi et lecture des notifications internes. |
 | `urls.py` | 12 | Routes de l'application (adresse → vue) |
 | `views.py` | 46 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
@@ -479,7 +483,7 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 | `admin.py` | 22 | Déclaration des modèles dans l'administration Django |
 | `apps.py` | 8 | Configuration de l'application (nom, branchement des signaux et des paiements au démarrage) |
 | `forms.py` | 54 | Formulaires : champs, validation et messages d'erreur |
-| `models.py` | 106 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
+| `models.py` | 107 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
 | `registry.py` | 27 | Ce qui est activé par un paiement selon son objet. |
 | `services.py` | 174 | Parcours de paiement (simulé) : 1. |
 | `signals.py` | 12 | Signaux émis par les paiements. |
@@ -488,19 +492,19 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 
 ### `apps/posts`
 
-*9 modules · 1 fichiers de tests · 30 tests*
+*9 modules · 2 fichiers de tests · 48 tests*
 
 | Fichier | Lignes | Rôle |
 |---|--:|---|
 | `admin.py` | 33 | Déclaration des modèles dans l'administration Django |
 | `apps.py` | 8 | Configuration de l'application (nom, branchement des signaux et des paiements au démarrage) |
-| `forms.py` | 158 | Formulaires : champs, validation et messages d'erreur |
-| `models.py` | 229 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
+| `forms.py` | 221 | Formulaires : champs, validation et messages d'erreur |
+| `models.py` | 232 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
 | `ranking.py` | 109 | Algorithme du fil « Pour toi » (cahier des charges 5.4) : score = affinité × engagement × fraîcheur × qualité × mise en avant - affinité : abonnement à l'auteur, j'aime et commentaires passés sur ses publications (90… |
-| `services.py` | 576 | Publications, fil, commentaires et stories (cahier des charges 5.3 et 5.4, RG04, RG05). |
+| `services.py` | 582 | Publications, fil, commentaires et stories (cahier des charges 5.3 et 5.4, RG04, RG05). |
 | `templatetags/posts_tags.py` | 43 | Balises et filtres de gabarit |
 | `urls.py` | 27 | Routes de l'application (adresse → vue) |
-| `views.py` | 399 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
+| `views.py` | 417 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
 
 ### `apps/pro_space`
 
@@ -513,24 +517,24 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 | `panels.py` | 196 | Panneau « métier » de l'espace pro, selon le rôle actif (coach, gestionnaire d'espace, vendeur, organisateur). |
 | `stats.py` | 258 | Statistiques de l'espace pro (cahier des charges 11.2) : indicateurs des 30 derniers jours comparés aux 30 précédents, séries quotidiennes pour les graphiques, calendrier d'activité sur 12 semaines, revenus et… |
 | `urls.py` | 13 | Routes de l'application (adresse → vue) |
-| `views.py` | 168 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
+| `views.py` | 171 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
 
 ### `apps/professional_profiles`
 
-*10 modules · 1 fichiers de tests · 25 tests*
+*10 modules · 2 fichiers de tests · 42 tests*
 
 | Fichier | Lignes | Rôle |
 |---|--:|---|
-| `admin.py` | 43 | Déclaration des modèles dans l'administration Django |
+| `admin.py` | 49 | Déclaration des modèles dans l'administration Django |
 | `apps.py` | 8 | Configuration de l'application (nom, branchement des signaux et des paiements au démarrage) |
 | `context_processors.py` | 9 | Variables ajoutées à tous les gabarits |
 | `decorators.py` | 26 | Décorateurs de contrôle d'accès des vues |
-| `forms.py` | 183 | Formulaires : champs, validation et messages d'erreur |
+| `forms.py` | 304 | Formulaires : champs, validation et messages d'erreur |
 | `middleware.py` | 19 | Intergiciel exécuté à chaque requête |
-| `models.py` | 217 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
-| `services.py` | 233 | Logique métier des activités professionnelles : demandes, validation par l'équipe, activités validées et changement de compte (mode actif). |
-| `urls.py` | 12 | Routes de l'application (adresse → vue) |
-| `views.py` | 106 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
+| `models.py` | 278 | Modèles de données (tables, champs, contraintes, méthodes utiles) |
+| `services.py` | 234 | Logique métier des activités professionnelles : demandes, validation par l'équipe, activités validées et changement de compte (mode actif). |
+| `urls.py` | 13 | Routes de l'application (adresse → vue) |
+| `views.py` | 127 | Vues : reçoivent la requête, contrôlent les droits, appellent les services, rendent le gabarit ou du JSON |
 
 ### `apps/profiles`
 
@@ -579,7 +583,7 @@ Le tableau ci-dessous est **généré à partir du code** : pour chaque fichier,
 
 ## Description fonctionnelle des modèles
 
-Le **dictionnaire de données complet** (chaque champ de chaque table, son type, sa description et ses contraintes) figure en **annexe A**. Le tableau suivant résume le rôle de chacun des 53 modèles.
+Le **dictionnaire de données complet** (chaque champ de chaque table, son type, sa description et ses contraintes) figure en **annexe A**. Le tableau suivant résume le rôle de chacun des 60 modèles.
 
 | Application | Modèle | Rôle |
 |---|---|---|
@@ -587,7 +591,7 @@ Le **dictionnaire de données complet** (chaque champ de chaque table, son type,
 | | `LoginThrottle` | Compteur d'échecs de connexion par identifiant, pour le verrouillage temporaire |
 | `profiles` | `Profile` | Profil public : nom affiché, photo, bannière, bio, ville, pays, site web |
 | | `Follow` | Abonnement d'un membre à un autre (paire unique) |
-| `professional_profiles` | `ProfessionalApplication` | Demande d'activité pro, avec statut et décision de l'équipe |
+| `professional_profiles` | `ProfessionalApplication` | Demande d'activité pro, avec statut et décision de l'équipe ; un coach choisit de 1 à 5 disciplines (la première est la principale) |
 | | `CoachProfile`, `FacilityManagerProfile`, `SellerProfile`, `OrganizerProfile` | Profils pro validés ; ils partagent les champs du modèle abstrait `ProProfileBase` |
 | `notifications` | `Notification` | Notification interne : type, texte, lien, lue ou non |
 | `payments` | `Payment` | Paiement générique : payeur, bénéficiaire, objet (lien générique), montant, moyen, statut, dates, remboursement |
@@ -600,6 +604,7 @@ Le **dictionnaire de données complet** (chaque champ de chaque table, son type,
 | | `ReferralReward` | Récompense de parrainage (une par filleul) |
 | `facilities` | `Facility` | Espace sportif : type, adresse, capacité, prix à l'heure, horaires, statut |
 | `bookings` | `Booking` | Réservation d'un créneau : espace, client, début, fin, durée, prix, statut, paiement |
+| | `TeamCollection` | Cotisation d'équipe : capitaine, nombre de participants (2 à 30), jeton d'invitation, date limite, statut (en cours, complète, expirée, annulée) ; chaque part est un `Payment` ordinaire |
 | `reviews` | `Review` | Avis noté sur un coach ou un espace |
 | `offers` | `Offer` | Offre pro : forfait de séances, abonnement mensuel ou package |
 | | `OfferPurchase` | Souscription : séances restantes, validité, statut, paiement |
@@ -608,14 +613,19 @@ Le **dictionnaire de données complet** (chaque champ de chaque table, son type,
 | | `Order`, `OrderItem` | Commande par boutique et ses lignes, avec le cycle de livraison |
 | `posts` | `Post`, `PostMedia` | Publication et ses photos ou vidéos |
 | | `PostLike`, `Comment`, `CommentLike` | J'aime, commentaires (avec réponses) et j'aime de commentaires |
-| | `Story`, `StoryView`, `StoryReaction` | Stories de 24 heures, vues et réactions |
+| | `Story`, `StoryView`, `StoryReaction` | Stories de 24 heures (avec textes et emojis posés, champ JSON `overlays`), vues et réactions |
 | `reports` | `Report`, `ReportModerationHistory` | Signalement d'un contenu et historique des décisions |
 | `communities` | `Community`, `CommunityMembership` | Communauté et adhésion d'un membre (rôle, statut) |
 | `messaging` | `Conversation`, `ConversationMember`, `Message` | Discussion privée ou de groupe, participants, messages (texte, photo, vocal, fichier) |
 | `events` | `SportEvent`, `EventRegistration` | Événement et inscription d'un membre |
+| | `FeaturedEvent` | Événement placé par l'équipe dans la section « Événements » de l'accueil pour une période donnée (4 emplacements) |
 | `core` | `AuditLog` | Journal d'audit : qui, quoi, quand, anciennes et nouvelles valeurs |
 | | `ReminderLog` | Trace des rappels envoyés (un seul envoi par rappel) |
-| | `SiteAsset`, `SiteBanner`, `FeaturedItem` | Visuels du site, bannières de pages, éléments « À la une » |
+| | `SiteAsset`, `SiteBanner`, `FeaturedItem` | Visuels du site (fichier vide = image d'origine, mode d'affichage, dernier changement annulable), bannières de pages, éléments « À la une » |
+| | `SiteAssetVersion` | Historique des fichiers envoyés pour un visuel du site ; jamais supprimé automatiquement (seule une ancienne version peut être effacée à la main, jamais celle en ligne ni celle d'« Annuler ») |
+| | `ImageDisplay` | Mode d'affichage « Couleur » ou « Noir et blanc » d'une image de n'importe quel élément (modèle, numéro, champ) |
+| | `ImageSlot`, `ImageVersion` | Historique des images des contenus (couverture, photo de produit, bannière…) : image d'origine notée, versions envoyées |
+| | `AboutAuthor` | Auteur présenté sur la page « Découvrir Mitrun » : prénom, nom, rôle, description, photo, ordre, affiché |
 | | `ContactMessage` | Message reçu par le formulaire de contact |
 
 ## Logique métier isolée : les services
@@ -623,7 +633,7 @@ Le **dictionnaire de données complet** (chaque champ de chaque table, son type,
 | Module | Fonctions et règles principales |
 |---|---|
 | `payments/services.py` | `create_payment()` crée un paiement en attente ; `choose_method()` enregistre le moyen choisi ; `complete_payment()` applique le résultat de la passerelle. Le signal `payment_succeeded` n'est émis **qu'une fois**, dans la même transaction que le changement de statut (RG16) |
-| `payments/registry.py` | Chaque application déclare au démarrage ce que débloque un paiement de son type (commande, réservation, inscription, souscription, Booster, Vérifié) : le module de paiement reste générique |
+| `payments/registry.py` | Chaque application déclare au démarrage ce que débloque un paiement de son type (commande, réservation, inscription, souscription, Booster, Vérifié, part de cotisation d'équipe) : le module de paiement reste générique |
 | `finance/receivers.py` | Suites d'un paiement réussi : écriture au grand livre, reçu, commission, récompense de parrainage, notifications |
 | `finance/commission.py` | Commission de 5 %, arrondie à l'unité, appliquée après la période de démarrage offert (RG11) |
 | `finance/visits.py` | Compte les visites uniques des profils de coach et des espaces (franchise, RG12) |
@@ -631,9 +641,10 @@ Le **dictionnaire de données complet** (chaque champ de chaque table, son type,
 | `finance/referral.py` | Parrainage : 2 % de la première transaction du filleul, plafonné à 50 000 XAF, une fois par filleul (RG15) |
 | `finance/receipts.py` | Numérotation des reçus MIT-AAAA-NNNNNN et code de vérification |
 | `bookings/services.py` | Créneaux libres, pas de chevauchement, prix = tarif × durée, confirmation ou refus motivé, annulation gratuite jusqu'à 24 h avec remboursement (RG07) |
+| `bookings/team.py` | Cotisation d'équipe : créneau bloqué jusqu'à la date limite, part réservée 15 minutes pendant le paiement (le total ne peut jamais être dépassé), paiement tardif ou en trop remboursé automatiquement, réservation réglée quand la somme est atteinte, remboursement de tous et créneau libéré à l'échéance |
 | `offers/services.py` | Prix minimum 100 XAF, offre proposée ou retirée, souscription ajoutée à la suite d'une souscription active, décompte des séances (RG10) |
 | `marketplace/services.py` | Achetable seulement si visible, en stock et vendu par un vendeur actif ; stock réservé à la commande et rendu à l'annulation ; expédition, livraison, remboursement (RG08, RG09) |
-| `events/services.py` | Inscriptions dans la limite des places, événements publiés et à venir uniquement ; annulation avec remboursement de tous les inscrits |
+| `events/services.py` | Inscriptions dans la limite des places, événements publiés et à venir uniquement ; annulation avec remboursement de tous les inscrits ; sélection de l'accueil (mises en avant de l'équipe, puis Boostés, puis les plus proches) |
 | `posts/services.py` | Publications, fil, commentaires, j'aime, partages, stories (RG04, RG05) |
 | `posts/ranking.py` | Fil « Pour toi » : score = affinité × engagement × fraîcheur × qualité × mise en avant, avec diversité des auteurs |
 | `messaging/services.py` | Discussion privée unique par paire de membres, chat de groupe par communauté, modification d'un message pendant 60 s (RG06) |
@@ -645,6 +656,8 @@ Le **dictionnaire de données complet** (chaque champ de chaque table, son type,
 | `notifications/services.py` | Envoi et lecture des notifications |
 | `pro_space/stats.py`, `health.py`, `panels.py` | Indicateurs des 30 derniers jours comparés aux 30 précédents, note de santé sur 100, panneau par métier (lecture seule) |
 | `backoffice/actions.py`, `insights.py`, `overview.py` | Décisions de l'équipe via les mêmes services que le site ; statistiques 360° et séries du pilotage |
+| `backoffice/stats.py` | Statistiques par rubrique (jour, semaine, mois, année), données réelles uniquement, export CSV ; lecture seule |
+| `core/assets.py`, `media_catalog.py`, `image_history.py` | Visuels du site et modes d'affichage (en cache) ; catalogue de toutes les images par page et par section ; historique des images des contenus (remplacer, annuler, restaurer l'original ; un remplacement ne supprime jamais l'ancien fichier) |
 | `core/reminders.py`, `search.py` | Rappels automatiques (envoyés une seule fois, RG18) ; recherche globale dans 8 types de contenus |
 
 ## Contrôleurs, vues et formulaires
@@ -707,11 +720,13 @@ Le **dictionnaire de données complet** (chaque champ de chaque table, son type,
 | `{% honeypot form %}` | idem | Champ piège anti-robots |
 | `{% stars note %}` | idem | Cinq étoiles accessibles |
 | `{% optional_url "app:route" %}` | idem | Lien qui disparaît si la route n'existe pas |
-| `{% site_asset %}`, `{% site_banner %}` | idem | Visuels et bannières modifiables depuis le back-office |
+| `{% site_asset %}`, `{% site_banner %}` | idem | Visuels et bannières modifiables depuis le back-office ; sans fichier envoyé, l'image d'origine du catalogue |
+| `{{ image\|mono }}`, `{% site_asset_mono "clé" %}` | idem | Ajoute la classe `photo-mono` si l'équipe affiche cette image en noir et blanc (filtre CSS ; le fichier n'est jamais modifié) |
 | `{% logo_data_uri %}` | idem | Logo intégré au reçu téléchargé (affiché hors connexion) |
 | `{% og_tags %}` | idem | Balises Open Graph : aperçu soigné d'un lien partagé |
 | `{% js_importmap %}` | idem | Carte d'import : modules JavaScript versionnés en développement |
-| `{% backoffice_nav %}` | `backoffice/templatetags/` | Menu latéral du back-office et compteurs « à traiter » |
+| `{% backoffice_nav %}` | `backoffice/templatetags/` | Menu latéral du back-office (9 catégories, liens Statistiques) et compteurs « à traiter » |
+| `display_for`, `is_display_field` | idem | Choix « Couleur / Noir et blanc » placé sous chaque champ image des formulaires du back-office |
 | `rich_text`, `since` | `posts/templatetags/` | Liens et mentions @ dans les publications ; « il y a 5 min » |
 | `day_label`, `short_time`, `clock`, `is_read`, `filesize_fr` | `messaging/templatetags/` | Séparateurs de jours, heures et accusés de lecture du chat |
 
@@ -722,6 +737,8 @@ Le **dictionnaire de données complet** (chaque champ de chaque table, son type,
 | Signaux de paiement | `payments/signals.py` | `payment_succeeded` et `payment_refunded` déclenchent les suites dans la même transaction : si un effet échoue, rien n'est enregistré |
 | Journal d'audit | `core/audit.py`, `backoffice/changes.py` | `audit(action, request=…, target=…)` enregistre l'auteur, l'action et les valeurs avant / après |
 | Visuels en cache | `core/assets.py` | Lus une fois puis gardés en cache ; le cache est vidé à chaque modification |
+| Modes d'affichage des images | `core/assets.py`, `ImageDisplay` | Table générique (modèle, numéro, champ → mode), lue en une requête puis gardée en cache ; un modèle peut fixer son rendu par défaut (`DISPLAY_DEFAULTS`, par exemple la photo d'un auteur en noir et blanc) ; les modes d'un élément supprimé sont effacés |
+| Formulaires avec mode d'affichage | `backoffice/forms.py` | Chaque champ image d'une section reçoit automatiquement son choix « Couleur / Noir et blanc » (`<champ>__display`), enregistré et inscrit au journal d'audit avec le reste |
 | Navigation | `core/navigation.py` | Liens déclarés par nom de route |
 | Recherche globale | `core/search.py` | Une saisie cherche dans les coachs, espaces, produits, forfaits, communautés, événements, membres et publications |
 | QR codes | `core/qrcode.py` | Générateur intégré, sans dépendance |
@@ -742,9 +759,9 @@ Le **dictionnaire de données complet** (chaque champ de chaque table, son type,
 | `components.css` | Composants : boutons en pilule, cartes, badges, champs, fenêtres, toasts |
 | `dashboards.css` | Tableaux de bord : cartes de chiffres, graphiques, listes |
 | `home.css`, `about.css` | Accueil et page « Découvrir Mitrun » |
-| `members.css`, `community.css`, `social.css`, `chat.css` | Comptes, communautés, fil et stories, messagerie |
+| `members.css`, `community.css`, `social.css`, `stories.css`, `chat.css` | Comptes, communautés, fil, stories et éditeur de stories, messagerie |
 | `places.css`, `offers.css`, `events.css`, `marketplace.css`, `finance.css` | Coachs et espaces, offres, événements, boutique, paiements et reçus |
-| `pro_space.css`, `backoffice.css`, `search.css`, `design.css` | Espace pro, back-office, recherche, vitrine du design system |
+| `pro_space.css`, `backoffice.css`, `search.css`, `design.css` | Espace pro, back-office (menu à recherche, médiathèque, choix du mode d'affichage, animations), recherche, vitrine du design system |
 
 ### Modules JavaScript
 
@@ -755,10 +772,12 @@ Le **dictionnaire de données complet** (chaque champ de chaque table, son type,
 | `modal.js`, `toast.js`, `nav.js`, `select.js`, `theme.js`, `back.js`, `motion.js` | Fenêtres, messages, menus, listes stylisées accessibles, thème clair / sombre, bouton retour, animations (désactivées si le système demande moins d'animations) |
 | `members.js`, `password.js`, `cropper.js`, `contact.js` | Actions réservées aux membres, jauge de mot de passe, recadrage des photos, formulaire de contact |
 | `feed.js`, `composer.js`, `stories.js` | Fil infini, j'aime et commentaires, fenêtre de publication, lecteur de stories |
+| `story-editor.js`, `story-overlays.js` | Éditeur de stories plein écran (galerie, appareil photo, texte, emojis, recadrage, envoi compressé avec progression) et affichage des textes posés |
 | `chat.js`, `notifications.js` | Messagerie (rafraîchie toutes les 2,5 s) et cloche (toutes les 30 s), en pause quand l'onglet est caché |
-| `booking.js`, `cart.js`, `checkout.js`, `products.js`, `offer-form.js`, `pro-apply.js` | Réservation de créneaux, panier, paiement, galerie produit, formulaires adaptatifs |
-| `charts.js`, `pro-stats.js`, `backoffice.js` | Graphiques SVG faits maison, statistiques pro en direct (10 s), back-office (30 s) |
+| `booking.js`, `cart.js`, `checkout.js`, `products.js`, `offer-form.js`, `pro-apply.js`, `disciplines.js` | Réservation de créneaux (et choix « Je paie tout » / « Cotisation d'équipe »), panier, paiement, galerie produit, formulaires adaptatifs, choix ordonné de 5 disciplines au plus |
+| `charts.js`, `pro-stats.js`, `backoffice.js` | Graphiques SVG faits maison (dont les barres des statistiques par rubrique), statistiques pro en direct (10 s), back-office (30 s, confirmation des actions sensibles, boutons « en cours », aperçu des images, recherche dans le menu) |
 | `carousels.js`, `search.js`, `confetti.js` | Carrousels de l'accueil, recherche pendant la saisie, animation de confettis |
+| `event-stack.js`, `pay-ring.js`, `banner-shade.js`, `quick-dock.js` | Cartes d'événements empilées au défilement, anneau de texte 3D de la carte « Paiement », ombre des bannières adaptée à la luminosité de l'image, bouton « + » de l'en-tête |
 
 <div style="page-break-after: always;"></div>
 
@@ -812,7 +831,7 @@ Toutes les commandes se lancent depuis la racine du projet, dans PowerShell, apr
 |---|---|
 | `python manage.py check` | Vérifier la configuration (résultat attendu : aucun problème) |
 | `python manage.py check --deploy` | Vérifier la configuration de production (HTTPS, cookies, HSTS) |
-| `python manage.py test` | Lancer les 459 tests automatiques (environ 1 minute sous MySQL) |
+| `python manage.py test` | Lancer les 587 tests automatiques (environ 1 minute sous MySQL) |
 | `python manage.py test apps.bookings` | Lancer les tests d'une seule application |
 | `python manage.py test apps.finance.tests.test_commission` | Lancer un seul fichier de tests |
 | `python manage.py test --parallel 1 -v 2` | Tests en série avec le détail de chaque test |
@@ -950,7 +969,8 @@ Un fichier piégé (un script renommé en `.jpg`) est l'une des attaques les plu
 - **Aucun framework JavaScript** à télécharger ; les modules ne s'activent que si leur élément est présent dans la page.
 - **Images** : chargement différé (`loading="lazy"`), photos réencodées et redimensionnées à l'envoi.
 - **Temps réel économe** : chat (2,5 s), cloche (30 s), espace pro (10 s) et back-office (30 s) se mettent **en pause quand l'onglet est caché**.
-- **Cache** des visuels du site, vidé seulement quand l'équipe en change un.
+- **Cache** des visuels du site et des modes d'affichage des images, vidé seulement quand l'équipe en change un.
+- **Noir et blanc sans recalcul** : un simple filtre CSS ; aucun fichier n'est retraité ni dupliqué.
 - **Fichiers statiques versionnés** : le navigateur peut les garder en cache sans risque d'afficher une version périmée.
 
 ## Recommandations pour la mise en production
@@ -1040,6 +1060,23 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 | `confirmed_at` | Date et heure | confirmée le | vide possible |
 | `created_at` | Date et heure | créée le |  |
 
+#### TeamCollection — table `bookings_teamcollection`
+
+*Cotisation d'équipe : le capitaine réserve un créneau et ses coéquipiers paient chacun leur part.*
+
+| Champ | Type | Description | Contraintes |
+|---|---|---|---|
+| `id` | Entier auto | ID | PK |
+| `booking` | Clé unique (1-1) | réservation | → Booking (protégée), unique |
+| `captain` | Clé étrangère | capitaine | → User (protégée) |
+| `participants` | Petit entier ≥ 0 | nombre de participants |  |
+| `token` | Texte court | jeton d'invitation | unique, 40 car. max |
+| `deadline` | Date et heure | date limite de la collecte | indexé |
+| `status` | Texte court | statut | 10 car. max, 4 valeurs, indexé |
+| `created_at` | Date et heure | créée le |  |
+| `completed_at` | Date et heure | complète le | vide possible |
+| `closed_at` | Date et heure | clôturée le | vide possible |
+
 ### Application `communities`
 
 #### Community — table `communities_community`
@@ -1115,10 +1152,71 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 | Champ | Type | Description | Contraintes |
 |---|---|---|---|
 | `id` | Entier auto | ID | PK |
-| `key` | Texte court | emplacement | unique, 30 car. max, 8 valeurs |
+| `key` | Texte court | emplacement | unique, 30 car. max, 20 valeurs |
 | `file` | Fichier | fichier |  |
 | `alt` | Texte court | texte alternatif | 200 car. max |
+| `display_mode` | Texte court | mode d'affichage | 5 car. max, 2 valeurs |
+| `previous_version` | Clé étrangère | version précédente | → SiteAssetVersion (mise à vide), vide possible |
+| `can_undo` | Booléen | changement annulable |  |
 | `updated_at` | Date et heure | modifié le |  |
+
+#### SiteAssetVersion — table `core_siteassetversion`
+
+*Médiathèque : chaque fichier envoyé pour un visuel du site est gardé ici.*
+
+| Champ | Type | Description | Contraintes |
+|---|---|---|---|
+| `id` | Entier auto | ID | PK |
+| `asset` | Clé étrangère | visuel | → SiteAsset (suppr. en cascade) |
+| `file` | Fichier | fichier |  |
+| `alt` | Texte court | texte alternatif | 200 car. max |
+| `created_by` | Clé étrangère | envoyé par | → User (mise à vide), vide possible |
+| `created_at` | Date et heure | envoyé le |  |
+
+#### ImageDisplay — table `core_imagedisplay`
+
+*Mode d'affichage (couleur ou noir et blanc) choisi par l'équipe pour une image d'un élément du site : photo d'un coach, couverture d'un événement, bannière… Repéré par le modèle, le numéro de l'élément et le nom du…*
+
+| Champ | Type | Description | Contraintes |
+|---|---|---|---|
+| `id` | Entier auto | ID | PK |
+| `content_type` | Clé étrangère | type d'élément | → ContentType (suppr. en cascade) |
+| `object_id` | Grand entier ≥ 0 | numéro de l'élément |  |
+| `field_name` | Texte court | champ image | 60 car. max |
+| `mode` | Texte court | mode d'affichage | 5 car. max, 2 valeurs |
+| `updated_by` | Clé étrangère | modifié par | → User (mise à vide), vide possible |
+| `updated_at` | Date et heure | modifié le |  |
+
+*Unicité : content_type, object_id, field_name.*
+
+#### ImageSlot — table `core_imageslot`
+
+*Historique d'une image d'un élément du site (couverture d'un événement, photo d'un produit, bannière de page…) remplacée depuis le back-office.*
+
+| Champ | Type | Description | Contraintes |
+|---|---|---|---|
+| `id` | Entier auto | ID | PK |
+| `content_type` | Clé étrangère | type d'élément | → ContentType (suppr. en cascade) |
+| `object_id` | Grand entier ≥ 0 | numéro de l'élément |  |
+| `field_name` | Texte court | champ image | 60 car. max |
+| `original_name` | Texte court | image d'origine | 255 car. max |
+| `previous_name` | Texte court | image précédente | 255 car. max |
+| `can_undo` | Booléen | changement annulable |  |
+| `updated_at` | Date et heure | modifié le |  |
+
+*Unicité : content_type, object_id, field_name.*
+
+#### ImageVersion — table `core_imageversion`
+
+*Fichier envoyé pour une image d'un élément.*
+
+| Champ | Type | Description | Contraintes |
+|---|---|---|---|
+| `id` | Entier auto | ID | PK |
+| `slot` | Clé étrangère | image | → ImageSlot (suppr. en cascade) |
+| `name` | Texte court | fichier | 255 car. max |
+| `created_by` | Clé étrangère | envoyé par | → User (mise à vide), vide possible |
+| `created_at` | Date et heure | envoyé le |  |
 
 #### SiteBanner — table `core_sitebanner`
 
@@ -1150,6 +1248,22 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 | `is_active` | Booléen | affiché |  |
 | `starts_at` | Date et heure | à partir du | vide possible |
 | `ends_at` | Date et heure | jusqu'au | vide possible |
+| `created_at` | Date et heure | créé le |  |
+
+#### AboutAuthor — table `core_aboutauthor`
+
+*Carte « Les auteurs » de la page Découvrir Mitrun : photo, nom, rôle et courte présentation.*
+
+| Champ | Type | Description | Contraintes |
+|---|---|---|---|
+| `id` | Entier auto | ID | PK |
+| `first_name` | Texte court | prénom | 60 car. max |
+| `last_name` | Texte court | nom | 60 car. max |
+| `role` | Texte court | rôle | 120 car. max |
+| `bio` | Texte court | présentation | 220 car. max |
+| `photo` | Fichier | photo (portrait carré) |  |
+| `position` | Petit entier ≥ 0 | ordre |  |
+| `is_active` | Booléen | affiché |  |
 | `created_at` | Date et heure | créé le |  |
 
 #### ContactMessage — table `core_contactmessage`
@@ -1214,6 +1328,20 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 | `active_member` | Colonne calculée | membre (inscription active) | calculée par la base, vide hors condition |
 
 *Unicité : event, active_member.*
+
+#### FeaturedEvent — table `events_featuredevent`
+
+*Événement placé à la main par l'équipe dans la section « Événements » de l'accueil, pour une période donnée.*
+
+| Champ | Type | Description | Contraintes |
+|---|---|---|---|
+| `id` | Entier auto | ID | PK |
+| `event` | Clé étrangère | événement | → SportEvent (suppr. en cascade) |
+| `position` | Petit entier ≥ 0 | priorité |  |
+| `starts_at` | Date et heure | début d'affichage |  |
+| `ends_at` | Date et heure | fin d'affichage |  |
+| `added_by` | Clé étrangère | ajouté par | → User (mise à vide), vide possible |
+| `created_at` | Date et heure | ajouté le |  |
 
 ### Application `facilities`
 
@@ -1536,7 +1664,7 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 |---|---|---|---|
 | `id` | Entier auto | ID | PK |
 | `recipient` | Clé étrangère | destinataire | → User (suppr. en cascade) |
-| `kind` | Texte court | type | 40 car. max, 37 valeurs |
+| `kind` | Texte court | type | 40 car. max, 40 valeurs |
 | `title` | Texte court | titre | 140 car. max |
 | `message` | Texte long | message |  |
 | `url` | Texte court | lien | 300 car. max |
@@ -1601,7 +1729,7 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 | `payer` | Clé étrangère | payeur | → User (protégée) |
 | `beneficiary` | Clé étrangère | bénéficiaire (pro) | → User (protégée), vide possible |
 | `activity` | Texte court | activité du pro | 20 car. max |
-| `purpose` | Texte court | objet | 20 car. max, 6 valeurs |
+| `purpose` | Texte court | objet | 20 car. max, 7 valeurs |
 | `description` | Texte court | libellé | 200 car. max |
 | `amount` | Décimal | montant (XAF) |  |
 | `content_type` | Clé étrangère | content type | → ContentType (mise à vide), vide possible |
@@ -1703,6 +1831,7 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 | `text` | Texte court | texte | 200 car. max |
 | `background` | Texte court | fond | 10 car. max, 4 valeurs |
 | `duration` | Réel | durée (s) |  |
+| `overlays` | JSON | textes et emojis |  |
 | `is_hidden` | Booléen | masquée par la modération |  |
 | `created_at` | Date et heure | publiée le | indexé |
 | `expires_at` | Date et heure | visible jusqu'au | indexé |
@@ -1742,8 +1871,8 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 | `user` | Clé étrangère | membre | → User (suppr. en cascade) |
 | `activity` | Texte court | activité | 20 car. max, 4 valeurs |
 | `status` | Texte court | statut | 10 car. max, 3 valeurs, indexé |
-| `discipline` | Texte court | discipline principale | 30 car. max, 17 valeurs ; la première de la liste |
-| `disciplines` | Liste (JSON) | disciplines | 1 à 5 valeurs différentes parmi les 17 |
+| `discipline` | Texte court | discipline principale | 30 car. max, 17 valeurs |
+| `disciplines` | JSON | disciplines |  |
 | `experience_years` | Petit entier ≥ 0 | années d'expérience | vide possible |
 | `zone` | Texte court | zone d'intervention | 120 car. max |
 | `hourly_rate` | Entier ≥ 0 | tarif horaire de base (XAF) | vide possible |
@@ -1776,8 +1905,8 @@ Généré à partir des modèles Django. Légende des contraintes : **PK** clé 
 | `validated_at` | Date et heure | validée le |  |
 | `updated_at` | Date et heure | modifiée le |  |
 | `user` | Clé unique (1-1) | membre | → User (suppr. en cascade), unique |
-| `discipline` | Texte court | discipline principale | 30 car. max, 17 valeurs ; la première de la liste |
-| `disciplines` | Liste (JSON) | disciplines | 1 à 5 valeurs différentes parmi les 17 |
+| `discipline` | Texte court | discipline principale | 30 car. max, 17 valeurs |
+| `disciplines` | JSON | disciplines |  |
 | `experience_years` | Petit entier ≥ 0 | années d'expérience |  |
 | `zone` | Texte court | zone d'intervention | 120 car. max |
 | `hourly_rate` | Entier ≥ 0 | tarif horaire de base (XAF) | vide possible |

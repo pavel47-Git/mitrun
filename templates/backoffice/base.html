@@ -21,6 +21,13 @@
     </div>
 
     <nav class="bo-nav" id="bo-nav" data-bo-nav>
+      <div class="bo-nav__search">
+        {% icon "search" 16 %}
+        <label class="visually-hidden" for="bo-nav-search">Trouver une rubrique</label>
+        <input class="input" id="bo-nav-search" type="search" placeholder="Trouver une rubrique…" autocomplete="off" data-bo-nav-search>
+      </div>
+      <p class="bo-nav__empty muted" data-bo-nav-empty hidden>Aucune rubrique ne correspond.</p>
+      <p class="bo-nav__heading" data-bo-nav-heading>Accueil</p>
       <ul class="bo-nav__list" role="list">
         {% for item in nav.pages %}
           <li>
@@ -54,6 +61,26 @@
     {% block bo_content %}{% endblock %}
   </div>
 </div>
+
+{# Fenêtre de confirmation des actions sensibles (ouverte par modules/backoffice.js). #}
+<dialog class="modal bo-confirm" id="bo-confirm" data-modal aria-labelledby="bo-confirm-title">
+  <div class="modal__panel">
+    <div class="modal__header">
+      <div>
+        <span class="eyebrow">Confirmation</span>
+        <h2 class="modal__title" id="bo-confirm-title">Es-tu sûr(e) ?</h2>
+      </div>
+      <button class="icon-btn icon-btn--soft" type="button" data-modal-close aria-label="Fermer">{% icon "close" %}</button>
+    </div>
+    <div class="modal__body">
+      <p class="bo-confirm__text" data-bo-confirm-text></p>
+      <div class="cluster">
+        <button class="btn btn--primary" type="button" data-bo-confirm-ok>Confirmer</button>
+        <button class="btn btn--soft" type="button" data-modal-close>Annuler</button>
+      </div>
+    </div>
+  </div>
+</dialog>
 {% endblock %}
 
 {% block footer %}{% endblock %}

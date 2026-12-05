@@ -3,9 +3,9 @@
 <article class="facility-card is-link">
   <div class="facility-card__media">
     {% if facility.cover %}
-      <img src="{{ facility.cover.url }}" alt="" loading="lazy" decoding="async">
+      <img class="{{ facility.cover|mono }}" src="{{ facility.cover.url }}" alt="" loading="lazy" decoding="async">
     {% else %}
-      <img class="photo-mono" src="{% static 'img/photos/espace.jpg' %}" alt="" loading="lazy" decoding="async">
+      <img class="{% site_asset_mono 'default_facility' %}" src="{% site_asset 'default_facility' %}" alt="" loading="lazy" decoding="async">
     {% endif %}
     <span class="glass-chip facility-card__kind">{{ facility.get_kind_display }}</span>
     {% if facility.is_boosted %}<span class="badge badge--sponsored facility-card__sponsored">Sponsorisé</span>{% endif %}

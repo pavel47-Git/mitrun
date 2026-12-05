@@ -1,0 +1,16 @@
+{% load mitrun_tags %}
+{# Sélecteur « Mode d'affichage » (Couleur / Noir et blanc) : l'aperçu change dès le clic. Paramètre : display (champ). #}
+<fieldset class="bo-mode" data-bo-mode>
+  <legend class="field__label">{{ display.label }}</legend>
+  <div class="bo-mode__options" role="presentation">
+    {% for radio in display %}
+      <label class="bo-mode__option" for="{{ radio.id_for_label }}">
+        {{ radio.tag }}
+        <span class="bo-mode__swatch bo-mode__swatch--{{ radio.data.value }}" aria-hidden="true"></span>
+        <span>{{ radio.choice_label }}</span>
+      </label>
+    {% endfor %}
+  </div>
+  <p class="field__help">{% icon "info" 14 %} {{ display.help_text }}</p>
+  {% if display.errors %}<ul class="field__errors" role="alert">{% for error in display.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+</fieldset>

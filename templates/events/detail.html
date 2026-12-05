@@ -16,11 +16,11 @@
     <p class="event__banner">{% icon "check" 18 %} Cet événement est terminé.</p>
   {% endif %}
 
-  <section class="event-hero on-media" aria-labelledby="event-title">
+  <section class="event-hero on-media banner-shade" data-banner-shade aria-labelledby="event-title">
     {% if event.cover %}
-      <img class="event-hero__img" src="{{ event.cover.url }}" alt="" decoding="async">
+      <img class="event-hero__img {{ event.cover|mono }}" src="{{ event.cover.url }}" alt="" decoding="async">
     {% else %}
-      <img class="event-hero__img photo-mono" src="{% static 'img/photos/evenement.jpg' %}" alt="" decoding="async">
+      <img class="event-hero__img {% site_asset_mono 'default_event' %}" src="{% site_asset 'default_event' %}" alt="" decoding="async">
     {% endif %}
     <div class="event-hero__body">
       <span class="event-date event-date--lg" aria-hidden="true">

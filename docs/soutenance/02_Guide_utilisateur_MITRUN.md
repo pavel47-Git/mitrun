@@ -99,6 +99,7 @@ La page d'accueil présente MITRUN et donne accès à toutes les rubriques. Le *
 | Icône **loupe** | Recherche globale : membres, coachs, espaces, produits, événements |
 | **Connexion** et **S'inscrire** | Visibles quand vous n'êtes pas connecté |
 | Cloche, bulle, panier, avatar | Visibles une fois connecté : notifications, messages, panier et menu du compte |
+| Bouton **+** | Regroupe le thème, la recherche, les notifications, les messages et le panier ; sa pastille additionne tout ce qui vous attend. Il s'ouvre au survol, au toucher ou au clavier (Échap pour le fermer) |
 
 ![Page d'accueil de MITRUN, vue par un visiteur](captures/01-accueil.jpg)
 
@@ -199,9 +200,12 @@ Le menu **⋯** d'une de vos publications permet de la **modifier** ou de la **s
 
 Une story est un contenu éphémère, visible **24 heures**.
 
-1. Cliquez sur **Story** (ou sur **Ma story** dans la barre des stories).
-2. Choisissez une **photo** ou une **vidéo de 30 secondes**, ou écrivez un **texte** sur un **fond** coloré.
-3. Cliquez sur **Publier la story**.
+1. Cliquez sur **+ Story** (dans le fil ou sur votre profil) : l'éditeur s'ouvre en plein écran.
+2. Choisissez **Galerie** (photos ou vidéos de 30 secondes), **Appareil photo** ou **Texte** (un message sur fond coloré). Sur ordinateur, vous pouvez aussi glisser une photo dans la fenêtre.
+3. Avec **Modifier**, ajoutez un **texte** (à déplacer au doigt ou à la souris, à agrandir par pincement ; 4 polices, 7 couleurs), des **emojis**, **recadrez** la photo (format et zoom), ou **changez** / **retirez** le média.
+4. Cliquez sur **Publier**. La progression de l'envoi s'affiche ; en cas de coupure, **Réessayer** renvoie la story sans tout refaire.
+
+Plusieurs photos choisies d'un coup donnent plusieurs stories publiées à la suite. Après la publication, **Ajouter une autre story** relance l'éditeur. Les boutons **Annuler**, **Modifier** et **Publier** restent en bas de l'écran, à portée de pouce.
 
 Pour regarder une story, cliquez sur la photo ronde d'un membre en haut du fil. Vous pouvez y **réagir**. Sur vos propres stories, vous voyez **qui les a vues**.
 
@@ -294,6 +298,7 @@ Votre forfait s'active **dès le paiement**. À chaque séance réalisée, le co
    - **1. Le jour** : choisissez une date dans le calendrier (jusqu'à 60 jours à l'avance) ; les jours déjà réservés sont signalés en orange ;
    - **2. L'heure** : choisissez une heure de début libre ;
    - **3. La durée** : de 1 à 6 heures ; le **total** se calcule automatiquement ;
+   - **4. Qui paie ?** : **Je paie tout** (paiement immédiat) ou **Cotisation d'équipe** (chacun paie sa part, voir plus bas) ;
    - **Message au gestionnaire** (facultatif), par exemple « Match entre amis, 10 joueurs ».
 4. Cliquez sur **Réserver et payer**, puis réglez la réservation.
 
@@ -303,6 +308,20 @@ Après le paiement, la réservation est **en attente** : le gestionnaire la **co
 
 > [!IMPORTANT]
 > **Annulation gratuite jusqu'à 24 heures avant le créneau**, avec remboursement automatique. Passé ce délai, seul le gestionnaire peut annuler (et vous êtes alors remboursé).
+
+### Payer à plusieurs : la cotisation d'équipe
+
+Pour un match entre amis, personne n'a besoin d'avancer l'argent des autres.
+
+1. À l'étape **4. Qui paie ?**, choisissez **Cotisation d'équipe**.
+2. Indiquez le **nombre de joueurs** (de 2 à 30) et la durée de la collecte (**2 à 48 heures**). La **part de chacun** s'affiche aussitôt.
+3. Validez : vous êtes le **capitaine**. La page de la cotisation montre le montant réuni, ce qu'il reste à réunir et qui a déjà payé.
+4. Envoyez le **lien d'invitation** à vos coéquipiers (ou faites-leur scanner le **QR code** sur place). Chacun paie sa part avec MTN Mobile Money, Orange Money ou une carte, et reçoit **son propre reçu**.
+
+Le créneau reste bloqué pendant la collecte. Quand la somme est réunie, la réservation est réglée et le gestionnaire la confirme comme d'habitude. Si elle ne l'est pas avant la date limite, **chaque part est remboursée automatiquement** et le créneau est libéré. Le capitaine peut aussi **annuler la cotisation** à tout moment.
+
+> [!NOTE]
+> Une part en cours de paiement est gardée 15 minutes : même si plusieurs joueurs paient en même temps, le total ne peut jamais être dépassé.
 
 ## Acheter dans la boutique
 
@@ -361,7 +380,7 @@ Tout membre peut ajouter une ou plusieurs **activités professionnelles** à son
 
 1. Ouvrez la page **Devenir pro** (`/devenir-pro/`), ou dans le menu du compte, **Ajouter une activité pro**.
 2. **01 / Choisis ton activité** : **Coach**, **Gestionnaire d'espace**, **Vendeur** ou **Organisateur**.
-3. **02 / Ton activité en détail** : les champs s'adaptent à l'activité choisie (discipline, expérience, zone et tarif pour un coach ; structure et ville pour un gestionnaire, etc.).
+3. **02 / Ton activité en détail** : les champs s'adaptent à l'activité choisie (jusqu'à **5 disciplines**, expérience, zone et tarif pour un coach : la première discipline cochée devient votre discipline principale, et un numéro indique l'ordre de vos choix ; structure et ville pour un gestionnaire, etc.).
 4. Cochez **J'ai lu et j'approuve les conditions professionnelles** (commission de 5 %).
 5. Cliquez sur **Envoyer ma demande**.
 
@@ -467,7 +486,14 @@ La page **Booster & Vérifié** (`/espace-pro/booster-verifie/`) propose deux op
 
 Le back-office (`/back-office/`) est réservé aux **comptes de l'équipe MITRUN**. Un membre ordinaire qui tente d'y accéder reçoit un refus ; un visiteur est redirigé vers la connexion. Seul un super-administrateur peut donner ou retirer l'accès équipe.
 
-La **barre latérale** donne accès à toutes les rubriques. Une pastille orange indique le nombre d'éléments en attente (signalements, certifications).
+La **barre latérale** classe les rubriques en **9 catégories** : *Gestion des médias*, *Utilisateurs et comptes*, *Communauté*, *Événements*, *Coachs et réservations*, *Espaces sportifs*, *Boutique et commandes*, *Finances* et *Statistiques et rapports*. Le champ **Trouver une rubrique…** en haut du menu trouve une rubrique en quelques lettres. Une pastille orange indique le nombre d'éléments en attente (signalements, certifications).
+
+Partout dans le back-office :
+
+- une **confirmation** est demandée avant chaque action sensible (supprimer, restaurer, refuser) ;
+- un bouton cliqué affiche **« Un instant… »** et ne peut pas être cliqué deux fois ;
+- un **message vert** confirme la réussite, un **message rouge** explique ce qui ne va pas ;
+- l'affichage s'adapte au **téléphone** et à la **tablette**.
 
 ## Piloter les métriques globales
 
@@ -486,20 +512,63 @@ La **Vue d'ensemble** affiche la plateforme à 360°, sur les 30 derniers jours 
 
 Plus bas, la page détaille les **membres**, les **coachs**, l'**occupation des espaces**, la **boutique** (articles les plus vendus, panier moyen), les **communautés**, les **tâches à traiter** et la **qualité** du site. La page **Pilotage** présente ces chiffres **jour par jour** : volume des paiements, commissions, nouveaux membres, publications, paiements par objet et pros les plus actifs.
 
-## Gérer les bannières du site sans coder
+### Les statistiques par rubrique
+
+Chaque catégorie du menu a sa page **Statistiques** : utilisateurs et comptes, communauté, événements, coachs et réservations, espaces sportifs, boutique et finances.
+
+1. Choisissez la période : **jour**, **semaine**, **mois** ou **année**.
+2. Lisez les graphiques en barres : la courbe montre la tendance, la période en cours est en pointillés, et le survol d'une barre donne le détail.
+3. Cliquez sur **Rapport CSV** pour ouvrir les chiffres dans un tableur.
+
+Seules des **données réelles** sont affichées : une rubrique sans activité reste vide plutôt que d'inventer des chiffres.
+
+## Gérer les images du site sans coder
 
 Les **bannières des pages** sont les grandes images panoramiques en tête des pages Coachs, Espaces, Boutique, Communautés, Événements et Publications.
 
-1. Dans la barre latérale, ouvrez **Site**, puis **Bannières des pages**.
+1. Dans la barre latérale, ouvrez **Gestion des médias**, puis **Bannières des pages**.
 2. Cliquez sur **Ajouter**.
 3. Choisissez la **page** concernée, envoyez l'**image** (format panoramique 3:1), ajoutez un **titre** et un **texte** si besoin.
 4. Laissez **Affichée** cochée pour la mettre en ligne immédiatement, puis cliquez sur **Ajouter**.
 
 ![Ajouter une bannière de page](captures/28-backoffice-bannieres.jpg)
 
-La rubrique **Logo, photos et vidéos** remplace les autres visuels du site : le **logo**, l'**image des fenêtres de connexion**, le **grand visuel de l'accueil**, la vidéo de la carte Booster et les images par défaut. Tant qu'aucun fichier n'est envoyé, l'image d'origine de MITRUN est utilisée (étiquette « D'origine »). La rubrique **À la une** choisit les éléments mis en avant sur l'accueil.
+### La médiathèque : toutes les images du site
+
+La rubrique **Médiathèque · toutes les images** réunit **toutes les images du site, classées par page puis par section** : le logo, l'image des fenêtres de connexion, le grand visuel de l'accueil, la photo du pied de page, la vidéo de la carte Booster, les images par défaut… Des raccourcis en haut de page mènent à chaque page du site.
+
+Pour chaque image :
+
+1. **Remplacer** : choisissez un fichier ; l'**aperçu** change tout de suite, avant l'enregistrement. Cliquez sur **Envoyer et mettre en ligne**.
+2. **Annuler le dernier changement** remet ce qui était en ligne juste avant (un second clic refait le changement).
+3. **Original MITRUN** : l'image fournie avec le site est toujours disponible et se **restaure en un clic**.
+4. **Historique** : chaque fichier envoyé y reste ; **Remettre en ligne** réaffiche une ancienne version.
+
+**Rien ne se perd par erreur** : une image remplacée reste dans l'historique, et retirer une image personnalisée fait revenir l'image d'origine ; le site n'affiche donc jamais d'image cassée. Seule une **ancienne version** de l'historique peut être supprimée définitivement, volontairement et après confirmation ; l'image en ligne et celle que rétablit « Annuler » ne peuvent pas l'être.
+
+Les images des contenus (couverture d'un événement, photo d'un produit, d'une communauté…) se gèrent de la même façon depuis la fiche de l'élément, encart **Images et affichage**. La rubrique **À la une** choisit les éléments mis en avant sur l'accueil, et **Événements à l'accueil** place un événement dans la section « Événements » de l'accueil pour une période donnée.
 
 ![Remplacer le logo et les visuels du site](captures/29-backoffice-visuels.jpg)
+
+### Afficher une image en couleur ou en noir et blanc
+
+Chaque image (visuel du site, bannière, photo d'un coach, d'un événement, d'un produit…) propose un **Mode d'affichage** : **Couleur** ou **Noir et blanc**.
+
+1. Cliquez sur le mode voulu : l'aperçu change **immédiatement**.
+2. Enregistrez : l'image s'affiche dans ce mode **partout sur le site**.
+3. Pour revenir en arrière, cliquez simplement sur **Couleur**.
+
+Le fichier d'origine **n'est jamais modifié** : le noir et blanc est un simple réglage d'affichage, réversible à tout moment.
+
+### Les auteurs de la page « Découvrir Mitrun »
+
+La section **02 / Les auteurs** de la page `/decouvrir/` présente l'équipe en cartes portrait (photo, prénom et **NOM**, rôle, courte description), avec une carte vert citron inclinée derrière chacune.
+
+1. Ouvrez **Gestion des médias › Auteurs (Découvrir Mitrun)**, puis **Ajouter**.
+2. Renseignez le **prénom**, le **nom**, le **rôle**, une **description** (220 caractères au plus) et la **photo** (portrait de préférence ; noir et blanc par défaut, modifiable).
+3. Le champ **Ordre** fixe l'ordre des cartes (les plus petits numéros d'abord) ; décochez **Affiché** pour masquer un auteur sans le supprimer.
+
+Sans photo, la carte affiche l'initiale de l'auteur. Tant qu'aucun auteur n'est saisi, la page affiche la liste de noms saisie dans les paramètres du site (Page À propos).
 
 > [!NOTE]
 > Chaque fichier envoyé est contrôlé (vraie nature du fichier et taille maximale). Toute modification est inscrite au **journal d'audit**, avec les anciennes et les nouvelles valeurs.
@@ -541,9 +610,9 @@ La page **Paramètres économiques** modifie, sans code, les règles financière
 | Durée d'un mois de Booster ou de badge | 30 jours |
 | Récompense et plafond du parrainage | 2 % · 50 000 XAF |
 
-## Les 29 sections de gestion
+## Les 32 sections de gestion
 
-Les rubriques **Membres et pros**, **Contenus et modération**, **Activités**, **Boutique**, **Argent** et **Site** contiennent 29 sections (membres, profils, publications, espaces, réservations, produits, commandes, paiements, reçus, journal d'audit…). Chacune propose une **liste** avec recherche et filtres, et les actions **ajouter**, **voir**, **modifier** et **supprimer**.
+Les 9 catégories du menu contiennent 32 sections (membres, profils, publications, stories, espaces, réservations, cotisations d'équipe, produits, commandes, paiements, reçus, médiathèque, auteurs, journal d'audit…). Chacune propose une **liste** avec recherche et filtres, et les actions **ajouter**, **voir**, **modifier** et **supprimer**.
 
 > [!WARNING]
 > Les **paiements**, le **grand livre**, les **reçus** et le **journal d'audit** sont en **lecture seule**. Un élément lié à un paiement ne peut pas être supprimé : la fenêtre de suppression explique pourquoi.
@@ -561,9 +630,11 @@ Les rubriques **Membres et pros**, **Contenus et modération**, **Activités**, 
 | Combien de temps faut-il pour qu'une demande pro soit validée ? | Chaque demande est examinée à la main par l'équipe ; vous êtes prévenu par notification dès la décision. |
 | Comment prouver un paiement ? | Avec votre reçu numéroté : son QR code et son code de vérification permettent à n'importe qui de vérifier son authenticité. |
 | Puis-je annuler une réservation ? | Oui, gratuitement jusqu'à 24 heures avant le créneau, avec remboursement automatique. |
+| Mes amis peuvent-ils payer leur part d'un terrain ? | Oui, avec la **cotisation d'équipe** : chacun paie sa part par le lien d'invitation. Si la somme n'est pas réunie à temps, tout le monde est remboursé. |
 | Puis-je annuler une commande ? | Oui, tant qu'elle n'est pas expédiée ; vous êtes alors remboursé. |
 | Que se passe-t-il si un événement est annulé ? | Tous les inscrits sont prévenus et remboursés automatiquement. |
 | Combien coûte MITRUN à un professionnel ? | Rien pendant le démarrage offert (10 ventes ou 7 visites), puis 5 % de commission sur chaque transaction. Booster et Vérifié sont facultatifs. |
+| L'équipe peut-elle perdre une image en la remplaçant ? | Non. Chaque fichier reste dans l'historique de la médiathèque et l'image d'origine se restaure en un clic. |
 | Le site fonctionne-t-il sur téléphone ? | Oui. Toutes les pages s'adaptent aux smartphones, en thème sombre comme en thème clair. |
 
 ## Résolution des problèmes courants

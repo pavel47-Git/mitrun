@@ -13,7 +13,7 @@
   <div class="cluster">
     {% if public_url %}<a class="btn btn--soft" href="{{ public_url }}" target="_blank" rel="noopener">{% icon "eye" 18 %} Voir sur le site</a>{% endif %}
     {% if section.can_edit %}<a class="btn btn--primary" href="{% url 'backoffice:edit' section.key obj.pk %}">{% icon "edit" 18 %} Modifier</a>{% endif %}
-    {% if section.can_delete %}<a class="btn btn--ghost bo-danger" href="{% url 'backoffice:delete' section.key obj.pk %}" data-modal-url="{% url 'backoffice:delete' section.key obj.pk %}">{% icon "trash" 18 %} Supprimer</a>{% endif %}
+    {% if section.can_delete %}<a class="btn btn--ghost bo-danger" href="{% url 'backoffice:delete' section.key obj.pk %}" data-modal-url="{% url 'backoffice:delete' section.key obj.pk %}">{% icon "trash" 18 %} Supprimer…</a>{% endif %}
     {% if section.readonly %}<span class="badge badge--neutral">{% icon "lock" 14 %} Lecture seule</span>{% endif %}
   </div>
 </header>
@@ -32,6 +32,114 @@
   </section>
 
   <aside class="bo-detail__side">
+    {% if images %}
+      <section class="card card--surface bo-images" aria-labelledby="images-title">
+        <h2 class="card__title" id="images-title">Images</h2>
+        <p class="muted bo-images__intro">Remplacer une image ne supprime jamais l'ancienne : elle reste dans l'historique. Le noir et blanc change seulement l'affichage, partout sur le site.</p>
+        {% for image in images %}
+          <div class="bo-images__item" id="image-{{ image.name }}" data-bo-image>
+            <div class="bo-images__media" data-bo-preview-box>
+              {% if image.url %}
+                <img class="{% if image.mono %}photo-mono{% endif %}" src="{{ image.url }}" alt="{{ image.label }}" loading="lazy" decoding="async" data-bo-preview>
+              {% elif image.default_url %}
+                <img class="{% if image.default_mono %}photo-mono{% endif %}" src="{{ image.default_url }}" alt="Image par défaut du site" loading="lazy" decoding="async" data-bo-preview>
+              {% else %}
+                <span class="bo-image__empty" data-bo-preview-empty>{% icon "image" 22 %}<small>Pas d'image</small></span>
+              {% endif %}
+            </div>
+            <div class="bo-images__body">
+              <p class="bo-images__label">
+                <strong>{{ image.label }}</strong>
+                <span class="badge {% if not image.url %}badge--neutral{% elif image.is_original %}badge--neutral{% else %}badge--verified{% endif %}" data-bo-preview-state>{% if not image.url %}Image par défaut{% elif image.is_original %}D'origine{% else %}Remplacée{% endif %}</span>
+                {% if image.url %}<span class="badge badge--neutral" data-bo-mode-badge>{% if image.mono %}Noir et blanc{% else %}Couleur{% endif %}</span>{% endif %}
+              </p>
+              {% if section.can_edit %}
+                {% if image.url %}
+                  <form method="post" action="{% url 'backoffice:image_mode' section.key obj.pk image.name %}">
+                    {% csrf_token %}
+                    {% if image.mono %}
+                      <input type="hidden" name="mode" value="color">
+                      <button class="btn btn--soft btn--sm" type="submit" data-bo-busy="Un instant…">{% icon "refresh" 14 %} Revenir à la couleur</button>
+                    {% else %}
+                      <input type="hidden" name="mode" value="mono">
+                      <button class="btn btn--soft btn--sm" type="submit" data-bo-busy="Un instant…">{% icon "image" 14 %} Passer en noir et blanc</button>
+                    {% endif %}
+                  </form>
+                {% endif %}
+
+                <form class="bo-images__replace" method="post" action="{% url 'backoffice:image_replace' section.key obj.pk image.name %}" enctype="multipart/form-data">
+                  {% csrf_token %}
+                  {% field image.form.file %}
+                  <div class="cluster">
+                    <button class="btn btn--primary btn--sm" type="submit" data-bo-busy="Envoi en cours…" data-bo-replace-save disabled>{% icon "check" 14 %} Valider le remplacement</button>
+                    <button class="btn btn--ghost btn--sm" type="button" data-bo-replace-cancel hidden>{% icon "close" 14 %} Annuler</button>
+                  </div>
+                </form>
+
+                {% if image.can_undo or not image.is_original or image.can_clear %}
+                  <div class="cluster bo-asset__actions">
+                    {% if image.can_undo %}
+                      <form method="post" action="{% url 'backoffice:image_undo' section.key obj.pk image.name %}">
+                        {% csrf_token %}
+                        <button class="btn btn--soft btn--sm" type="submit" data-bo-confirm="Remettre en ligne l'image affichée juste avant ?" data-bo-busy="Un instant…">{% icon "arrow-left" 14 %} Annuler le dernier changement</button>
+                      </form>
+                    {% endif %}
+                    {% if not image.is_original and image.slot %}
+                      {% if image.original_name or not image.required %}
+                        <form method="post" action="{% url 'backoffice:image_original' section.key obj.pk image.name %}">
+                          {% csrf_token %}
+                          <button class="btn btn--soft btn--sm" type="submit" data-bo-confirm="Remettre l'image d'origine de cet élément ?" data-bo-busy="Un instant…">{% icon "refresh" 14 %} Restaurer l'original</button>
+                        </form>
+                      {% endif %}
+                    {% endif %}
+                    {% if image.can_clear %}
+                      <form method="post" action="{% url 'backoffice:image_clear' section.key obj.pk image.name %}">
+                        {% csrf_token %}
+                        <button class="btn btn--ghost btn--sm bo-danger" type="submit" data-bo-confirm="Retirer cette image ? Le site affichera l'image par défaut ; le fichier reste dans l'historique." data-bo-busy="Un instant…">{% icon "trash" 14 %} Supprimer l'image</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                {% endif %}
+
+                {% if image.slot %}
+                  <details class="bo-history">
+                    <summary class="bo-history__summary">{% icon "list" 16 %}<span>Historique</span><span class="bo-count bo-count--soft">{{ image.versions|length|add:1 }}</span><span class="bo-nav__chevron">{% icon "chevron-down" 16 %}</span></summary>
+                    <ol class="bo-history__list" role="list">
+                      {% for item in image.versions %}
+                        <li class="bo-history__item{% if item.current %} is-current{% endif %}">
+                          <span class="bo-history__thumb"><img src="{{ item.version.url }}" alt="" loading="lazy" decoding="async"></span>
+                          <span class="bo-history__text"><strong>Envoyée le {{ item.version.created_at|date:"d/m/Y à H:i" }}</strong><small>{% if item.version.created_by %}par @{{ item.version.created_by.username }}{% else %}par l'équipe{% endif %}</small></span>
+                          {% if item.current %}
+                            <span class="badge badge--verified">En ligne</span>
+                          {% else %}
+                            <span class="bo-history__buttons">
+                              <form method="post" action="{% url 'backoffice:image_restore' section.key obj.pk image.name item.version.pk %}">
+                                {% csrf_token %}
+                                <button class="btn btn--soft btn--sm" type="submit" data-bo-confirm="Remettre cette version en ligne ?" data-bo-busy="Un instant…">Remettre en ligne</button>
+                              </form>
+                              <form method="post" action="{% url 'backoffice:image_version_delete' section.key obj.pk image.name item.version.pk %}">
+                                {% csrf_token %}
+                                <button class="btn btn--ghost btn--sm bo-danger" type="submit" data-bo-confirm="Supprimer définitivement ce fichier de l'historique ? Cette action est irréversible." data-bo-busy="Suppression…" aria-label="Supprimer cette version">{% icon "trash" 14 %}</button>
+                              </form>
+                            </span>
+                          {% endif %}
+                        </li>
+                      {% endfor %}
+                      <li class="bo-history__item{% if image.is_original %} is-current{% endif %}">
+                        <span class="bo-history__thumb">{% if image.original_url %}<img src="{{ image.original_url }}" alt="" loading="lazy" decoding="async">{% elif image.default_url %}<img class="{% if image.default_mono %}photo-mono{% endif %}" src="{{ image.default_url }}" alt="" loading="lazy" decoding="async">{% else %}{% icon "image" 20 %}{% endif %}</span>
+                        <span class="bo-history__text"><strong>Image d'origine</strong><small>{% if image.original_url %}Avant la première modification{% else %}Image par défaut du site{% endif %}</small></span>
+                        {% if image.is_original %}<span class="badge badge--verified">En ligne</span>{% endif %}
+                      </li>
+                    </ol>
+                  </details>
+                {% endif %}
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+
     {% if actions %}
       <section class="card card--surface bo-actions" aria-labelledby="actions-title">
         <h2 class="card__title" id="actions-title">Décisions</h2>

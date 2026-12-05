@@ -1,0 +1,21 @@
+{% load mitrun_tags %}
+{# Icônes du membre (notifications, messages, panier), regroupées dans le bouton flottant « + » de l'en-tête. #}
+{% optional_url "messaging:inbox" as messages_url %}
+{% optional_url "marketplace:cart" as cart_url %}
+
+<a class="icon-btn" href="{% url 'notifications:list' %}" aria-label="Notifications" data-notif-link data-notif-count-url="{% url 'notifications:count' %}">
+  {% icon "bell" %}
+  <span class="icon-btn__badge" data-notif-badge{% if not unread_notifications %} hidden{% endif %}>{% if unread_notifications > 99 %}99+{% else %}{{ unread_notifications }}{% endif %}</span>
+</a>
+{% if messages_url %}
+  <a class="icon-btn hide-mobile" href="{{ messages_url }}" aria-label="Messages{% if unread_conversations %}, {{ unread_conversations }} discussion{{ unread_conversations|pluralize }} non lue{{ unread_conversations|pluralize }}{% endif %}" data-messages-link>
+    {% icon "message" %}
+    <span class="icon-btn__badge" data-messages-badge{% if not unread_conversations %} hidden{% endif %}>{{ unread_conversations }}</span>
+  </a>
+{% endif %}
+{% if cart_url %}
+  <a class="icon-btn" href="{{ cart_url }}" aria-label="Panier, {{ cart_count }} article{{ cart_count|pluralize }}" data-cart-open>
+    {% icon "cart" %}
+    <span class="icon-btn__badge" data-cart-badge{% if not cart_count %} hidden{% endif %}>{% if cart_count > 99 %}99+{% else %}{{ cart_count }}{% endif %}</span>
+  </a>
+{% endif %}

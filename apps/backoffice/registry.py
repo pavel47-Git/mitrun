@@ -193,13 +193,17 @@ class Group:
     icon: str
 
 
+# Rubriques du menu, dans l'ordre (le tableau de bord général est au-dessus).
 GROUPS = (
-    Group("membres", "Membres et pros", "users"),
-    Group("contenus", "Contenus et modération", "message"),
-    Group("activites", "Activités", "calendar"),
-    Group("boutique", "Boutique", "cart"),
-    Group("argent", "Argent", "shield"),
-    Group("site", "Site", "settings"),
+    Group("medias", "Gestion des médias", "image"),
+    Group("membres", "Utilisateurs et comptes", "users"),
+    Group("contenus", "Communauté", "message"),
+    Group("evenements", "Événements", "trophy"),
+    Group("coachs", "Coachs et réservations", "stopwatch"),
+    Group("espaces", "Espaces sportifs", "map-pin"),
+    Group("boutique", "Boutique et commandes", "cart"),
+    Group("argent", "Finances", "shield"),
+    Group("rapports", "Statistiques et rapports", "chart"),
 )
 
 _SECTIONS: dict[str, Section] = {}

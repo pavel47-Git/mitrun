@@ -3,9 +3,9 @@
 <article class="event-card is-link{% if event.status != 'published' %} is-closed{% endif %}">
   <div class="event-card__media on-media">
     {% if event.cover %}
-      <img src="{{ event.cover.url }}" alt="" loading="lazy" decoding="async">
+      <img class="{{ event.cover|mono }}" src="{{ event.cover.url }}" alt="" loading="lazy" decoding="async">
     {% else %}
-      <img class="photo-mono" src="{% static 'img/photos/evenement.jpg' %}" alt="" loading="lazy" decoding="async">
+      <img class="{% site_asset_mono 'default_event' %}" src="{% site_asset 'default_event' %}" alt="" loading="lazy" decoding="async">
     {% endif %}
     <span class="event-date" aria-hidden="true">
       <strong>{{ event.starts_at|date:"d" }}</strong>

@@ -1,7 +1,7 @@
 {% load static mitrun_tags %}
 <div class="modal__panel apply" data-modal-size="xl">
   <aside class="apply__intro on-media">
-    <img class="apply__intro-img photo-mono" src="{% static 'img/photos/coach.jpg' %}" alt="" decoding="async">
+    <img class="apply__intro-img {% site_asset_mono 'pro_apply' %}" src="{% site_asset 'pro_apply' %}" alt="" decoding="async">
     <div class="apply__intro-top">
       {% include "partials/_logo_mark.html" %}
       <span class="eyebrow">Espace pro</span>

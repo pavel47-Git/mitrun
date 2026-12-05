@@ -13,7 +13,7 @@
     <div class="featured__grid featured__grid--{{ featured|length }}">
       {% for item in featured %}
         <article class="photo-card featured__card is-link{% if forloop.first %} featured__card--lead{% endif %} on-media" data-reveal data-reveal-delay="{{ forloop.counter0 }}">
-          <img class="photo-card__img" src="{{ item.image.url }}" alt="" loading="lazy" decoding="async">
+          <img class="photo-card__img {{ item.image|mono }}" src="{{ item.image.url }}" alt="" loading="lazy" decoding="async">
           <div class="card__top">
             {% if item.label %}<span class="glass-chip">{{ item.label }}</span>{% else %}<span></span>{% endif %}
             <span class="corner" aria-hidden="true">{% icon "arrow-up-right" 18 %}</span>
@@ -121,9 +121,9 @@
               <div class="event-stack__media">
                 <div class="event-stack__zoom" data-stack-zoom>
                   {% if event.cover %}
-                    <img src="{{ event.cover.url }}" alt="Photo de l'événement {{ event.title }}" loading="lazy" decoding="async">
+                    <img class="{{ event.cover|mono }}" src="{{ event.cover.url }}" alt="Photo de l'événement {{ event.title }}" loading="lazy" decoding="async">
                   {% else %}
-                    <img class="photo-mono" src="{{ default_event_photo }}" alt="" loading="lazy" decoding="async">
+                    <img class="{% site_asset_mono 'default_event' %}" src="{{ default_event_photo }}" alt="" loading="lazy" decoding="async">
                   {% endif %}
                 </div>
                 <span class="event-date event-stack__date" aria-hidden="true">
@@ -200,7 +200,7 @@
 <section class="container section" aria-labelledby="booster-title">
   <div class="booster-card on-media" data-reveal>
     {% if booster_video %}
-      <video class="booster-card__video" src="{{ booster_video }}" poster="{{ booster_poster }}" autoplay muted loop playsinline preload="metadata" aria-hidden="true" data-booster-video></video>
+      <video class="booster-card__video {% site_asset_mono 'booster_video' %}" src="{{ booster_video }}" poster="{{ booster_poster }}" autoplay muted loop playsinline preload="metadata" aria-hidden="true" data-booster-video></video>
     {% else %}
       <div class="booster-motion" aria-hidden="true">
         <svg class="booster-motion__svg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice">

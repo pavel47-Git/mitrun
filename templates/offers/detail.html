@@ -16,11 +16,11 @@
     <section class="offer__main">
       <div class="offer__media on-media">
         {% if offer.photo %}
-          <img src="{{ offer.photo.url }}" alt="Photo de l'offre {{ offer.title }}" decoding="async">
+          <img class="{{ offer.photo|mono }}" src="{{ offer.photo.url }}" alt="Photo de l'offre {{ offer.title }}" decoding="async">
         {% elif offer.activity == "coach" %}
-          <img class="photo-mono" src="{% static 'img/photos/pompes.jpg' %}" alt="" decoding="async">
+          <img class="{% site_asset_mono 'default_offer' %}" src="{% site_asset 'default_offer' %}" alt="" decoding="async">
         {% else %}
-          <img class="photo-mono" src="{% static 'img/photos/espace.jpg' %}" alt="" decoding="async">
+          <img class="{% site_asset_mono 'default_facility' %}" src="{% site_asset 'default_facility' %}" alt="" decoding="async">
         {% endif %}
         <div class="offer__media-body">
           <span class="glass-chip">{{ offer.get_kind_display }}</span>

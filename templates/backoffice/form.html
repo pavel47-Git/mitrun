@@ -1,5 +1,5 @@
 {% extends "backoffice/base.html" %}
-{% load mitrun_tags %}
+{% load mitrun_tags backoffice_tags %}
 
 {% block bo_title %}{% if obj %}Modifier · {{ obj|truncatechars:40 }}{% else %}Ajouter · {{ section.label }}{% endif %}{% endblock %}
 
@@ -20,16 +20,28 @@
       {% if field.is_hidden %}{{ field }}{% else %}
         {% if field.name == "disciplines" and form.disciplines_order_name %}
           <div class="bo-form__wide">{% include "professional_profiles/_discipline_picker.html" %}</div>
+        {% elif form|is_display_field:field.name %}
+          {# Rendu avec son image, juste au-dessus. #}
         {% elif field.field.widget.input_type == "file" %}
-          <div class="bo-form__file">
-            {% if field.value and field.value.url %}
-              <a class="bo-form__current" href="{{ field.value.url }}" target="_blank" rel="noopener">
-                <img src="{{ field.value.url }}" alt="Fichier actuel" loading="lazy">
-                <small>Fichier actuel</small>
-              </a>
-            {% endif %}
-            {% field field %}
-          </div>
+          {% with display=form|display_for:field.name %}
+            <div class="bo-image{% if display %} bo-form__wide{% endif %}" data-bo-image>
+              <div class="bo-image__preview" data-bo-preview-box>
+                {% if field.value and field.value.url %}
+                  <img class="{% if display.value == 'mono' %}photo-mono{% endif %}" src="{{ field.value.url }}" alt="Image actuelle : {{ field.label|lower }}" loading="lazy" data-bo-preview>
+                  <span class="bo-image__empty" data-bo-preview-empty hidden>{% icon "image" 28 %}<small>Aucune image</small></span>
+                {% else %}
+                  <img class="{% if display.value == 'mono' %}photo-mono{% endif %}" src="" alt="Aperçu de la nouvelle image" data-bo-preview hidden>
+                  <span class="bo-image__empty" data-bo-preview-empty>{% icon "image" 28 %}<small>Aucune image pour l'instant</small></span>
+                {% endif %}
+                <span class="badge badge--neutral bo-image__state" data-bo-preview-state>{% if field.value and field.value.url %}Image actuelle{% else %}Pas d'image{% endif %}</span>
+                {% if field.value and field.value.url %}<a class="icon-btn icon-btn--sm icon-btn--soft bo-image__open" href="{{ field.value.url }}" target="_blank" rel="noopener" aria-label="Ouvrir l'image actuelle en grand">{% icon "arrow-up-right" 16 %}</a>{% endif %}
+              </div>
+              <div class="bo-image__controls">
+                {% field field %}
+                {% if display %}{% include "backoffice/_display_mode.html" with display=display %}{% endif %}
+              </div>
+            </div>
+          {% endwith %}
         {% else %}
           {% field field %}
         {% endif %}
@@ -37,7 +49,7 @@
     {% endfor %}
   </div>
   <div class="cluster bo-form__actions">
-    <button class="btn btn--primary btn--lg btn--arrow" type="submit">{% if obj %}Enregistrer{% else %}Ajouter{% endif %} <span class="btn__arrow">{% icon "check" 18 %}</span></button>
+    <button class="btn btn--primary btn--lg btn--arrow" type="submit" data-bo-busy="{% if obj %}Enregistrement…{% else %}Ajout…{% endif %}">{% if obj %}Enregistrer{% else %}Ajouter{% endif %} <span class="btn__arrow">{% icon "check" 18 %}</span></button>
     <a class="btn btn--soft btn--lg" href="{% if obj %}{% url 'backoffice:detail' section.key obj.pk %}{% else %}{% url 'backoffice:list' section.key %}{% endif %}">Annuler</a>
   </div>
   <p class="bo-note">{% icon "info" 16 %} L'enregistrement est inscrit au journal d'audit, avec les valeurs modifiées.</p>

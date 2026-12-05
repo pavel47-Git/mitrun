@@ -1,14 +1,14 @@
 {% extends "backoffice/base.html" %}
 {% load mitrun_tags %}
 
-{% block bo_title %}Visuels du site{% endblock %}
+{% block bo_title %}Gestion des médias{% endblock %}
 
 {% block bo_content %}
 <header class="bo-head">
   <div>
-    <span class="eyebrow">Visuels du site</span>
-    <h1 class="bo-head__title">Logo, photos et vidéos<span class="hero__dot">.</span></h1>
-    <p class="muted">Remplace un visuel sans toucher au code. Tant que rien n'est envoyé, le site utilise l'image fournie avec MITRUN. Chaque fichier est contrôlé (vraie signature, taille maximale).</p>
+    <span class="eyebrow">Gestion des médias</span>
+    <h1 class="bo-head__title">Toutes les images du site<span class="hero__dot">.</span></h1>
+    <p class="muted">Classées par page puis par section. Remplace une image sans toucher au code : rien n'est jamais perdu, chaque fichier envoyé reste dans l'historique et l'image d'origine se restaure en un clic. Chaque fichier est contrôlé (vraie signature, taille maximale) puis optimisé pour un chargement rapide.</p>
   </div>
   <div class="cluster">
     <a class="btn btn--soft" href="{% url 'backoffice:list' 'bannieres' %}">{% icon "image" 18 %} Bannières des pages</a>
@@ -16,39 +16,88 @@
   </div>
 </header>
 
-<div class="bo-assets">
-  {% for card in cards %}
-    <article class="card card--surface bo-asset{% if focus == card.key %} is-focus{% endif %}" id="visuel-{{ card.key }}" aria-labelledby="asset-{{ card.key }}">
-      <div class="bo-asset__media{% if card.key == 'logo' %} bo-asset__media--logo{% endif %}">
-        {% if card.is_video %}
-          {% if card.url %}
-            <video src="{{ card.url }}" muted loop playsinline controls preload="metadata"></video>
-          {% else %}
-            <span class="bo-asset__placeholder">{% icon "video" 32 %}<small>Fond animé de MITRUN (sans vidéo)</small></span>
-          {% endif %}
-        {% elif card.url %}
-          <img src="{{ card.url }}" alt="{{ card.asset.alt|default:card.label }}" loading="lazy">
-        {% endif %}
-        <span class="badge {% if card.custom %}badge--verified{% else %}badge--neutral{% endif %} bo-asset__state">{% if card.custom %}Personnalisé{% else %}D'origine{% endif %}</span>
-      </div>
-      <div class="bo-asset__body">
-        <h2 class="card__title" id="asset-{{ card.key }}">{{ card.label }}</h2>
-        <p class="muted">{{ card.help }}</p>
-        {% if card.custom %}<p class="bo-asset__date">Modifié le {{ card.asset.updated_at|date:"d/m/Y à H:i" }}</p>{% endif %}
-        <form class="bo-asset__form" method="post" action="{% url 'backoffice:visual_upload' card.key %}" enctype="multipart/form-data">
-          {% csrf_token %}
-          {% field card.form.file %}
-          {% if not card.is_video %}{% field card.form.alt %}{% endif %}
-          <button class="btn btn--primary btn--sm" type="submit">{% icon "plus" 16 %} Envoyer</button>
-        </form>
-        {% if card.custom %}
-          <form method="post" action="{% url 'backoffice:visual_reset' card.key %}">
-            {% csrf_token %}
-            <button class="btn btn--ghost btn--sm bo-danger" type="submit">{% icon "refresh" 16 %} Revenir à l'original</button>
-          </form>
-        {% endif %}
-      </div>
-    </article>
+<ul class="bo-legend" role="list" aria-label="Comment ça marche">
+  <li>{% icon "eye" 16 %} <span><strong>Aperçu immédiat</strong> : choisis un fichier ou un mode, l'image change avant l'enregistrement.</span></li>
+  <li>{% icon "refresh" 16 %} <span><strong>Annuler</strong> remet ce qui était en ligne juste avant.</span></li>
+  <li>{% icon "lock" 16 %} <span><strong>Jamais d'image cassée</strong> : supprimer une image personnalisée fait revenir l'image d'origine.</span></li>
+</ul>
+
+<nav class="bo-media-nav" aria-label="Pages du site">
+  {% for page in pages %}
+    <a class="chip" href="#page-{{ page.key }}">{{ page.label }} <span class="bo-count bo-count--soft">{{ page.count }}</span></a>
   {% endfor %}
-</div>
+</nav>
+
+{% for page in pages %}
+  <section class="bo-media-page" id="page-{{ page.key }}" aria-labelledby="page-{{ page.key }}-title">
+    <header class="bo-media-page__head">
+      <h2 class="bo-media-page__title" id="page-{{ page.key }}-title">{{ page.label }}</h2>
+      <span class="muted">{{ page.count }} emplacement{{ page.count|pluralize }}{% if page.custom %} · {{ page.custom }} personnalisé{{ page.custom|pluralize }}{% endif %}</span>
+      {% if page.public_url %}<a class="dash-link" href="{{ page.public_url }}" target="_blank" rel="noopener">Voir la page {% icon "arrow-up-right" 14 %}</a>{% endif %}
+    </header>
+
+    {% for section in page.sections %}
+      <h3 class="bo-media-section">{{ section.label }}</h3>
+      <div class="bo-assets">
+        {% for card in section.cards %}{% include "backoffice/_asset_card.html" %}{% endfor %}
+      </div>
+    {% endfor %}
+
+    {% if page.banners %}
+      <h3 class="bo-media-section">Bannière{{ page.banners|length|pluralize }} de la page</h3>
+      <ul class="bo-media-tiles" role="list">
+        {% for item in page.banners %}
+          <li class="bo-media-tile">
+            <a class="bo-media-tile__media" href="{{ item.manage }}">
+              {% if item.url %}<img class="{% if item.mono %}photo-mono{% endif %}" src="{{ item.url }}" alt="" loading="lazy" decoding="async">{% else %}<span class="bo-cms__empty">{% icon "image" 22 %}</span>{% endif %}
+            </a>
+            <div class="bo-media-tile__body">
+              <strong>Bannière · {{ item.label }}</strong>
+              <span class="badge {% if item.active %}badge--verified{% elif item.banner %}badge--booked{% else %}badge--neutral{% endif %}">{% if item.active %}En ligne{% elif item.banner %}Masquée{% else %}Aucune : pas de bandeau{% endif %}</span>
+              <a class="btn btn--soft btn--sm" href="{{ item.manage }}">{% if item.banner %}{% icon "image" 14 %} Gérer l'image{% else %}{% icon "plus" 14 %} Créer la bannière{% endif %}</a>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if page.key == "accueil" %}
+      <h3 class="bo-media-section">Sections mises en vedette · À la une</h3>
+      {% if page.featured %}
+        <ul class="bo-media-tiles" role="list">
+          {% for item in page.featured %}
+            <li class="bo-media-tile">
+              <a class="bo-media-tile__media" href="{{ item.manage }}">{% if item.url %}<img class="{% if item.mono %}photo-mono{% endif %}" src="{{ item.url }}" alt="" loading="lazy" decoding="async">{% endif %}</a>
+              <div class="bo-media-tile__body">
+                <strong>{{ item.item.title|truncatechars:40 }}</strong>
+                <span class="badge {% if item.item.is_active %}badge--verified{% else %}badge--neutral{% endif %}">{% if item.item.is_active %}Affiché{% else %}Masqué{% endif %}</span>
+                <a class="btn btn--soft btn--sm" href="{{ item.manage }}">{% icon "image" 14 %} Gérer l'image</a>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="bo-note">{% icon "info" 16 %} Aucun élément à la une. <a href="{% url 'backoffice:create' 'a-la-une' %}">Ajouter un élément</a></p>
+      {% endif %}
+    {% endif %}
+
+    {% for group in page.contents %}
+      <h3 class="bo-media-section">{{ group.label }}</h3>
+      <div class="bo-media-content card card--surface">
+        <p class="bo-media-content__summary">
+          <strong>{{ group.with_image }} sur {{ group.total }}</strong> ont leur propre image.
+          {% if group.default_url %}Les autres affichent l'image par défaut{% if group.default_key %} (<a href="#visuel-{{ group.default_key }}">modifiable ici</a>){% endif %}.{% endif %}
+          Pour remplacer, annuler ou restaurer une image, ouvre l'élément puis l'encart « Images ».
+        </p>
+        <ul class="bo-media-thumbs" role="list">
+          {% if group.default_url %}<li><span class="bo-media-thumbs__img is-default"><img class="{% if group.default_key %}{% site_asset_mono group.default_key %}{% endif %}" src="{{ group.default_url }}" alt="" loading="lazy" decoding="async"></span><small>Par défaut</small></li>{% endif %}
+          {% for sample in group.samples %}
+            <li><a class="bo-media-thumbs__img" href="{{ sample.link }}" title="{{ sample.title }}"><img class="{% if sample.mono %}photo-mono{% endif %}" src="{{ sample.url }}" alt="{{ sample.title }}" loading="lazy" decoding="async"></a><small>{{ sample.title|truncatechars:18 }}</small></li>
+          {% endfor %}
+        </ul>
+        <a class="dash-link" href="{{ group.url }}">Voir tous les éléments {% icon "arrow-up-right" 14 %}</a>
+      </div>
+    {% endfor %}
+  </section>
+{% endfor %}
 {% endblock %}

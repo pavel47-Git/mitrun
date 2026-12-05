@@ -24,7 +24,7 @@
         {% if offer and offer.photo %}
           <img id="offer-photo-preview" src="{{ offer.photo.url }}" alt="Aperçu de la photo">
         {% else %}
-          <img id="offer-photo-preview" class="photo-mono" src="{% static 'img/photos/pompes.jpg' %}" alt="Image par défaut">
+          <img id="offer-photo-preview" class="{% site_asset_mono 'default_offer' %}" src="{% site_asset 'default_offer' %}" alt="Image par défaut">
         {% endif %}
         <label class="btn btn--soft btn--sm media-editor__change" for="{{ form.photo.id_for_label }}">{% icon "plus" 16 %} Choisir une photo</label>
       </div>

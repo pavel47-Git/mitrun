@@ -8,7 +8,7 @@
         <ul class="cart-drawer-lines" role="list">
           {% for line in group.lines %}
             <li class="cart-drawer-line{% if line.unavailable %} is-unavailable{% endif %}">
-              <a class="cart-drawer-line__thumb" href="{{ line.product.get_absolute_url }}"><img src="{{ line.product.photo.url }}" alt="" width="64" height="64" loading="lazy"></a>
+              <a class="cart-drawer-line__thumb" href="{{ line.product.get_absolute_url }}"><img class="{{ line.product.photo|mono }}" src="{{ line.product.photo.url }}" alt="" width="64" height="64" loading="lazy"></a>
               <div class="cart-drawer-line__main">
                 <a class="cart-drawer-line__name" href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a>
                 {% if line.unavailable %}

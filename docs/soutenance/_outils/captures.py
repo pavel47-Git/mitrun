@@ -65,10 +65,20 @@ def lookup() -> dict:
     payer_field = next(f.name for f in Payment._meta.fields if f.name in ("payer", "user", "member", "client"))
     pending = Payment.objects.filter(**{f"{payer_field}__username": "awa_ngono"}, status=Payment.Status.PENDING).first()
     receipt = Receipt.objects.order_by("number").first()
+    # Comptes réels (hors démonstration) : pseudo et nom affiché, masqués sur toutes les captures.
+    from django.contrib.auth import get_user_model
+
+    private = set()
+    for user in get_user_model().objects.exclude(email__iendswith="@demo.mitrun.cm").select_related("profile"):
+        private.add(user.username)
+        name = getattr(getattr(user, "profile", None), "display_name", "")
+        if name and len(name) >= 4:
+            private.add(name)
     return {
         "pending": pending.reference if pending else "",
         "receipt": receipt.number if receipt else "",
         "receipt_owner": getattr(receipt, "owner", None) and receipt.owner.username,
+        "private": sorted(private),
     }
 
 
@@ -149,14 +159,21 @@ MOBILE = (390, 844)
 OPEN_DROPDOWN = "document.querySelector('[data-dropdown-toggle]').click()"
 OPEN_LOGIN = "document.querySelector('a.btn--ghost[data-modal-url*=\"connexion\"]').click()"
 OPEN_REGISTER = "document.querySelector('a[data-modal-url*=\"inscription\"]').click()"
-# Le compte personnel de l'auteur (pavel47) n'apparaît pas dans les captures de démonstration.
-HIDE_PERSONAL = (
-    "for (const e of [...document.querySelectorAll('body *')]) {"
-    " if (!e.isConnected) continue;"
-    " const inAttr = [...e.attributes].some(a => a.value.includes('pavel47'));"
-    " const inText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.includes('pavel47'));"
-    " if (inAttr || inText) (e.closest('li, article') || e).remove(); } true"
-)
+# Seuls les comptes de démonstration apparaissent : les comptes réels (dont pavel47) sont retirés de la page.
+HIDE_PERSONAL = "true"
+
+
+def hide_private(names: list[str]) -> str:
+    needles = json.dumps(sorted(set(names) | {"pavel47"}))
+    return (
+        f"const needles = {needles};"
+        "const hit = s => needles.some(n => s.includes(n));"
+        "for (const e of [...document.querySelectorAll('body *')]) {"
+        " if (!e.isConnected) continue;"
+        " const inAttr = [...e.attributes].some(a => hit(a.value));"
+        " const inText = [...e.childNodes].some(n => n.nodeType === 3 && hit(n.textContent));"
+        " if (inAttr || inText) (e.closest('li, article, tr') || e).remove(); } true"
+    )
 
 
 def click_text(selector: str, text: str) -> str:
@@ -191,7 +208,7 @@ def shots(refs: dict) -> list[dict]:
         dict(id="20", name="espace-pro", user="coach_paul", path="/espace-pro/", wait=0, action="true", settle=4),
         dict(id="21", name="revenus", user="coach_paul", path="/espace-pro/revenus/"),
         dict(id="22", name="offres-pro", user="coach_paul", path="/espace-pro/offres/"),
-        dict(id="23", name="reservations-recues", user="five_arena", path="/espace-pro/reservations/?vue=a-venir"),
+        dict(id="23", name="reservations-recues", user="five_arena", path="/espace-pro/reservations/?vue=historique"),
         dict(id="24", name="produits-vendeur", user="kmer_sport", path="/espace-pro/produits/"),
         dict(id="25", name="evenements-organisateur", user="douala_running", path="/espace-pro/evenements/"),
         dict(id="26", name="booster-verifie", user="coach_paul", path="/espace-pro/booster-verifie/"),
@@ -213,6 +230,7 @@ def main(only: list[str]) -> None:
     OUT.mkdir(exist_ok=True)
     refs = lookup()
     plan = [s for s in shots(refs) if s and (not only or s["id"] in only)]
+    hide = hide_private(refs["private"])
     sessions: dict[str, str] = {}
     profile = tempfile.mkdtemp(prefix="mitrun-captures-")
     chrome = subprocess.Popen(
@@ -258,8 +276,10 @@ def main(only: list[str]) -> None:
             if shot.get("action"):
                 tools.js(shot["action"])
                 time.sleep(shot.get("wait", 1))
-            # Toujours : le compte personnel de l'auteur n'apparaît dans aucune capture.
-            tools.js(shot.get("after", HIDE_PERSONAL))
+            if shot.get("after"):
+                tools.js(shot["after"])
+            # Toujours : aucun compte réel n'apparaît, seulement les comptes de démonstration.
+            tools.js(hide)
             time.sleep(0.3)
             data = tools.call("Page.captureScreenshot", format="jpeg", quality=84)["data"]
             target = OUT / f"{shot['id']}-{shot['name']}.jpg"

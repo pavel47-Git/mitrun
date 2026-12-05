@@ -54,7 +54,7 @@
         <ul class="recap-lines recap-lines--light" role="list">
           {% for item in order.items.all %}
             <li>
-              {% if item.product %}<img src="{{ item.product.photo.url }}" alt="" width="56" height="56" loading="lazy">{% else %}<span class="recap-lines__ph">{% icon "store" 18 %}</span>{% endif %}
+              {% if item.product %}<img class="{{ item.product.photo|mono }}" src="{{ item.product.photo.url }}" alt="" width="56" height="56" loading="lazy">{% else %}<span class="recap-lines__ph">{% icon "store" 18 %}</span>{% endif %}
               <span class="recap-lines__name">
                 {% if item.product %}<a href="{{ item.product.get_absolute_url }}">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}
                 <small>{{ item.quantity }} × {{ item.unit_price|xaf }}</small>

@@ -119,6 +119,7 @@ class InsightsTests(TestCase):
     def test_control_center_renders_all_areas(self):
         self.client.force_login(self.staff)
         response = self.client.get(reverse("backoffice:dashboard"))
-        for title in ("Finances", "Volume Mobile Money", "Utilisateurs", "Coachs", "Terrains", "Boutique",
-                      "Communautés &amp; événements", "Qualité", "Contenus du site"):
+        for title in ("Tableau de bord général", "Finances", "Volume Mobile Money", "Utilisateurs", "Communauté",
+                      "Événements", "Coachs", "Espaces sportifs", "Boutique", "Types de comptes", "Qualité",
+                      "Gestion des médias", "À traiter"):
             self.assertContains(response, title)

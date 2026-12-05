@@ -9,11 +9,11 @@
 {% block content %}
 {% with profile=member.profile %}
 <div class="container profile">
-  <section class="profile-cover on-media" aria-hidden="true">
+  <section class="profile-cover on-media banner-shade" data-banner-shade aria-hidden="true">
     {% if profile.banner %}
-      <img class="profile-cover__img" src="{{ profile.banner.url }}" alt="" decoding="async">
+      <img class="profile-cover__img {{ profile.banner|mono }}" src="{{ profile.banner.url }}" alt="" decoding="async">
     {% else %}
-      <img class="profile-cover__img photo-mono" src="{% static 'img/photos/piste.jpg' %}" alt="" decoding="async">
+      <img class="profile-cover__img {% site_asset_mono 'default_profile_cover' %}" src="{% site_asset 'default_profile_cover' %}" alt="" decoding="async">
     {% endif %}
   </section>
 

@@ -1,0 +1,123 @@
+{% load mitrun_tags %}
+{# Carte d'un visuel du site dans la médiathèque. Paramètres : card, focus. #}
+<article class="card card--surface bo-asset{% if focus == card.key %} is-focus{% endif %}" id="visuel-{{ card.key }}" aria-labelledby="asset-{{ card.key }}" data-bo-image>
+  <div class="bo-asset__media{% if card.key == 'logo' %} bo-asset__media--logo{% endif %}" data-bo-preview-box>
+    {% if card.is_video %}
+      {% if card.url %}
+        <video class="{% if card.mono %}photo-mono{% endif %}" src="{{ card.url }}" muted loop playsinline controls preload="metadata" data-bo-preview></video>
+      {% else %}
+        <span class="bo-asset__placeholder">{% icon "video" 32 %}<small>Fond animé de MITRUN (sans vidéo)</small></span>
+      {% endif %}
+    {% elif card.url %}
+      <img class="{% if card.mono %}photo-mono{% endif %}" src="{{ card.url }}" alt="{{ card.asset.alt|default:card.label }}" loading="lazy" decoding="async" data-bo-preview>
+    {% endif %}
+    <span class="bo-asset__badges">
+      <span class="badge {% if card.custom %}badge--verified{% else %}badge--neutral{% endif %}" data-bo-preview-state>{% if card.custom %}Personnalisé{% else %}D'origine{% endif %}</span>
+      {% if card.has_mode %}<span class="badge badge--neutral" data-bo-mode-badge>{% if card.mono %}Noir et blanc{% else %}Couleur{% endif %}</span>{% endif %}
+    </span>
+  </div>
+
+  <div class="bo-asset__body">
+    <h2 class="card__title" id="asset-{{ card.key }}">{{ card.label }}</h2>
+    <p class="muted">{{ card.help }}</p>
+    {% if card.asset %}<p class="bo-asset__date">{% icon "calendar" 14 %} Modifié le {{ card.asset.updated_at|date:"d/m/Y à H:i" }}</p>{% endif %}
+
+    {% if card.has_mode %}
+      <form class="bo-asset__mode" method="post" action="{% url 'backoffice:visual_mode' card.key %}" data-bo-mode-form>
+        {% csrf_token %}
+        <fieldset class="bo-mode" data-bo-mode>
+          <legend class="field__label">Mode d'affichage</legend>
+          <div class="bo-mode__options">
+            <label class="bo-mode__option" for="mode-{{ card.key }}-color">
+              <input type="radio" id="mode-{{ card.key }}-color" name="mode" value="color"{% if not card.mono %} checked{% endif %}>
+              <span class="bo-mode__swatch bo-mode__swatch--color" aria-hidden="true"></span><span>Couleur</span>
+            </label>
+            <label class="bo-mode__option" for="mode-{{ card.key }}-mono">
+              <input type="radio" id="mode-{{ card.key }}-mono" name="mode" value="mono"{% if card.mono %} checked{% endif %}>
+              <span class="bo-mode__swatch bo-mode__swatch--mono" aria-hidden="true"></span><span>Noir et blanc</span>
+            </label>
+          </div>
+          <p class="field__help">{% icon "info" 14 %} Le fichier reste intact. Prévu par MITRUN : {% if card.default_mode == "mono" %}noir et blanc{% else %}couleur{% endif %}.</p>
+        </fieldset>
+        <button class="btn btn--soft btn--sm" type="submit" data-bo-mode-save data-bo-busy="Enregistrement…" disabled>{% icon "check" 14 %} Enregistrer le mode</button>
+      </form>
+      {% if card.mono %}
+        <form method="post" action="{% url 'backoffice:visual_mode' card.key %}">
+          {% csrf_token %}
+          <input type="hidden" name="mode" value="color">
+          <button class="btn btn--ghost btn--sm" type="submit" data-bo-busy="Un instant…">{% icon "refresh" 14 %} Revenir à la couleur</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <p class="bo-note">{% icon "info" 16 %} Cette image s'affiche dans la carte Booster : elle suit le mode de la vidéo Booster.</p>
+    {% endif %}
+
+    <form class="bo-asset__form" method="post" action="{% url 'backoffice:visual_upload' card.key %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <p class="bo-asset__step">{% icon "plus" 14 %} Remplacer</p>
+      {% field card.form.file %}
+      {% if not card.is_video %}{% field card.form.alt %}{% endif %}
+      <div class="cluster">
+        <button class="btn btn--primary btn--sm" type="submit" data-bo-busy="Envoi en cours…">{% icon "check" 16 %} Envoyer et mettre en ligne</button>
+        <button class="btn btn--ghost btn--sm" type="button" data-bo-replace-cancel hidden>{% icon "close" 14 %} Annuler</button>
+      </div>
+    </form>
+
+    {% if card.can_undo or card.custom %}
+      <div class="cluster bo-asset__actions">
+        {% if card.can_undo %}
+          <form method="post" action="{% url 'backoffice:visual_undo' card.key %}">
+            {% csrf_token %}
+            <button class="btn btn--soft btn--sm" type="submit" data-bo-confirm="Remettre en ligne ce qui était affiché juste avant ?" data-bo-busy="Un instant…">{% icon "arrow-left" 14 %} Annuler le dernier changement</button>
+          </form>
+        {% endif %}
+        {% if card.custom %}
+          <form method="post" action="{% url 'backoffice:visual_reset' card.key %}">
+            {% csrf_token %}
+            <button class="btn btn--ghost btn--sm bo-danger" type="submit" data-bo-confirm="Supprimer l'image personnalisée et remettre l'image d'origine de MITRUN ? Ton fichier reste dans l'historique." data-bo-busy="Un instant…">{% icon "refresh" 14 %} Supprimer l'image personnalisée</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <details class="bo-history"{% if focus == card.key %} open{% endif %}>
+      <summary class="bo-history__summary">{% icon "list" 16 %}<span>Historique</span><span class="bo-count bo-count--soft">{{ card.versions|length|add:1 }}</span><span class="bo-nav__chevron">{% icon "chevron-down" 16 %}</span></summary>
+      <ol class="bo-history__list" role="list">
+        {% for item in card.versions %}
+          <li class="bo-history__item{% if item.current %} is-current{% endif %}">
+            <span class="bo-history__thumb">
+              {% if card.is_video %}{% icon "video" 20 %}{% else %}<img class="{% if card.mono %}photo-mono{% endif %}" src="{{ item.version.file.url }}" alt="" loading="lazy">{% endif %}
+            </span>
+            <span class="bo-history__text">
+              <strong>Envoyé le {{ item.version.created_at|date:"d/m/Y à H:i" }}</strong>
+              <small>{% if item.version.created_by %}par @{{ item.version.created_by.username }}{% else %}par l'équipe{% endif %}</small>
+            </span>
+            {% if item.current %}
+              <span class="badge badge--verified">En ligne</span>
+            {% else %}
+              <span class="bo-history__buttons">
+                <form method="post" action="{% url 'backoffice:visual_restore' card.key item.version.pk %}">
+                  {% csrf_token %}
+                  <button class="btn btn--soft btn--sm" type="submit" data-bo-confirm="Remettre cette version en ligne ?" data-bo-busy="Un instant…">Remettre en ligne</button>
+                </form>
+                {% if item.deletable %}
+                  <form method="post" action="{% url 'backoffice:visual_version_delete' card.key item.version.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn--ghost btn--sm bo-danger" type="submit" data-bo-confirm="Supprimer définitivement ce fichier de l'historique ? Cette action est irréversible." data-bo-busy="Suppression…" aria-label="Supprimer cette version de l'historique">{% icon "trash" 14 %}</button>
+                  </form>
+                {% endif %}
+              </span>
+            {% endif %}
+          </li>
+        {% endfor %}
+        <li class="bo-history__item{% if not card.custom %} is-current{% endif %}">
+          <span class="bo-history__thumb">
+            {% if card.original_url %}<img class="{% if card.mono %}photo-mono{% endif %}" src="{{ card.original_url }}" alt="" loading="lazy">{% else %}{% icon "video" 20 %}{% endif %}
+          </span>
+          <span class="bo-history__text"><strong>Original MITRUN</strong><small>Fourni avec le site, toujours disponible</small></span>
+          {% if not card.custom %}<span class="badge badge--verified">En ligne</span>{% endif %}
+        </li>
+      </ol>
+    </details>
+  </div>
+</article>

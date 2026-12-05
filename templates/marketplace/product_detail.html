@@ -23,7 +23,7 @@
   <div class="product__layout">
     <section class="gallery" aria-label="Photos du produit" data-gallery>
       <div class="gallery__main">
-        <img class="gallery__img" src="{{ gallery.0 }}" alt="{{ product.name }}" data-gallery-main width="1200" height="1200" decoding="async">
+        <img class="gallery__img {{ product.photo|mono }}" src="{{ gallery.0 }}" alt="{{ product.name }}" data-gallery-main width="1200" height="1200" decoding="async">
         <span class="glass-chip gallery__condition">{{ product.get_condition_display }}</span>
         {% if gallery|length > 1 %}
           <button class="icon-btn gallery__nav gallery__nav--prev" type="button" aria-label="Photo précédente" data-gallery-prev>{% icon "chevron-left" 20 %}</button>
@@ -35,7 +35,7 @@
         <div class="gallery__thumbs" role="list">
           {% for url in gallery %}
             <button class="gallery__thumb{% if forloop.first %} is-current{% endif %}" type="button" role="listitem" data-gallery-thumb="{{ url }}" aria-label="Photo {{ forloop.counter }}"{% if forloop.first %} aria-current="true"{% endif %}>
-              <img src="{{ url }}" alt="" loading="lazy" width="120" height="120">
+              <img class="{{ product.photo|mono }}" src="{{ url }}" alt="" loading="lazy" width="120" height="120">
             </button>
           {% endfor %}
         </div>

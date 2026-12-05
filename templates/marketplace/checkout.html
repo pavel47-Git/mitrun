@@ -47,7 +47,7 @@
       <ul class="recap-lines" role="list">
         {% for row in summary %}
           <li>
-            <img src="{{ row.product.photo.url }}" alt="" width="56" height="56" loading="lazy">
+            <img class="{{ row.product.photo|mono }}" src="{{ row.product.photo.url }}" alt="" width="56" height="56" loading="lazy">
             <span class="recap-lines__name">{{ row.product.name }}<small>{{ row.quantity }} × {{ row.product.price|xaf }}</small></span>
             <strong>{{ row.total|xaf }}</strong>
           </li>

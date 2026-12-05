@@ -1,7 +1,7 @@
 {% load static mitrun_tags %}
 <div class="modal__panel" data-modal-size="split">
   <div class="modal__visual on-media">
-    <img class="modal__visual-img photo-mono" src="{% site_asset 'auth_image' 'img/photos/footballeur.jpg' %}" alt="" decoding="async">
+    <img class="modal__visual-img {% site_asset_mono 'auth_image' %}" src="{% site_asset 'auth_image' 'img/photos/footballeur.jpg' %}" alt="" decoding="async">
     {% include "partials/_logo_mark.html" %}
     <div>
       <p class="modal__slogan">C'est difficile.<br><span class="accent">Mais c'est possible.</span></p>

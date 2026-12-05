@@ -20,6 +20,29 @@
     </div>
   </header>
 
+  {% if joined %}
+    <section class="team-joined" aria-labelledby="joined-title">
+      <h2 class="h5" id="joined-title">{% icon "users" 18 %} Cotisations auxquelles tu participes</h2>
+      <ul class="booking-list" role="list">
+        {% for item in joined %}
+          <li class="booking-row">
+            <div class="booking-row__date">
+              <span>{{ item.booking.start_at|date:"D" }}</span>
+              <strong>{{ item.booking.start_at|date:"d" }}</strong>
+              <span>{{ item.booking.start_at|date:"M" }}</span>
+            </div>
+            <div class="booking-row__main">
+              <p class="booking-row__title">{{ item.booking.facility.name }}</p>
+              <p class="booking-row__meta">{{ item.booking.start_at|time:"H:i" }} – {{ item.booking.end_at|time:"H:i" }} · capitaine @{{ item.captain.username }}</p>
+            </div>
+            <span class="badge {% if item.status == 'completed' %}badge--verified{% elif item.status == 'open' %}badge--booked{% else %}badge--danger{% endif %}">{{ item.get_status_display }}</span>
+            <div class="booking-row__actions"><a class="btn btn--soft btn--sm" href="{{ item.get_absolute_url }}">Voir la cotisation</a></div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
   {% if page.object_list %}
     <ul class="booking-list" role="list">
       {% for booking in page.object_list %}
@@ -33,18 +56,22 @@
             <p class="booking-row__title"><a href="{{ booking.facility.get_absolute_url }}">{{ booking.facility.name }}</a></p>
             <p class="booking-row__meta">{{ booking.start_at|time:"H:i" }} – {{ booking.end_at|time:"H:i" }} · {{ booking.hours }} h · {{ booking.price|xaf }}</p>
             {% if booking.manager_message %}<p class="booking-row__msg">« {{ booking.manager_message }} »</p>{% endif %}
+            {% if booking.collection %}<p class="booking-row__team">{% icon "users" 14 %} Cotisation d'équipe · {{ booking.collection.get_status_display|lower }}</p>{% endif %}
           </div>
           <span class="badge {% if booking.status == 'confirmed' %}badge--verified{% elif booking.status == 'pending' %}badge--booked{% elif booking.status == 'completed' %}badge--neutral{% else %}badge--danger{% endif %}">
-            {% if booking.status == "pending" and not booking.is_paid %}À payer{% elif booking.status == "pending" %}Payée · en attente{% else %}{{ booking.get_status_display }}{% endif %}
+            {% if booking.status == "pending" and not booking.is_paid and booking.collection %}Cotisation en cours{% elif booking.status == "pending" and not booking.is_paid %}À payer{% elif booking.status == "pending" %}Payée · en attente{% else %}{{ booking.get_status_display }}{% endif %}
           </span>
           <div class="booking-row__actions">
+            {% if booking.collection %}
+              <a class="btn {% if booking.collection.status == 'open' %}btn--primary{% else %}btn--soft{% endif %} btn--sm" href="{{ booking.collection.get_absolute_url }}">{% if booking.collection.status == "open" %}Suivre la cotisation{% else %}Cotisation{% endif %}</a>
+            {% endif %}
             {% if booking.status == "pending" and not booking.is_paid and booking.payment %}
               <a class="btn btn--primary btn--sm" href="{% url 'payments:checkout' booking.payment.reference %}">Payer</a>
             {% endif %}
             {% if booking.payment.receipt %}
               <a class="btn btn--soft btn--sm" href="{% url 'finance:receipt_detail' booking.payment.receipt.number %}">Reçu</a>
             {% endif %}
-            {% if booking.is_open %}
+            {% if booking.is_open and not booking.collection.is_open %}
               {% if booking.hours_before_start >= 24 %}
                 <form method="post" action="{% url 'bookings:cancel' booking.pk %}">
                   {% csrf_token %}

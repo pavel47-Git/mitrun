@@ -55,13 +55,46 @@
       </div>
     </div>
 
+    {# Cotisation d'équipe : chacun paie sa part via un lien d'invitation. #}
+    <fieldset class="payer-choice" data-payer>
+      <legend class="booking-widget__label">4. Qui paie ?</legend>
+      <div class="payer-choice__options">
+        <label class="payer-choice__option">
+          <input type="radio" name="payer" value="solo" checked data-payer-option>
+          <span class="payer-choice__card">{% icon "user" 18 %}<strong>Je paie tout</strong><small>Paiement immédiat</small></span>
+        </label>
+        <label class="payer-choice__option">
+          <input type="radio" name="payer" value="equipe" data-payer-option>
+          <span class="payer-choice__card">{% icon "users" 18 %}<strong>Cotisation d'équipe</strong><small>Chacun paie sa part</small></span>
+        </label>
+      </div>
+      <div class="payer-choice__team" data-payer-team hidden>
+        <div class="field">
+          <label class="booking-widget__label" for="booking-participants">Nombre de joueurs</label>
+          <input id="booking-participants" type="number" name="participants" min="2" max="30" value="10" inputmode="numeric" data-payer-count>
+        </div>
+        <div class="field">
+          <label class="booking-widget__label" for="booking-deadline">Collecte ouverte pendant</label>
+          <select id="booking-deadline" name="deadline_hours" data-native>
+            <option value="2">2 heures</option>
+            <option value="6">6 heures</option>
+            <option value="12">12 heures</option>
+            <option value="24" selected>24 heures</option>
+            <option value="48">48 heures</option>
+          </select>
+        </div>
+        <p class="payer-choice__share">Part de chacun : <strong data-payer-share>—</strong></p>
+        <p class="payer-choice__hint">Le créneau est gardé pendant la collecte (jusqu'à 1 h avant le match au plus tard). Si la somme n'est pas réunie à temps, chacun est remboursé.</p>
+      </div>
+    </fieldset>
+
     <div class="field">
       <label class="booking-widget__label" for="booking-note">Message au gestionnaire (facultatif)</label>
       <input id="booking-note" type="text" name="note" maxlength="300" placeholder="ex. Match entre amis, 10 joueurs">
     </div>
 
     <button class="btn btn--primary btn--lg btn--block btn--arrow" type="submit" data-booking-submit data-requires-auth disabled>
-      Réserver et payer <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span>
+      <span data-submit-label>Réserver et payer</span> <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span>
     </button>
     <p class="pay-note">{% icon "shield" 16 %} Annulation gratuite jusqu'à 24 h avant, remboursement automatique.</p>
   </form>

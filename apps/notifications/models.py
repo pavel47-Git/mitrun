@@ -42,6 +42,9 @@ class Notification(models.Model):
         EVENT_CONFIRMED = "event_confirmed", "Inscription confirmée"
         EVENT_CANCELLED = "event_cancelled", "Inscription ou événement annulé"
         REMINDER = "reminder", "Rappel"
+        TEAM_CONTRIBUTION = "team_contribution", "Cotisation : part payée"
+        TEAM_COMPLETED = "team_completed", "Cotisation complète"
+        TEAM_CLOSED = "team_closed", "Cotisation expirée ou annulée"
         SYSTEM = "system", "Information"
 
     recipient = models.ForeignKey(

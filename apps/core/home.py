@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 from django.db.models import Q
 from django.utils import timezone
 
-from .models import FeaturedItem
+from .models import AboutAuthor, FeaturedItem
 
 DEFAULT_STORY = (
     "Au Cameroun, la pratique sportive est riche mais éparpillée. Un coach se trouve par le bouche-à-oreille, "
@@ -105,13 +105,18 @@ def about_context() -> dict:
 
     platform = PlatformSettings.load()
     story = (platform.about_story or DEFAULT_STORY).strip()
-    authors = []
-    for line in (platform.about_authors or DEFAULT_AUTHORS).splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        name, _, role = line.partition("—") if "—" in line else line.partition(" - ")
-        authors.append({"name": name.strip(), "role": role.strip()})
+    # Cartes « Les auteurs » : fiches du back-office (photo, rôle, présentation) ;
+    # à défaut, la liste en texte des paramètres (un auteur par ligne).
+    authors = list(AboutAuthor.objects.filter(is_active=True))
+    if not authors:
+        for line in (platform.about_authors or DEFAULT_AUTHORS).splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            name, _, role = line.partition("—") if "—" in line else line.partition(" - ")
+            name = name.strip()
+            authors.append({"first_name": name, "last_name": "", "full_name": name, "role": role.strip(),
+                            "bio": "", "photo": None, "initial": name[:1].upper()})
     return {
         "story": [paragraph.strip() for paragraph in story.split("\n\n") if paragraph.strip()],
         "authors": authors,

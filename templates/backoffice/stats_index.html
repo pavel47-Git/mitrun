@@ -1,0 +1,43 @@
+{% extends "backoffice/base.html" %}
+{% load static mitrun_tags %}
+
+{% block bo_title %}Statistiques et rapports{% endblock %}
+{% block bo_css %}<link rel="stylesheet" href="{% static 'css/dashboards.css' %}">{% endblock %}
+
+{% block bo_content %}
+<div class="bo-control">
+  <header class="bo-head">
+    <div>
+      <span class="eyebrow">Statistiques et rapports</span>
+      <h1 class="bo-head__title">Chaque rubrique, en chiffres réels<span class="hero__dot">.</span></h1>
+      <p class="muted">Toutes les valeurs viennent de la base : comptes, contenus, inscriptions, réservations, commandes et paiements. Évolutions : 30 derniers jours comparés aux 30 précédents. Chaque rubrique s'exporte en rapport CSV (ouvrable dans Excel).</p>
+    </div>
+    <div class="cluster">
+      <a class="btn btn--soft" href="{% url 'backoffice:pilotage' %}">{% icon "chart" 18 %} Pilotage jour par jour</a>
+      <a class="btn btn--soft" href="{% url 'backoffice:list' 'journal' %}">{% icon "list" 18 %} Journal d'audit</a>
+    </div>
+  </header>
+
+  <div class="dash-grid">
+    {% for domain in domains %}
+      <article class="dash-card dash-card--flat dash-span-4 bo-domain">
+        <div class="dash-card__head">
+          <p class="dash-label">{{ domain.label }}</p>
+          <span class="dash-corner" aria-hidden="true">{% icon domain.icon 16 %}</span>
+        </div>
+        {% if domain.card %}
+          <p class="dash-kpi"><span data-count-to="{{ domain.card.value }}">{{ domain.card.value|amount }}</span><small>{{ domain.card.unit }}</small></p>
+          <p class="dash-caption">{{ domain.card.extra }}{% if domain.card.delta or domain.card.delta == 0 %} · {% if domain.card.delta >= 0 %}+{% endif %}{{ domain.card.delta }} %{% endif %}</p>
+        {% elif domain.key == "finances" %}
+          <p class="dash-kpi"><span data-count-to="{{ finances.revenue }}">{{ finances.revenue|amount }}</span><small>XAF encaissés</small></p>
+          <p class="dash-caption">{{ finances.commissions|amount }} XAF de commissions · {{ finances.mobile_money_share }} % en Mobile Money</p>
+        {% endif %}
+        <div class="cluster">
+          <a class="btn btn--primary btn--sm" href="{{ domain.url }}">{% icon "chart" 16 %} Voir les statistiques</a>
+          <a class="btn btn--ghost btn--sm" href="{{ domain.url }}?format=csv">{% icon "file" 16 %} CSV</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

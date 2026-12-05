@@ -32,7 +32,7 @@
             <ul class="cart-lines" role="list">
               {% for line in group.lines %}
                 <li class="cart-line{% if line.unavailable %} is-unavailable{% endif %}">
-                  <a class="cart-line__thumb" href="{{ line.product.get_absolute_url }}"><img src="{{ line.product.photo.url }}" alt="" width="96" height="96" loading="lazy"></a>
+                  <a class="cart-line__thumb" href="{{ line.product.get_absolute_url }}"><img class="{{ line.product.photo|mono }}" src="{{ line.product.photo.url }}" alt="" width="96" height="96" loading="lazy"></a>
                   <div class="cart-line__main">
                     <p class="cart-line__name"><a href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a></p>
                     <p class="cart-line__meta">{{ line.product.category_label }} · {{ line.product.get_condition_display }} · {{ line.product.price|xaf }} l'unité</p>

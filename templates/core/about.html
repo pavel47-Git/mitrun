@@ -14,7 +14,7 @@
     <p class="lead">Coachs, espaces, boutique, communautés, événements et fil social : une seule plateforme pour pratiquer, progresser et vivre de son sport.</p>
   </div>
   <figure class="about-hero__photo on-media" data-reveal data-reveal-delay="1">
-    <img class="photo-mono" src="{% site_asset 'about_photo' 'img/photos/communaute.jpg' %}" alt="Des jeunes jouent au football sur un terrain de sable" loading="eager" decoding="async">
+    <img class="{% site_asset_mono 'about_photo' %}" src="{% site_asset 'about_photo' 'img/photos/communaute.jpg' %}" alt="Des jeunes jouent au football sur un terrain de sable" loading="eager" decoding="async">
     <figcaption class="glass-chip">Fait au Cameroun, pour le Cameroun</figcaption>
   </figure>
 </section>
@@ -43,10 +43,17 @@
     </header>
     <ul class="about-authors" role="list">
       {% for author in authors %}
-        <li class="card card--surface about-author" data-reveal data-reveal-delay="{{ forloop.counter0 }}">
-          <span class="about-author__initial" aria-hidden="true">{{ author.name|slice:":1" }}</span>
-          <p class="card__title">{{ author.name }}</p>
-          {% if author.role %}<p class="muted">{{ author.role }}</p>{% endif %}
+        <li class="about-author" data-reveal data-reveal-delay="{{ forloop.counter0 }}">
+          <div class="about-author__frame">
+            {% if author.photo %}
+              <img class="about-author__photo {{ author.photo|mono }}" src="{{ author.photo.url }}" alt="Portrait de {{ author.full_name }}" loading="lazy" decoding="async" width="320" height="320">
+            {% else %}
+              <span class="about-author__initial" aria-hidden="true">{{ author.initial }}</span>
+            {% endif %}
+          </div>
+          <p class="about-author__name">{{ author.first_name }}{% if author.last_name %} <strong>{{ author.last_name|upper }}</strong>{% endif %}</p>
+          {% if author.role %}<p class="about-author__role">{{ author.role }}</p>{% endif %}
+          {% if author.bio %}<p class="about-author__bio">{{ author.bio }}</p>{% endif %}
         </li>
       {% endfor %}
     </ul>

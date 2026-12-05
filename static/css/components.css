@@ -2635,3 +2635,36 @@ a.photo-card:hover .corner {
     min-height: 44px;
   }
 }
+
+/* Ombre intérieure des bannières : un dégradé sombre posé dans l'image, plus fort en bas,
+   qui s'efface vers le haut. Son intensité (--shade, de 0,4 à 0,92) est réglée par
+   modules/banner-shade.js selon la luminosité du bas de l'image ; 0,72 sans JavaScript.
+   Toute bannière portant .banner-shade en profite, y compris celles ajoutées plus tard. */
+.banner-shade {
+  --shade: 0.72;
+  isolation: isolate;
+}
+
+.banner-shade.banner-shade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    var(--shade-extra, linear-gradient(transparent, transparent)),
+    linear-gradient(
+      0deg,
+      rgb(5 5 5 / calc(var(--shade) * 1)) 0%,
+      rgb(5 5 5 / calc(var(--shade) * 0.74)) 20%,
+      rgb(5 5 5 / calc(var(--shade) * 0.42)) 45%,
+      rgb(5 5 5 / calc(var(--shade) * 0.14)) 72%,
+      rgb(5 5 5 / 0) 100%
+    );
+}
+
+/* Bannière sans texte posé dessus (profil) : l'ombre passe au-dessus de l'image. */
+.profile-cover.banner-shade::after {
+  z-index: 1;
+}

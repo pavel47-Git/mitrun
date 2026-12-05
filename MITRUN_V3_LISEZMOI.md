@@ -120,16 +120,17 @@ Recette faite le 29/11/2026 sur une base neuve (`migrate` puis `mitrun_demo`), d
 
 ## Tests automatiques
 
-`python manage.py test` : **459 tests** (le cahier des charges en demande au moins 190), tous au vert
+`python manage.py test` : **587 tests** (le cahier des charges en demande au moins 190), tous au vert
 **sous MySQL comme sous SQLite**. Ils couvrent :
 
 - **sécurité** : en-têtes et CSP, fichiers piégés refusés, verrouillage de connexion, champ piège, redirections sûres ;
-- **comptes** : conditions acceptées, parrainage à l'inscription, demande pro par activité, message de bienvenue ;
-- **social** : réponses ciblées, j'aime de commentaires, classement et diversité du fil, stories (bandeau, vues, réactions, mur, droits), abonnement en AJAX ;
+- **comptes** : conditions acceptées, parrainage à l'inscription, demande pro par activité, disciplines des coachs (1 à 5), message de bienvenue ;
+- **social** : réponses ciblées, j'aime de commentaires, classement et diversité du fil, stories (bandeau, vues, réactions, mur, droits, éditeur et textes posés), abonnement en AJAX ;
 - **chat** : photos, vocaux, fichiers interdits, réponses, modification sous 60 s, droits du groupe ;
 - **argent** : Booster cumulable, Vérifié validé ou remboursé, commission 5 % après la franchise, visites uniques, reçus et QR code, parrainage 2 % ;
-- **réservations** : annulation gratuite jusqu'à 24 h et remboursement ;
-- **back-office** : les 29 sections, droits, journal d'audit, paramètres, visuels ; recherche, rappels, thèmes ;
+- **réservations** : annulation gratuite jusqu'à 24 h et remboursement ; cotisation d'équipe (parts, plafond, échéance, remboursements) ;
+- **back-office** : les 32 sections, droits, journal d'audit, paramètres, statistiques par rubrique, médiathèque (historique, annuler, restaurer l'original), modes couleur / noir et blanc, auteurs de « Découvrir Mitrun », menu ; recherche, rappels, thèmes ;
+- **accueil** : événements mis en avant par l'équipe, bouton « + » de l'en-tête ;
 - **données de démonstration** : chargement complet, cohérence des paiements, refus en production ;
 - **base de données** : règles d'unicité garanties sous MySQL (colonnes calculées), pages paginées compatibles MySQL.
 
@@ -156,6 +157,7 @@ Recette faite le 29/11/2026 sur une base neuve (`migrate` puis `mitrun_demo`), d
 | `/devenir-pro/` | Demande d'activité professionnelle |
 | `/coachs/`, `/espaces/`, `/offres/` | Annuaire des coachs, espaces sportifs, offres |
 | `/reservations/`, `/abonnements/` | Mes réservations, mes abonnements |
+| `/cotisations/<jeton>/` | Page d'une cotisation d'équipe : parts payées, lien d'invitation, paiement de sa part |
 | `/boutique/`, `/panier/`, `/commandes/` | Boutique, panier, mes commandes |
 | `/publications/` | Fil (Pour toi, Récent, Abonnements, Offres pro) et stories |
 | `/communautes/`, `/messages/` | Communautés, messagerie privée et de groupe |
@@ -165,8 +167,9 @@ Recette faite le 29/11/2026 sur une base neuve (`migrate` puis `mitrun_demo`), d
 | `/espace-pro/booster-verifie/`, `/parrainage/` | Booster et badge Vérifié, parrainage |
 | `/decouvrir/`, `/contact/` | Page « Découvrir Mitrun », formulaire de contact |
 | `/conditions-generales/`, `/conditions-professionnelles/` | Conditions d'utilisation |
-| `/back-office/` | Back-office : vue d'ensemble · `pilotage/` · `moderation/` · `parametres/` · `visuels-du-site/` · `demandes-pro/` · `certifications/` |
-| `/back-office/<section>/` | Les 29 sections : liste, `ajouter/`, `<n°>/`, `<n°>/modifier/`, `<n°>/supprimer/` |
+| `/back-office/` | Back-office : vue d'ensemble · `pilotage/` · `statistiques/` · `moderation/` · `parametres/` · `visuels-du-site/` (médiathèque) · `demandes-pro/` · `certifications/` |
+| `/back-office/statistiques/<rubrique>/` | Statistiques d'une rubrique par jour, semaine, mois ou année ; `?format=csv` pour l'export |
+| `/back-office/<section>/` | Les 32 sections : liste, `ajouter/`, `<n°>/`, `<n°>/modifier/`, `<n°>/supprimer/` ; images d'un élément : `<n°>/image/<champ>/…` (mode, remplacer, annuler, origine) |
 | `/admin/` | Administration Django (super-administrateurs) |
 | `/design/` | Vitrine des composants (uniquement avec `MITRUN_DEBUG=1`) |
 
@@ -181,16 +184,25 @@ Recette faite le 29/11/2026 sur une base neuve (`migrate` puis `mitrun_demo`), d
   anciennes et nouvelles valeurs.
 - **Paramètres économiques** (`/back-office/parametres/`) : commission, démarrage offert, prix du Booster et
   du badge Vérifié, durée d'un mois, parrainage, auteurs et histoire de la page À propos.
-- **Visuels du site** (`/back-office/visuels-du-site/`) : logo, image des fenêtres de connexion, visuel de
-  l'accueil, vidéo et image d'attente de la carte Booster, photo À propos, images par défaut. Sans fichier
-  envoyé, l'image fournie avec MITRUN est utilisée. **Bannières des pages** et **À la une** sont dans la
-  rubrique « Site ».
+- **Menu** : 9 catégories (Gestion des médias, Utilisateurs et comptes, Communauté, Événements, Coachs et
+  réservations, Espaces sportifs, Boutique et commandes, Finances, Statistiques et rapports) et un champ
+  « Trouver une rubrique… ». Chaque action sensible demande une confirmation ; les boutons indiquent le
+  chargement ; les images se prévisualisent avant l'enregistrement.
+- **Médiathèque** (`/back-office/visuels-du-site/`) : toutes les images du site, classées par page puis par
+  section (logo, fenêtres de connexion, accueil, carte Booster, pied de page, images par défaut…). Remplacer
+  garde l'ancien fichier dans l'historique ; « Annuler » remet l'image précédente ; l'original MITRUN se
+  restaure en un clic. Sans fichier envoyé, l'image fournie avec MITRUN est utilisée. Les images des
+  contenus (événements, produits, bannières…) se gèrent pareil depuis la fiche de l'élément.
+- **Couleur ou noir et blanc** : chaque image a son mode d'affichage, avec aperçu immédiat. Le fichier
+  n'est jamais modifié (filtre CSS `photo-mono`), le choix s'applique partout sur le site.
+- **Gestion des médias** regroupe aussi **Bannières des pages**, **À la une** et **Auteurs (Découvrir
+  Mitrun)** : cartes portrait (photo, prénom et NOM, rôle, description) de la section « 02 / Les auteurs ».
 
 ## Structure
 
 ```
 config/                      réglages (lecture du .env), URL racines
-apps/core/                   socle : sécurité, journal d'audit, accueil, recherche, rappels, démonstration
+apps/core/                   socle : sécurité, journal d'audit, accueil, recherche, rappels, médiathèque, démonstration
 apps/accounts/               modèle User (mode actif, parrainage, conditions acceptées), connexion
 apps/profiles/               profils, abonnements entre membres, annuaire
 apps/professional_profiles/  demandes pro et profils coach, espace, vendeur, organisateur
@@ -202,7 +214,7 @@ apps/marketplace/            boutique, panier, commandes
 apps/posts/  apps/reports/   publications, commentaires, stories ; signalements
 apps/communities/  apps/messaging/  apps/events/
 apps/pro_space/              espace pro en direct
-apps/backoffice/             back-office de l'équipe (registre des 29 sections)
+apps/backoffice/             back-office de l'équipe (registre des 32 sections, statistiques)
 templates/  static/css/  static/js/modules/
 ```
 
@@ -281,3 +293,4 @@ que la limitation des requêtes reste cohérente.
 | 12 | Back-office de l'équipe | ✅ |
 | 13 | Finalisation : données de démonstration, recette, guide, archive | ✅ 422 tests |
 | Après | Tableaux de bord 360°, mot de passe oublié, aperçus de liens, cartes coachs et membres, passage à MySQL | ✅ 459 tests |
+| Déc. 2026 | Cotisation d'équipe, éditeur de stories, coachs multi-disciplines, nouvel accueil, médiathèque avec historique, mode couleur / noir et blanc, auteurs de « Découvrir Mitrun », statistiques par rubrique, ergonomie du back-office | ✅ 587 tests |

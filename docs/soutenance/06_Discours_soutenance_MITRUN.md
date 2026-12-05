@@ -164,13 +164,13 @@ Pour cliquer : la souris, la touche **Espace**, la **flèche droite** ou une té
 
 > « Une requête traverse ces couches de haut en bas : le navigateur, la sécurité, les vues, puis — et c'est ce que j'ai ajouté au modèle classique de Django — une couche de services, en vert. Toutes les règles métier, comme la commission ou le remboursement d'une réservation, y sont écrites à un seul endroit, et utilisées partout, par le site comme par le back-office. »
 
-> « Le projet compte dix-neuf applications, cinquante-trois tables, cent soixante-dix-neuf routes, et seulement trois dépendances : Django, Pillow pour les images, et le pilote MySQL. Pas de framework CSS ni JavaScript : les pages sont légères et la sécurité plus stricte. »
+> « Le projet compte dix-neuf applications, soixante tables, cent quatre-vingt-seize routes, et seulement trois dépendances : Django, Pillow pour les images, et le pilote MySQL. Pas de framework CSS ni JavaScript : les pages sont légères et la sécurité plus stricte. »
 
 ## Diapositive 8 — Le parcours du sportif
 
 *Arrivée : CLIC. La capture du fil monte à gauche, puis celle de « Mon espace » à droite. · 8:30 · 1 min 15*
 
-> « Voici le parcours du sportif. À gauche, le fil d'actualité : il ressemble aux réseaux qu'il connaît, avec des publications, photos et vidéos, des stories de vingt-quatre heures, des commentaires et des réponses. L'onglet « Pour toi » classe les publications selon ses abonnements et ses échanges. »
+> « Voici le parcours du sportif. À gauche, le fil d'actualité : il ressemble aux réseaux qu'il connaît, avec des publications, photos et vidéos, des stories de vingt-quatre heures, créées dans un éditeur plein écran, des commentaires et des réponses. L'onglet « Pour toi » classe les publications selon ses abonnements et ses échanges. »
 
 > « À droite, « Mon espace » lui résume tout : ses prochains rendez-vous, les séances qu'il lui reste, le suivi de ses commandes et ses communautés. »
 
@@ -183,6 +183,8 @@ Pour cliquer : la souris, la touche **Espace**, la **flèche droite** ou une té
 > « Ce reçu, n'importe qui peut le vérifier en scannant son QR code, même sans compte. C'est exactement la confiance qui manquait. »
 
 > « Le système empêche aussi deux personnes de réserver le même créneau, et l'annulation est gratuite jusqu'à vingt-quatre heures avant, avec un remboursement automatique. »
+
+> « Et pour un match entre amis, la cotisation d'équipe permet à chaque joueur de payer sa part. Si la somme n'est pas réunie à temps, tout le monde est remboursé. »
 
 ## Diapositive 10 — L'espace professionnel
 
@@ -200,7 +202,9 @@ Pour cliquer : la souris, la touche **Espace**, la **flèche droite** ou une té
 
 > « L'équipe MITRUN dispose d'un back-office complet. La vue d'ensemble montre la plateforme à trois cent soixante degrés, en direct : chiffre d'affaires, commissions, part du Mobile Money, nouveaux membres, occupation des terrains. »
 
-> « Dans ses vingt-neuf sections, l'équipe valide les demandes pro et les badges, modère les signalements, règle la commission et les prix, change les bannières du site, le tout sans écrire une ligne de code. Et chacune de ses actions est inscrite dans un journal d'audit. »
+> « Dans ses trente-deux sections, l'équipe valide les demandes pro et les badges, modère les signalements, règle la commission et les prix, et suit des statistiques par rubrique. »
+
+> « Sa médiathèque gère toutes les images du site : on remplace, on annule, on revient à l'original, et rien ne se perd par erreur. Chaque image peut même s'afficher en couleur ou en noir et blanc, sans toucher au fichier. Le tout sans écrire une ligne de code, et chaque action est inscrite dans un journal d'audit. »
 
 ## Diapositive 12 — Le modèle économique
 
@@ -244,11 +248,11 @@ Pour cliquer : la souris, la touche **Espace**, la **flèche droite** ou une té
 
 ## Diapositive 14 — La qualité
 
-*Arrivée : CLIC. Le nombre 459 apparaît en zoom, puis les trois chiffres à droite. Laisser le 459 s'afficher avant de parler. · 16:30 · 1 min 15*
+*Arrivée : CLIC. Le nombre 587 apparaît en zoom, puis les trois chiffres à droite. Laisser le 587 s'afficher avant de parler. · 16:30 · 1 min 15*
 
-> « Comment je sais que tout cela fonctionne ? Grâce à quatre cent cinquante-neuf tests automatiques, tous au vert. »
+> « Comment je sais que tout cela fonctionne ? Grâce à cinq cent quatre-vingt-sept tests automatiques, tous au vert. »
 
-> « C'est deux fois et demie ce qu'exigeait le cahier des charges, qui en demandait cent quatre-vingt-dix. Ils s'exécutent après chaque modification, sur MySQL comme sur SQLite, ce qui m'a permis de faire évoluer le projet, et même de changer de base de données, sans rien casser. »
+> « C'est plus de trois fois ce qu'exigeait le cahier des charges, qui en demandait cent quatre-vingt-dix. Ils s'exécutent après chaque modification, sur MySQL comme sur SQLite, ce qui m'a permis de faire évoluer le projet, et même de changer de base de données, sans rien casser. »
 
 > « J'ai aussi mesuré les performances : une page est générée en deux dixièmes de seconde environ. Et le contrôle de Django ne signale aucune erreur. »
 

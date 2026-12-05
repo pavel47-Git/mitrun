@@ -173,10 +173,10 @@ La présentation compte **18 diapositives** pour une soutenance de **25 minutes 
 **Contenu exact :**
 - Titre : DJANGO, MYSQL ET UNE COUCHE DE SERVICES
 - Couches : Navigateur → Sécurité → Vues et formulaires → **Services métier** → Base MySQL
-- Chiffres : **19** applications · **53** tables · **179** routes · **3** dépendances (Django, Pillow, mysqlclient)
+- Chiffres : **19** applications · **60** tables · **196** routes · **3** dépendances (Django, Pillow, mysqlclient)
 
 **Script oral :**
-> « Techniquement, MITRUN est construit en Python avec Django 6.1, sur une base MySQL. J'ai ajouté au modèle classique de Django une couche de services : toutes les règles métier, comme la commission ou le remboursement d'une réservation, sont écrites à un seul endroit et utilisées partout, par le site comme par le back-office. Le projet compte dix-neuf applications, cinquante-trois tables et cent soixante-dix-neuf routes, et seulement trois dépendances externes : pas de framework CSS ni JavaScript, ce qui rend les pages légères et la sécurité plus stricte. »
+> « Techniquement, MITRUN est construit en Python avec Django 6.1, sur une base MySQL. J'ai ajouté au modèle classique de Django une couche de services : toutes les règles métier, comme la commission ou le remboursement d'une réservation, sont écrites à un seul endroit et utilisées partout, par le site comme par le back-office. Le projet compte dix-neuf applications, soixante tables et cent quatre-vingt-seize routes, et seulement trois dépendances externes : pas de framework CSS ni JavaScript, ce qui rend les pages légères et la sécurité plus stricte. »
 
 **Minutage :** 1 min 30
 
@@ -186,11 +186,11 @@ La présentation compte **18 diapositives** pour une soutenance de **25 minutes 
 
 **Contenu exact :**
 - Titre : UN RÉSEAU SOCIAL POUR LE SPORT
-- Capture 1 : le fil — publications, stories, commentaires, quatre onglets
+- Capture 1 : le fil — publications, stories (éditeur plein écran), commentaires, quatre onglets
 - Capture 2 : Mon espace — rendez-vous, forfaits, commandes, communautés
 
 **Script oral :**
-> « Voici le parcours du sportif. Le fil d'actualité ressemble aux réseaux qu'il connaît : publications avec photos et vidéos, stories de vingt-quatre heures, commentaires et réponses. L'onglet "Pour toi" classe les publications selon ses abonnements et ses échanges. Et "Mon espace" lui résume tout : ses prochains rendez-vous, ses séances restantes, le suivi de ses commandes et ses communautés. »
+> « Voici le parcours du sportif. Le fil d'actualité ressemble aux réseaux qu'il connaît : publications avec photos et vidéos, stories de vingt-quatre heures, créées dans un éditeur plein écran avec texte, emojis et recadrage, commentaires et réponses. L'onglet "Pour toi" classe les publications selon ses abonnements et ses échanges. Et "Mon espace" lui résume tout : ses prochains rendez-vous, ses séances restantes, le suivi de ses commandes et ses communautés. »
 
 **Minutage :** 1 min 15
 
@@ -202,10 +202,10 @@ La présentation compte **18 diapositives** pour une soutenance de **25 minutes 
 - Titre : RÉSERVER, PAYER, RECEVOIR UN REÇU
 - Étapes : 1. Choisir le jour, l'heure, la durée · 2. Payer par MTN, Orange ou carte · 3. Recevoir un reçu numéroté
 - Encadré : Reçu MIT-2026-000004 · vérifiable par QR code, même sans compte
-- Petite ligne : Annulation gratuite jusqu'à 24 h · remboursement automatique
+- Petite ligne : Annulation gratuite jusqu'à 24 h · remboursement automatique · cotisation d'équipe : chacun paie sa part
 
 **Script oral :**
-> « Réserver un terrain prend trois clics. Le sportif choisit le jour dans le calendrier, l'heure libre et la durée ; le prix se calcule tout seul. Il paie par MTN Mobile Money, Orange Money ou carte, et reçoit immédiatement un reçu numéroté, que n'importe qui peut vérifier en scannant son QR code. C'est la confiance qui manquait. Le système empêche aussi deux personnes de réserver le même créneau, et l'annulation est gratuite jusqu'à vingt-quatre heures avant, avec remboursement automatique. »
+> « Réserver un terrain prend trois clics. Le sportif choisit le jour dans le calendrier, l'heure libre et la durée ; le prix se calcule tout seul. Il paie par MTN Mobile Money, Orange Money ou carte, et reçoit immédiatement un reçu numéroté, que n'importe qui peut vérifier en scannant son QR code. C'est la confiance qui manquait. Le système empêche aussi deux personnes de réserver le même créneau, et l'annulation est gratuite jusqu'à vingt-quatre heures avant, avec remboursement automatique. Pour un match entre amis, la cotisation d'équipe permet même à chaque joueur de payer sa part : si la somme n'est pas réunie à temps, tout le monde est remboursé. »
 
 **Minutage :** 1 min 30
 
@@ -228,10 +228,10 @@ La présentation compte **18 diapositives** pour une soutenance de **25 minutes 
 
 **Contenu exact :**
 - Titre : L'ÉQUIPE PILOTE TOUT, SANS CODER
-- Ligne : 29 sections · modération · validation des pros · paramètres économiques · bannières sans code · journal d'audit
+- Ligne : 32 sections · statistiques par rubrique · modération · validation des pros · paramètres économiques · médiathèque (historique, couleur ou noir et blanc) · journal d'audit
 
 **Script oral :**
-> « L'équipe MITRUN dispose d'un back-office complet. La vue d'ensemble montre la plateforme à trois cent soixante degrés : chiffre d'affaires, commissions, part du Mobile Money, nouveaux membres, occupation des terrains. L'équipe valide les demandes pro et les badges, modère les signalements, change les bannières du site ou la commission sans écrire une ligne de code. Et chaque action est inscrite dans un journal d'audit. »
+> « L'équipe MITRUN dispose d'un back-office complet. La vue d'ensemble montre la plateforme à trois cent soixante degrés : chiffre d'affaires, commissions, part du Mobile Money, nouveaux membres, occupation des terrains. L'équipe valide les demandes pro et les badges, modère les signalements, règle la commission et consulte des statistiques par rubrique. Sa médiathèque gère toutes les images du site : on remplace, on annule, on revient à l'original, rien ne se perd par erreur, et chaque image peut s'afficher en couleur ou en noir et blanc. Le tout sans écrire une ligne de code, et chaque action est inscrite dans un journal d'audit. »
 
 **Minutage :** 1 min 15
 
@@ -264,14 +264,14 @@ La présentation compte **18 diapositives** pour une soutenance de **25 minutes 
 
 ## Slide 14 — La qualité, prouvée par les chiffres
 
-**Disposition :** diapositive à chiffre géant : « 459 » à gauche ; à droite trois chiffres secondaires.
+**Disposition :** diapositive à chiffre géant : « 587 » à gauche ; à droite trois chiffres secondaires.
 
 **Contenu exact :**
-- Grand chiffre : **459** tests automatiques, tous au vert
-- Chiffres : **2,4 ×** l'exigence du cahier des charges (190) · **≈ 0,2 s** pour générer une page (médiane, mesurée sous MySQL) · **0** erreur au contrôle de Django
+- Grand chiffre : **587** tests automatiques, tous au vert
+- Chiffres : **3 ×** l'exigence du cahier des charges (190) · **≈ 0,2 s** pour générer une page (médiane, mesurée sous MySQL) · **0** erreur au contrôle de Django
 
 **Script oral :**
-> « Comment je sais que tout cela fonctionne ? Grâce à quatre cent cinquante-neuf tests automatiques, tous au vert : c'est deux fois et demie ce qu'exigeait le cahier des charges. Ils s'exécutent en une minute environ après chaque modification, sur MySQL comme sur SQLite, ce qui m'a permis de faire évoluer le projet sans rien casser. J'ai aussi mesuré les performances : une page est générée en deux dixièmes de seconde environ. »
+> « Comment je sais que tout cela fonctionne ? Grâce à cinq cent quatre-vingt-sept tests automatiques, tous au vert : c'est plus de trois fois ce qu'exigeait le cahier des charges. Ils s'exécutent en une minute environ après chaque modification, sur MySQL comme sur SQLite, ce qui m'a permis de faire évoluer le projet sans rien casser. J'ai aussi mesuré les performances : une page est générée en deux dixièmes de seconde environ. »
 
 **Minutage :** 1 min 15
 
@@ -342,7 +342,7 @@ La présentation compte **18 diapositives** pour une soutenance de **25 minutes 
 | La base est disponible | WAMP démarré (icône verte) : le service MySQL `wampmysqld64` doit tourner |
 | Le site démarre | `python manage.py runserver`, puis ouvrir http://127.0.0.1:8000/ |
 | Les données de démonstration sont présentes | Se connecter avec `awa_ngono` (mot de passe commun `Mitrun!Demo2026`) |
-| Les tests passent | `python manage.py test` : 459 tests, OK |
+| Les tests passent | `python manage.py test` : 587 tests, OK |
 | Le navigateur est prêt | Quatre onglets préparés, zoom à 110 %, notifications du système coupées |
 | Plan B | Les captures d'écran du guide utilisateur, en cas de panne |
 
@@ -370,10 +370,12 @@ La présentation compte **18 diapositives** pour une soutenance de **25 minutes 
 | Les paiements sont-ils réels ? | Non, simulés en développement, et c'est assumé dans le cahier des charges. L'architecture isole la passerelle : brancher les API MTN et Orange ne touche ni les commandes, ni les réservations, ni la comptabilité |
 | Comment évitez-vous qu'un paiement soit compté deux fois ? | Transaction, verrou de ligne et idempotence : un paiement déjà clôturé n'est jamais retraité (RG16), testé automatiquement |
 | Que se passe-t-il si deux personnes réservent le même créneau en même temps ? | Verrou sur l'espace dans une transaction ; la seconde demande reçoit « ce créneau vient d'être réservé » |
-| Pourquoi MySQL ? | Base relationnelle fiable et répandue, proposée par tous les hébergeurs et déjà installée avec WAMP ; moteur InnoDB pour les transactions et les verrous de ligne. Le code reste portable : les 459 tests passent sur MySQL comme sur SQLite |
+| Pourquoi MySQL ? | Base relationnelle fiable et répandue, proposée par tous les hébergeurs et déjà installée avec WAMP ; moteur InnoDB pour les transactions et les verrous de ligne. Le code reste portable : les tests passent sur MySQL comme sur SQLite |
 | Qu'est-ce qui a été difficile avec MySQL ? | MySQL n'accepte pas les règles d'unicité conditionnelles (« un seul signalement ouvert ») : je les ai réécrites avec des colonnes calculées par la base. Et sans tables de fuseaux horaires, les statistiques jour par jour étaient vides : les dates sont enregistrées à l'heure du Cameroun |
 | Comment gérez-vous la sécurité des fichiers envoyés ? | Lecture de la signature binaire, contrôle de l'extension et de la taille, réencodage des photos qui supprime les métadonnées GPS |
-| Quelle a été votre plus grande difficulté ? | La cohérence des flux financiers entre six types d'achats ; résolue par un paiement générique, un registre d'effets et un signal unique, couverts par des tests |
+| Peut-on payer un terrain à plusieurs ? | Oui, avec la cotisation d'équipe : chaque part est un vrai paiement avec son reçu. Une part en cours est gardée 15 minutes pour ne jamais dépasser le total ; sans la somme à la date limite, tout le monde est remboursé automatiquement |
+| Que se passe-t-il si l'équipe se trompe d'image ? | Rien ne se perd : chaque fichier reste dans l'historique, « Annuler » remet l'image précédente et l'original se restaure en un clic. Le noir et blanc n'est qu'un filtre d'affichage : le fichier n'est jamais modifié |
+| Quelle a été votre plus grande difficulté ? | La cohérence des flux financiers entre sept types d'achats ; résolue par un paiement générique, un registre d'effets et un signal unique, couverts par des tests |
 | Comment le projet tiendrait-il la charge ? | Requêtes optimisées (`select_related`, agrégats en base), pages de 25 à 90 Ko ; en production : MySQL, Redis, Gunicorn derrière Nginx |
 | Quelle est la prochaine étape ? | Mise en ligne sécurisée et branchement des API Mobile Money, puis l'application mobile |
 
@@ -381,6 +383,6 @@ La présentation compte **18 diapositives** pour une soutenance de **25 minutes 
 
 - **Regarder le jury**, pas l'écran : les notes du présentateur sont là pour rassurer, pas pour être lues.
 - **Une phrase par diapositive à retenir** : le titre de la diapositive est cette phrase.
-- **Ralentir sur les chiffres** (459 tests, 5 %, 3 clics) : ce sont eux qu'on retient.
+- **Ralentir sur les chiffres** (587 tests, 5 %, 3 clics) : ce sont eux qu'on retient.
 - **Répéter la démonstration** au moins trois fois, chronomètre en main, avec le plan B prêt.
 - **Répondre court** aux questions, puis proposer de montrer à l'écran si c'est utile.

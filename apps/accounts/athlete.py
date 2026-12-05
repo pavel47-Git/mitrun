@@ -6,6 +6,8 @@ forfaits en cours. Lecture seule (aucune règle métier ici).
 from django.db.models import Count, Q
 from django.utils import timezone
 
+from apps.core.assets import mono_class
+
 # Étape d'une commande dans le suivi en 4 temps : payée, préparée, expédiée, livrée.
 ORDER_STEPS = {"pending": 0, "paid": 1, "shipped": 3, "delivered": 4}
 
@@ -55,6 +57,7 @@ def communities(user, limit: int = 4) -> list[dict]:
             "role": m.get_role_display(),
             "members": sizes.get(m.community_id, 0),
             "photo": m.community.photo.url if m.community.photo else "",
+            "photo_mono": bool(m.community.photo) and mono_class(m.community.photo) != "",
             "url": m.community.get_absolute_url(),
         }
         for m in memberships

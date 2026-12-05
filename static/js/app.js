@@ -4,6 +4,7 @@
  */
 
 import { initBackButton } from "./modules/back.js";
+import { initBannerShades } from "./modules/banner-shade.js";
 import { initBackoffice } from "./modules/backoffice.js";
 import { initBooking } from "./modules/booking.js";
 import { initCarousels } from "./modules/carousels.js";
@@ -28,6 +29,7 @@ import { initProApply } from "./modules/pro-apply.js";
 import { initDisciplinePickers } from "./modules/disciplines.js";
 import { initProStats } from "./modules/pro-stats.js";
 import { initProducts } from "./modules/products.js";
+import { initQuickDock } from "./modules/quick-dock.js";
 import { initSearch } from "./modules/search.js";
 import { initSelects } from "./modules/select.js";
 import { initStories } from "./modules/stories.js";
@@ -57,6 +59,7 @@ function enhance(root = document) {
   initReveal(root);
   initCounters(root);
   initSvgMotion(root);
+  initBannerShades(root);
 }
 
 window.Mitrun = Object.assign(window.Mitrun || {}, {
@@ -76,6 +79,7 @@ initToasts();
 initModals({ onContent: enhance });
 initMembers();
 initNotifications();
+initQuickDock();
 initCart();
 initFeedEvents({ onFragment: enhance });
 initStories();

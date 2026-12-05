@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load static mitrun_tags %}
+
+{% block title %}Cotisation · {{ booking.facility.name }} · MITRUN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/places.css' %}">{% endblock %}
+
+{% block content %}
+<div class="container section team">
+  <header class="team__head">
+    <span class="eyebrow">Cotisation d'équipe</span>
+    <h1 class="h2 team__title">{{ booking.facility.name }}</h1>
+    <ul class="team__facts" role="list">
+      <li>{% icon "calendar" 16 %} {{ booking.start_at|date:"l j F" }}</li>
+      <li>{% icon "stopwatch" 16 %} {{ booking.start_at|time:"H:i" }} – {{ booking.end_at|time:"H:i" }}</li>
+      <li>{% icon "map-pin" 16 %} {{ booking.facility.city }}</li>
+      <li>{% icon "user" 16 %} Capitaine : @{{ item.captain.username }}</li>
+    </ul>
+  </header>
+
+  <div class="team__grid">
+    {# --- Cagnotte : montant réuni, reste, joueurs ayant payé, échéance ------------------- #}
+    <section class="team-pot{% if item.status == 'completed' %} is-complete{% elif item.status != 'open' %} is-closed{% endif %}" aria-labelledby="pot-title">
+      <div class="team-pot__top">
+        <p class="team-pot__label" id="pot-title">Montant réuni</p>
+        <span class="badge {% if item.status == 'completed' %}badge--verified{% elif item.status == 'open' %}badge--booked{% else %}badge--danger{% endif %}">{{ item.get_status_display }}</span>
+      </div>
+      <p class="team-pot__amount"><strong>{{ figures.collected|amount }}</strong> <span>/ {{ figures.total|xaf }}</span></p>
+      <div class="team-pot__track" role="progressbar" aria-label="Montant réuni" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ figures.percent }}">
+        <span data-width="{{ figures.percent }}"></span>
+      </div>
+      <dl class="team-pot__stats">
+        <div><dt>Reste à réunir</dt><dd>{{ figures.remaining|xaf }}</dd></div>
+        <div><dt>Ont payé</dt><dd>{{ figures.paid_count }} / {{ item.participants }}</dd></div>
+        <div><dt>Part de chacun</dt><dd>{{ item.share|xaf }}</dd></div>
+        <div>
+          <dt>{% if item.status == "open" %}Se termine dans{% else %}Date limite{% endif %}</dt>
+          <dd>{% if item.status == "open" %}<time datetime="{{ deadline_iso }}">{{ item.deadline|timeuntil }}</time>{% else %}{{ item.deadline|date:"d/m H:i" }}{% endif %}</dd>
+        </div>
+      </dl>
+
+      {# --- Ce que le visiteur peut faire ------------------------------------------------ #}
+      <div class="team-pot__actions">
+        {% if item.status == "open" %}
+          {% if is_manager %}
+            <p class="team-note">{% icon "info" 16 %} Tu gères cet espace : tu recevras la réservation à confirmer dès que la somme sera réunie.</p>
+          {% elif figures.mine.pending %}
+            <a class="btn btn--primary btn--lg btn--block" href="{% url 'payments:checkout' figures.mine.pending.reference %}">Reprendre mon paiement · {{ figures.mine.pending.amount|xaf }}</a>
+            <p class="team-note">Ta part est gardée 15 minutes pendant le paiement.</p>
+          {% elif figures.mine.paid %}
+            <p class="team-done">{% icon "check" 18 %} Tu as payé ta part. Merci !</p>
+          {% elif figures.available > 0 %}
+            <form method="post" action="{% url 'bookings:collection_pay' item.token %}">
+              {% csrf_token %}
+              <button class="btn btn--primary btn--lg btn--block btn--arrow" type="submit" data-requires-auth>
+                Payer ma part · {{ figures.next_share|xaf }} <span class="btn__arrow">{% icon "arrow-up-right" 18 %}</span>
+              </button>
+            </form>
+            <p class="team-note">{% icon "shield" 16 %} MTN Mobile Money, Orange Money ou carte. Un reçu avec QR code pour toi.</p>
+          {% else %}
+            <p class="team-note">Les dernières parts sont en cours de paiement. Reviens dans quelques minutes.</p>
+          {% endif %}
+
+          {% if is_captain and figures.available > 0 and figures.collected > 0 %}
+            <form method="post" action="{% url 'bookings:collection_pay' item.token %}">
+              {% csrf_token %}
+              <input type="hidden" name="part" value="reste">
+              <button class="btn btn--soft btn--block" type="submit">Payer tout le reste · {{ figures.available|xaf }}</button>
+            </form>
+          {% endif %}
+        {% elif item.status == "completed" %}
+          <p class="team-done">{% icon "check" 18 %} Somme réunie ! {% if booking.status == "confirmed" %}La réservation est confirmée par le gestionnaire.{% elif booking.status == "pending" %}Le gestionnaire va confirmer la réservation.{% else %}Réservation {{ booking.get_status_display|lower }} : chaque participant a été remboursé.{% endif %}</p>
+        {% else %}
+          <p class="team-note">{% icon "info" 16 %} Cotisation {{ item.get_status_display|lower }} : le créneau a été libéré et chaque part payée a été remboursée automatiquement.</p>
+        {% endif %}
+
+        {% if figures.mine.paid %}
+          <ul class="team-receipts" role="list">
+            {% for payment in figures.mine.paid %}
+              {% if payment.receipt %}<li><a class="btn btn--ghost btn--sm" href="{% url 'finance:receipt_detail' payment.receipt.number %}">{% icon "file" 16 %} Mon reçu {{ payment.receipt.number }}</a></li>{% endif %}
+            {% endfor %}
+          </ul>
+        {% elif figures.mine.refunded %}
+          <p class="team-note">Ta part t'a été remboursée.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    {# --- Inviter l'équipe (capitaine) ------------------------------------------------------ #}
+    {% if is_captain and item.status == "open" %}
+      <section class="team-card team-invite" aria-labelledby="invite-title">
+        <h2 class="h5" id="invite-title">{% icon "users" 18 %} Invite ton équipe</h2>
+        <p class="muted">Envoie ce lien à tes coéquipiers : chacun paie sa part de son côté, sans avancer d'argent pour les autres.</p>
+        <div class="team-invite__link">
+          <input type="text" value="{{ invite_url }}" readonly aria-label="Lien d'invitation">
+          <button class="btn btn--primary btn--sm" type="button" data-copy="{{ invite_url }}" data-copy-message="Lien de la cotisation copié.">{% icon "link" 16 %} Copier</button>
+        </div>
+        <a class="btn btn--soft btn--block" href="https://wa.me/?text={{ share_text|urlencode }}" target="_blank" rel="noopener">{% icon "share" 16 %} Partager sur WhatsApp</a>
+        <figure class="team-invite__qr">
+          {{ qr }}
+          <figcaption>À scanner sur place pour payer sa part.</figcaption>
+        </figure>
+        <form method="post" action="{% url 'bookings:collection_cancel' item.token %}" class="team-invite__cancel">
+          {% csrf_token %}
+          <button class="btn btn--ghost btn--sm" type="submit">Annuler la cotisation et libérer le créneau</button>
+        </form>
+      </section>
+    {% endif %}
+
+    {# --- Qui a payé --------------------------------------------------------------------- #}
+    <section class="team-card" aria-labelledby="players-title">
+      <h2 class="h5" id="players-title">Qui a payé ?</h2>
+      {% if user.is_authenticated and figures.contributors %}
+        <ul class="team-players" role="list">
+          {% for row in figures.contributors %}
+            <li>
+              {% include "partials/_avatar.html" with person=row.user avatar_class="avatar--sm" %}
+              <span class="team-players__name">@{{ row.user.username }}{% if row.user.pk == item.captain_id %} <small>capitaine</small>{% endif %}</span>
+              <strong>{{ row.amount|xaf }}</strong>
+            </li>
+          {% endfor %}
+        </ul>
+      {% elif figures.contributors %}
+        <p class="muted">{{ figures.paid_count }} participant{{ figures.paid_count|pluralize }} {{ figures.paid_count|pluralize:"a,ont" }} déjà payé. Connecte-toi pour voir la liste.</p>
+      {% else %}
+        <p class="muted">Personne n'a encore payé.{% if is_captain %} Partage le lien à ton équipe !{% endif %}</p>
+      {% endif %}
+    </section>
+
+    <section class="team-card team-how" aria-labelledby="how-title">
+      <h2 class="h5" id="how-title">Comment ça marche</h2>
+      <ol role="list">
+        <li><strong>Chacun paie sa part</strong> avec MTN Mobile Money, Orange Money ou une carte, et reçoit son propre reçu avec QR code.</li>
+        <li><strong>Somme réunie :</strong> la réservation est réglée et le gestionnaire la confirme.</li>
+        <li><strong>Pas réunie avant la date limite :</strong> chaque part est remboursée automatiquement et le créneau est libéré.</li>
+      </ol>
+    </section>
+  </div>
+</div>
+{% endblock %}

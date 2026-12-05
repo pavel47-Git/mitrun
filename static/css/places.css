@@ -1417,3 +1417,422 @@
   gap: var(--s-4);
   max-width: 860px;
 }
+
+/* ==========================================================================
+   Cotisation d'équipe : choix « Qui paie ? » et page de la cagnotte
+   ========================================================================== */
+
+.payer-choice {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.payer-choice__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.payer-choice__option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.payer-choice__card {
+  display: grid;
+  gap: 2px;
+  height: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface-2);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.payer-choice__card strong {
+  font-size: var(--fs-sm);
+}
+
+.payer-choice__card small {
+  color: var(--c-text-2);
+  font-size: var(--fs-xs);
+}
+
+.payer-choice__option input:checked + .payer-choice__card {
+  border-color: var(--c-brand);
+  background: var(--c-brand-soft);
+}
+
+.payer-choice__option input:focus-visible + .payer-choice__card {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 2px;
+}
+
+.payer-choice__team {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--c-surface-2);
+}
+
+.payer-choice__team[hidden] {
+  display: none;
+}
+
+.payer-choice__team input,
+.payer-choice__team select {
+  width: 100%;
+}
+
+.payer-choice__share,
+.payer-choice__hint {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.payer-choice__share strong {
+  color: var(--c-brand);
+  font-size: 1.15rem;
+}
+
+.payer-choice__hint {
+  color: var(--c-text-2);
+  font-size: var(--fs-xs);
+}
+
+.booking-row__team {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--c-brand);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.team-joined {
+  display: grid;
+  gap: var(--s-3);
+  margin-bottom: var(--s-6);
+}
+
+.team-joined h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Page de la cotisation */
+.team {
+  display: grid;
+  gap: var(--s-6);
+  max-width: 1080px;
+}
+
+.team__head {
+  display: grid;
+  gap: 10px;
+}
+
+.team__title {
+  margin: 0;
+}
+
+.team__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team__facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: var(--c-surface-2);
+  color: var(--c-text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.team__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
+}
+
+.team-pot {
+  grid-row: span 2;
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-6);
+  border-radius: var(--r-xl);
+  background: #0b0b0b;
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.06);
+}
+
+.team-pot__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.team-pot__label {
+  margin: 0;
+  color: rgb(255 255 255 / 0.6);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.team-pot__amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+
+.team-pot__amount strong {
+  color: var(--c-brand);
+  font-size: clamp(2.6rem, 9vw, 4rem);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.team-pot__amount span {
+  color: rgb(255 255 255 / 0.65);
+  font-size: var(--fs-lg, 1.15rem);
+  font-weight: 700;
+}
+
+.team-pot__track {
+  height: 16px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.1);
+}
+
+.team-pot__track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #9fd6ea, var(--c-brand));
+  transition: width 0.8s var(--ease);
+}
+
+.team-pot.is-closed .team-pot__track span {
+  background: rgb(255 255 255 / 0.35);
+}
+
+.team-pot__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.team-pot__stats div {
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.06);
+}
+
+.team-pot__stats dt {
+  color: rgb(255 255 255 / 0.55);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.team-pot__stats dd {
+  margin: 2px 0 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.team-pot__actions {
+  display: grid;
+  gap: 10px;
+}
+
+.team-pot .btn--soft {
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+
+.team-note,
+.team-done {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.team-note {
+  color: rgb(255 255 255 / 0.65);
+}
+
+.team-done {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--c-brand);
+  color: var(--c-brand-ink);
+  font-weight: 700;
+}
+
+.team-receipts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-pot .btn--ghost {
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.2);
+}
+
+.team-card {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+}
+
+.team-card h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.team-invite__link {
+  display: flex;
+  gap: 8px;
+}
+
+.team-invite__link input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding-inline: 14px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-pill);
+  background: var(--c-surface-2);
+  color: var(--c-text);
+  font-size: var(--fs-xs);
+}
+
+.team-invite__qr {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.team-invite__qr svg {
+  width: 150px;
+  height: 150px;
+  padding: 8px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.team-invite__qr figcaption {
+  color: var(--c-text-2);
+  font-size: var(--fs-xs);
+}
+
+.team-invite__cancel {
+  justify-self: center;
+}
+
+.team-players {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-players li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--c-surface-2);
+}
+
+.team-players__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.team-players__name small {
+  color: var(--c-brand);
+  font-weight: 700;
+}
+
+.team-how ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--c-text-2);
+  font-size: var(--fs-sm);
+}
+
+.team-how strong {
+  color: var(--c-text);
+}
+
+@media (max-width: 820px) {
+  .team__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .team-pot {
+    grid-row: auto;
+    padding: var(--s-5);
+    border-radius: var(--r-lg);
+  }
+}
+
+@media (max-width: 420px) {
+  .payer-choice__options,
+  .payer-choice__team {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-pot__track span {
+    transition: none;
+  }
+}

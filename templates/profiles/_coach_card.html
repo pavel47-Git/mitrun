@@ -6,9 +6,9 @@ qui se termine en anneau autour de la photo de profil, texte blanc lisible, badg
 {% with member=coach.user %}
 <article class="coach-card is-link on-media">
   {% if member.profile.banner %}
-    <img class="coach-card__bg" src="{{ member.profile.banner.url }}" alt="" loading="lazy" decoding="async">
+    <img class="coach-card__bg {{ member.profile.banner|mono }}" src="{{ member.profile.banner.url }}" alt="" loading="lazy" decoding="async">
   {% else %}
-    <img class="coach-card__bg photo-mono" src="{% static 'img/photos/coach.jpg' %}" alt="" loading="lazy" decoding="async">
+    <img class="coach-card__bg {% site_asset_mono 'default_coach' %}" src="{% site_asset 'default_coach' %}" alt="" loading="lazy" decoding="async">
   {% endif %}
   <div class="coach-card__inner">
     <div class="coach-card__top">

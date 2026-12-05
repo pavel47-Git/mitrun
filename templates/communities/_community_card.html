@@ -3,15 +3,15 @@
 <article class="community-card is-link">
   <div class="community-card__banner on-media">
     {% if community.banner %}
-      <img src="{{ community.banner.url }}" alt="" loading="lazy" decoding="async">
+      <img class="{{ community.banner|mono }}" src="{{ community.banner.url }}" alt="" loading="lazy" decoding="async">
     {% else %}
-      <img class="photo-mono" src="{{ community.photo.url }}" alt="" loading="lazy" decoding="async">
+      <img class="{{ community.photo|mono:'mono' }}" src="{{ community.photo.url }}" alt="" loading="lazy" decoding="async">
     {% endif %}
     <span class="glass-chip community-card__sport">{{ community.get_sport_display }}</span>
     {% if community.is_private %}<span class="glass-chip community-card__private">{% icon "shield" 14 %} Privée</span>{% endif %}
   </div>
   <div class="community-card__body">
-    <img class="community-card__photo" src="{{ community.photo.url }}" alt="" width="72" height="72" loading="lazy">
+    <img class="community-card__photo {{ community.photo|mono }}" src="{{ community.photo.url }}" alt="" width="72" height="72" loading="lazy">
     <h3 class="community-card__name"><a class="card__link" href="{{ community.get_absolute_url }}">{{ community.name }}</a></h3>
     <p class="community-card__text">{{ community.description|truncatechars:110 }}</p>
     <div class="community-card__foot">

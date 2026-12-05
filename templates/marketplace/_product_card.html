@@ -2,7 +2,7 @@
 {# Carte produit : les photos défilent après 1/3 s de survol ; « Acheter » et icône panier. Paramètre : product. #}
 <article class="product-card is-link{% if not product.in_stock %} is-out{% endif %}">
   <div class="product-card__media" data-photos="{{ product.photo.url }}{% for image in product.images.all %}|{{ image.image.url }}{% endfor %}">
-    <img class="product-card__img" src="{{ product.photo.url }}" alt="{{ product.name }}" loading="lazy" decoding="async" width="600" height="600">
+    <img class="product-card__img {{ product.photo|mono }}" src="{{ product.photo.url }}" alt="{{ product.name }}" loading="lazy" decoding="async" width="600" height="600">
     <span class="glass-chip product-card__condition">{{ product.get_condition_display }}</span>
     {% if product.is_boosted %}<span class="badge product-card__sponsored">Sponsorisé</span>{% endif %}
     {% if not product.in_stock %}<span class="product-card__out">Rupture de stock</span>{% endif %}

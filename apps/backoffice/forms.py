@@ -19,8 +19,9 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.core.assets import mode_for, set_mode
 from apps.core.images import normalize_image
-from apps.core.models import SiteAsset
+from apps.core.models import DisplayMode, SiteAsset
 from apps.core.validators import inspect_upload
 from apps.events.models import FeaturedEvent, SportEvent
 from apps.finance.models import PlatformSettings
@@ -31,6 +32,20 @@ LARGE_TABLE = 200
 STAFF_ONLY_FIELDS = ("is_staff", "is_superuser")
 DATETIME_FORMAT = "%Y-%m-%dT%H:%M"
 IMAGE_MAX_WIDTH = 1920
+DISPLAY_SUFFIX = "__display"
+DISPLAY_HELP = "Seul l'affichage change : le fichier original reste intact. Tu peux revenir à la couleur à tout moment."
+
+
+class DisplayModeField(forms.ChoiceField):
+    """Choix « Couleur » / « Noir et blanc » d'une image, en deux boutons."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("label", "Mode d'affichage")
+        kwargs.setdefault("choices", DisplayMode.choices)
+        kwargs.setdefault("widget", forms.RadioSelect)
+        kwargs.setdefault("help_text", DISPLAY_HELP)
+        kwargs.setdefault("required", False)  # absent de l'envoi : mode inchangé
+        super().__init__(*args, **kwargs)
 
 
 class MemberField(forms.CharField):
@@ -118,6 +133,52 @@ class SectionForm(forms.ModelForm):
             ):
                 field.required = True
                 field.help_text = "Obligatoire."
+        self._add_display_fields()
+
+    # --- Mode d'affichage des images ----------------------------------------------------------
+
+    def _add_display_fields(self):
+        """Ajoute, juste après chaque champ image, le choix « Couleur » / « Noir et blanc »."""
+        self.display_fields = {}  # nom du champ de mode -> nom du champ image
+        ordered = {}
+        for name, field in self.fields.items():
+            ordered[name] = field
+            if isinstance(self._model_field(name), models.ImageField):
+                display_name = f"{name}{DISPLAY_SUFFIX}"
+                ordered[display_name] = DisplayModeField(initial=mode_for(self.instance, name))
+                self.display_fields[display_name] = name
+        self.fields = ordered
+
+    def display_field_for(self, image_name: str):
+        name = f"{image_name}{DISPLAY_SUFFIX}"
+        return self[name] if name in self.fields else None
+
+    def _save_display_modes(self, obj):
+        self.display_changes = {}
+        labels = dict(DisplayMode.choices)
+        for display_name, image_name in self.display_fields.items():
+            mode = self.cleaned_data.get(display_name)
+            if not mode or display_name not in self.changed_data:
+                continue
+            before = mode_for(obj, image_name)
+            if set_mode(obj, image_name, mode, self.user):
+                label = f"{image_name} (mode d'affichage)"
+                self.display_changes[label] = [str(labels.get(before, before)), str(labels.get(mode, mode))]
+
+    def save(self, commit=True):
+        obj = super().save(commit=commit)
+        self.display_changes = {}
+        if commit:
+            self._save_display_modes(obj)
+        else:
+            save_m2m = self.save_m2m
+
+            def save_all():
+                save_m2m()
+                self._save_display_modes(self.instance)
+
+            self.save_m2m = save_all
+        return obj
 
     def _model_field(self, name):
         try:
@@ -231,7 +292,7 @@ class PlatformSettingsForm(forms.ModelForm):
             "month_days": "Durée d'un mois de Booster ou de badge Vérifié.",
             "referral_rate": "Part de la première transaction du filleul reversée au parrain.",
             "referral_cap": "Montant maximal d'une récompense.",
-            "about_authors": "Un nom par ligne : affichés sur la page « Découvrir Mitrun ».",
+            "about_authors": "Un nom par ligne. Utilisé seulement tant qu'aucune fiche n'existe dans « Gestion des médias › Auteurs » (avec photo et rôle).",
             "about_story": "Un paragraphe par ligne vide.",
         }
 
@@ -245,17 +306,21 @@ class PlatformSettingsForm(forms.ModelForm):
 
 
 class SiteAssetForm(forms.Form):
-    """Remplacement d'un visuel du site (une image, ou une vidéo pour la carte Booster)."""
+    """
+    Remplacement d'un visuel du site (une image, ou une vidéo pour la carte Booster).
+    Le fichier envoyé rejoint la médiathèque ; l'ancien reste disponible dans l'historique.
+    """
 
     file = forms.FileField(label="Nouveau fichier")
-    alt = forms.CharField(label="Texte alternatif", max_length=200, required=False)
+    alt = forms.CharField(label="Texte alternatif", max_length=200, required=False,
+                          help_text="Décris l'image en quelques mots pour les lecteurs d'écran.")
 
     def __init__(self, *args, key: str, **kwargs):
         super().__init__(*args, **kwargs)
         self.key = key
         is_video = key == SiteAsset.Key.BOOSTER_VIDEO
         self.fields["file"].widget = forms.FileInput(
-            attrs={"accept": "video/mp4,video/webm" if is_video else "image/jpeg,image/png,image/webp"}
+            attrs={"accept": "video/mp4,video/webm" if is_video else "image/jpeg,image/png,image/webp", "data-bo-file": ""}
         )
         self.fields["file"].help_text = (
             "Vidéo MP4 ou WebM, 30 Mo maximum (idéalement moins de 1 Mo)." if is_video else "Photo JPEG, PNG ou WebP, 5 Mo maximum."
@@ -270,6 +335,31 @@ class SiteAssetForm(forms.Form):
         if self.key == SiteAsset.Key.LOGO:
             return upload
         return normalize_image(upload, max_width=IMAGE_MAX_WIDTH)
+
+
+class ImageReplaceForm(forms.Form):
+    """
+    Remplacement d'une image d'un contenu depuis sa fiche (couverture, photo, bannière…).
+    Fichier contrôlé (vraie signature, poids), puis réenregistré en JPEG optimisé
+    (orientation corrigée, 1920 px de large au plus, métadonnées retirées).
+    """
+
+    file = forms.FileField(
+        label="Nouvelle image",
+        help_text="Photo JPEG, PNG ou WebP, 5 Mo maximum. Elle est optimisée pour un chargement rapide.",
+        widget=forms.FileInput(attrs={"accept": "image/jpeg,image/png,image/webp", "data-bo-file": ""}),
+    )
+
+    def clean_file(self):
+        upload = self.cleaned_data["file"]
+        inspect_upload(upload, "image")
+        return normalize_image(upload, max_width=IMAGE_MAX_WIDTH)
+
+
+class DisplayModeForm(forms.Form):
+    """Changement du mode d'affichage d'une image, en un clic."""
+
+    mode = forms.ChoiceField(choices=DisplayMode.choices)
 
 
 class DecisionForm(forms.Form):

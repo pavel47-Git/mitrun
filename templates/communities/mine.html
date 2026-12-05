@@ -24,7 +24,7 @@
     <ul class="manage-list" role="list">
       {% for item in memberships %}
         <li class="manage-row">
-          <img class="community-thumb" src="{{ item.community.photo.url }}" alt="" width="56" height="56" loading="lazy">
+          <img class="community-thumb {{ item.community.photo|mono }}" src="{{ item.community.photo.url }}" alt="" width="56" height="56" loading="lazy">
           <div class="manage-row__main">
             <p class="manage-row__title"><a href="{{ item.community.get_absolute_url }}">{{ item.community.name }}</a></p>
             <p class="manage-row__meta">{{ item.community.get_sport_display }} · {{ item.community.get_visibility_display }}</p>

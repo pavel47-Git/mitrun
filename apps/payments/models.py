@@ -27,6 +27,7 @@ class Payment(models.Model):
         SUBSCRIPTION = "subscription", "Souscription à une offre"
         BOOSTER = "booster", "Booster"
         VERIFICATION = "verification", "Badge Vérifié"
+        TEAM = "team", "Cotisation d'équipe"
 
     class Method(models.TextChoices):
         MTN = "mtn", "MTN Mobile Money"

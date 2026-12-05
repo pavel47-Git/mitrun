@@ -1,0 +1,6 @@
+{# Filtre de période des graphiques (jour, semaine, mois, année). Paramètres : periods, period. #}
+<nav class="cluster bo-periods" aria-label="Regrouper les graphiques par">
+  {% for key, label in periods %}
+    <a class="chip{% if key == period %} is-active{% endif %}" href="?periode={{ key }}"{% if key == period %} aria-current="true"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

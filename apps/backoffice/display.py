@@ -15,6 +15,7 @@ from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
+from apps.core.assets import mono_class
 from apps.core.templatetags.mitrun_tags import xaf
 
 User = get_user_model()
@@ -63,6 +64,8 @@ def _file(value: FieldFile, *, large: bool = False):
     name = value.name.lower()
     css = "bo-thumb bo-thumb--lg" if large else "bo-thumb"
     if name.endswith(IMAGE_EXTENSIONS):
+        # Même rendu que sur le site : noir et blanc si l'équipe l'a choisi.
+        css = f"{css} {mono_class(value)}".strip()
         return format_html('<img class="{}" src="{}" alt="" loading="lazy">', css, value.url)
     if name.endswith(VIDEO_EXTENSIONS) and large:
         return format_html('<video class="{}" src="{}" controls muted playsinline preload="metadata"></video>', css, value.url)

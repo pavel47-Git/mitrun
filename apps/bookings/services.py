@@ -39,10 +39,14 @@ class BookingError(Exception):
 
 
 def blocking_filter(now=None) -> Q:
-    """Réservations qui occupent leur créneau : confirmées, payées, ou en cours de paiement (30 min)."""
+    """Réservations qui occupent leur créneau : confirmées, payées, en cours de paiement (30 min)
+    ou en cours de cotisation d'équipe (jusqu'à la date limite de la collecte)."""
     now = now or timezone.now()
-    return Q(status=Booking.Status.CONFIRMED) | Q(status=Booking.Status.PENDING, paid_at__isnull=False) | Q(
-        status=Booking.Status.PENDING, paid_at__isnull=True, created_at__gte=now - UNPAID_HOLD
+    return (
+        Q(status=Booking.Status.CONFIRMED)
+        | Q(status=Booking.Status.PENDING, paid_at__isnull=False)
+        | Q(status=Booking.Status.PENDING, paid_at__isnull=True, created_at__gte=now - UNPAID_HOLD)
+        | Q(status=Booking.Status.PENDING, paid_at__isnull=True, collection__status="open", collection__deadline__gt=now)
     )
 
 
@@ -53,10 +57,15 @@ def slot_bounds(day: date, start_hour: int, hours: int):
 
 
 def release_expired_holds(facility: Facility | None = None) -> int:
-    """Annule les réservations non payées après 30 minutes et libère leur créneau."""
+    """Annule les réservations non payées après 30 minutes et libère leur créneau.
+    Les cotisations d'équipe échues sont clôturées (participants remboursés) ; celles
+    encore ouvertes gardent leur créneau jusqu'à leur date limite."""
+    from . import team
+
+    team.expire_due()
     expired = Booking.objects.filter(
         status=Booking.Status.PENDING, paid_at__isnull=True, created_at__lt=timezone.now() - UNPAID_HOLD
-    )
+    ).exclude(collection__status="open")
     if facility is not None:
         expired = expired.filter(facility=facility)
     count = 0
@@ -157,7 +166,12 @@ def _slot_label(booking: Booking) -> str:
 
 
 @transaction.atomic
-def create_booking(facility: Facility, client, day: date, start_hour: int, hours: int, note: str = "") -> Booking:
+def create_booking(
+    facility: Facility, client, day: date, start_hour: int, hours: int, note: str = "", team: tuple[int, int] | None = None
+) -> Booking:
+    """``team`` = (participants, heures de collecte) pour une cotisation d'équipe ; sinon le client paie tout."""
+    from . import team as team_pay
+
     facility = Facility.objects.select_for_update().get(pk=facility.pk)
     if not facility.is_published:
         raise BookingError("Cet espace n'est pas ouvert aux réservations.")
@@ -177,6 +191,21 @@ def create_booking(facility: Facility, client, day: date, start_hour: int, hours
         price=facility.hourly_price * hours,
         note=note[:300],
     )
+    if team is not None:
+        try:
+            team_pay.check_captain(client)
+            collection = team_pay.start(booking, client, *team)
+        except team_pay.TeamError as error:
+            raise BookingError(str(error)) from error
+        notify(
+            client,
+            Notification.Kind.BOOKING_CREATED,
+            f"Cotisation lancée : {facility.name}",
+            f"{_slot_label(booking)}. Partage le lien à ton équipe : le créneau est gardé jusqu'au "
+            f"{timezone.localtime(collection.deadline):%d/%m à %H h %M}.",
+            url=collection.get_absolute_url(),
+        )
+        return booking
     try:
         payment = create_payment(
             payer=client,
@@ -236,6 +265,10 @@ def _lock(booking: Booking) -> Booking:
 
 
 def _refund_if_paid(booking: Booking, reason: str, actor) -> bool:
+    from . import team
+
+    if team.refund_completed(booking, reason, actor):
+        return True
     if booking.payment and booking.payment.status == Payment.Status.SUCCEEDED:
         refund_payment(booking.payment, reason, actor=actor)
         return True

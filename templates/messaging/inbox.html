@@ -33,7 +33,7 @@
           {% if header.person %}
             {% include "partials/_avatar.html" with person=header.person avatar_class="avatar--lg" %}
           {% elif header.community %}
-            <img class="chat-item__photo" src="{{ header.community.photo.url }}" alt="" width="48" height="48">
+            <img class="chat-item__photo {{ header.community.photo|mono }}" src="{{ header.community.photo.url }}" alt="" width="48" height="48">
           {% endif %}
           <span>
             <strong class="chat-head__title">{{ header.title }}</strong>

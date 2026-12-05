@@ -41,9 +41,9 @@
 
       <div class="hero__proof">
         <div class="avatar-stack" aria-hidden="true">
-          <span class="avatar"><img class="photo-mono" src="{% static 'img/photos/footballeur.jpg' %}" alt="" width="900" height="1100"></span>
-          <span class="avatar"><img class="photo-mono" src="{% static 'img/photos/coach.jpg' %}" alt="" width="1400" height="1000"></span>
-          <span class="avatar"><img class="photo-mono" src="{% static 'img/photos/pompes.jpg' %}" alt="" width="1200" height="1000"></span>
+          <span class="avatar"><img class="{% site_asset_mono 'home_avatar_1' %}" src="{% site_asset 'home_avatar_1' %}" alt="" width="900" height="1100"></span>
+          <span class="avatar"><img class="{% site_asset_mono 'home_avatar_2' %}" src="{% site_asset 'home_avatar_2' %}" alt="" width="1400" height="1000"></span>
+          <span class="avatar"><img class="{% site_asset_mono 'home_avatar_3' %}" src="{% site_asset 'home_avatar_3' %}" alt="" width="1200" height="1000"></span>
           <span class="avatar avatar--count">{% icon "plus" 18 %}</span>
         </div>
         <p>Sportifs, coachs, gestionnaires d'espaces, vendeurs et organisateurs, au même endroit.</p>
@@ -52,7 +52,7 @@
 
     <div class="hero__bento intro intro--late">
       <article class="photo-card hero__photo on-media">
-        <img class="photo-card__img photo-mono" src="{% site_asset 'home_visual' 'img/photos/athlete.jpg' %}" alt="Portrait d'un athlète en débardeur, en noir et blanc" width="1000" height="1300" fetchpriority="high">
+        <img class="photo-card__img {% site_asset_mono 'home_visual' %}" src="{% site_asset 'home_visual' 'img/photos/athlete.jpg' %}" alt="Portrait d'un athlète en débardeur, en noir et blanc" width="1000" height="1300" fetchpriority="high">
         <div class="card__top">
           <span class="glass-chip"><span class="glass-chip__dot">{% icon "check" 14 %}</span> Coachs vérifiés</span>
           <span class="corner" aria-hidden="true">{% icon "arrow-up-right" 18 %}</span>

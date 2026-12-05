@@ -8,11 +8,11 @@
 {% with profile=user.profile %}
 <div class="container space">
   {# En-tête de l'espace : bannière, photo, mode actif #}
-  <section class="space-head on-media" aria-labelledby="space-title">
+  <section class="space-head on-media banner-shade" data-banner-shade aria-labelledby="space-title">
     {% if profile.banner %}
-      <img class="space-head__bg" src="{{ profile.banner.url }}" alt="" decoding="async">
+      <img class="space-head__bg {{ profile.banner|mono }}" src="{{ profile.banner.url }}" alt="" decoding="async">
     {% else %}
-      <img class="space-head__bg photo-mono" src="{% static 'img/photos/piste.jpg' %}" alt="" decoding="async">
+      <img class="space-head__bg {% site_asset_mono 'dashboard_cover' %}" src="{% site_asset 'dashboard_cover' %}" alt="" decoding="async" fetchpriority="high">
     {% endif %}
     <div class="space-head__body">
       {% include "partials/_avatar.html" with person=user avatar_class="avatar--xl" %}
@@ -148,7 +148,7 @@
           {% for group in athlete_communities %}
             <li>
               <a class="dash-list__item" href="{{ group.url }}">
-                {% if group.photo %}<img class="athlete-group__photo" src="{{ group.photo }}" alt="" loading="lazy">{% else %}<span class="dash-list__icon">{% icon "users" 18 %}</span>{% endif %}
+                {% if group.photo %}<img class="athlete-group__photo{% if group.photo_mono %} photo-mono{% endif %}" src="{{ group.photo }}" alt="" loading="lazy">{% else %}<span class="dash-list__icon">{% icon "users" 18 %}</span>{% endif %}
                 <span class="dash-list__body"><span class="dash-list__title">{{ group.name }}</span><span class="dash-list__meta">{{ group.sport }} · {{ group.role }}</span></span>
                 <span class="dash-list__value">{{ group.members }} membre{{ group.members|pluralize }}</span>
               </a>

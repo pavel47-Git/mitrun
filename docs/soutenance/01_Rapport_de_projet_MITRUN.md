@@ -86,9 +86,9 @@ Enfin, à ma famille et à mes proches, pour leur soutien constant.
 
 **MITRUN — Creative Sport Ecosystem** est une plateforme web qui réunit, en un seul lieu, tout l'écosystème du sport amateur et professionnel au Cameroun : les **sportifs**, les **coachs**, les **gestionnaires d'espaces sportifs**, les **vendeurs d'articles de sport** et les **organisateurs d'événements**. Aujourd'hui, ces acteurs se cherchent sur des groupes WhatsApp, des pages Facebook et par le bouche-à-oreille ; les réservations se font par téléphone, les paiements en espèces ou par Mobile Money sans reçu, et aucun professionnel ne dispose d'outils simples pour suivre son activité.
 
-MITRUN répond à ce problème par un **écosystème intégré** : un réseau social sportif (publications, stories, commentaires, communautés, messagerie privée et de groupe), un annuaire de coachs et d'espaces avec **réservation en ligne**, une **boutique** multi-vendeurs, un module d'**événements**, et des **paiements** par **MTN Mobile Money, Orange Money et carte bancaire** (simulés dans cette version), avec **reçus vérifiables par QR code**. Chaque membre reste un sportif et peut ajouter une ou plusieurs **activités professionnelles** validées par l'équipe ; un **sélecteur de mode** lui permet de basculer instantanément vers son **espace pro**, qui affiche ses revenus et ses indicateurs en direct. L'équipe MITRUN pilote l'ensemble depuis un **back-office** de 29 sections, avec tableau de bord à 360°, modération, paramètres économiques et visuels du site modifiables sans code.
+MITRUN répond à ce problème par un **écosystème intégré** : un réseau social sportif (publications, stories, commentaires, communautés, messagerie privée et de groupe), un annuaire de coachs et d'espaces avec **réservation en ligne**, une **boutique** multi-vendeurs, un module d'**événements**, et des **paiements** par **MTN Mobile Money, Orange Money et carte bancaire** (simulés dans cette version), avec **reçus vérifiables par QR code**. Chaque membre reste un sportif et peut ajouter une ou plusieurs **activités professionnelles** validées par l'équipe ; un **sélecteur de mode** lui permet de basculer instantanément vers son **espace pro**, qui affiche ses revenus et ses indicateurs en direct. L'équipe MITRUN pilote l'ensemble depuis un **back-office** de 32 sections, avec tableau de bord à 360°, statistiques par rubrique, modération, paramètres économiques et une médiathèque qui gère toutes les images du site sans code (historique, retour à l'original, affichage en couleur ou en noir et blanc).
 
-La solution est développée en **Python / Django 6.1**, avec une base **MySQL 8.4** (SQLite reste possible pour une démonstration sans serveur), un design system en CSS natif et des modules JavaScript sans framework. Elle compte **19 applications Django**, **53 modèles de données**, **179 routes** et **146 gabarits**. Sa fiabilité est garantie par **459 tests automatiques, tous au vert**, et par une recette manuelle des parcours critiques. La sécurité a été traitée dès la conception : politique CSP stricte, protection CSRF, limitation des requêtes, verrouillage des connexions, contrôle de la vraie nature des fichiers envoyés et journal d'audit.
+La solution est développée en **Python / Django 6.1**, avec une base **MySQL 8.4** (SQLite reste possible pour une démonstration sans serveur), un design system en CSS natif et des modules JavaScript sans framework. Elle compte **19 applications Django**, **60 modèles de données**, **196 routes** et **158 gabarits**. Sa fiabilité est garantie par **587 tests automatiques, tous au vert**, et par une recette manuelle des parcours critiques. La sécurité a été traitée dès la conception : politique CSP stricte, protection CSRF, limitation des requêtes, verrouillage des connexions, contrôle de la vraie nature des fichiers envoyés et journal d'audit.
 
 Le modèle économique repose sur une **commission de 5 %** prélevée après une période de démarrage offerte, sur des services de visibilité (**Booster** à 2 500 FCFA, **badge Vérifié** à 1 250 FCFA) et sur un programme de **parrainage**. Les prochaines étapes sont le branchement des API de paiement réelles, la mise en ligne sur un hébergement MySQL, le temps réel par WebSocket et une application mobile.
 
@@ -98,9 +98,9 @@ Le modèle économique repose sur une **commission de 5 %** prélevée après un
 
 **MITRUN — Creative Sport Ecosystem** is a web platform that brings the entire Cameroonian sport ecosystem together in a single place: **athletes**, **coaches**, **sports facility managers**, **sporting goods sellers** and **event organizers**. Today, these players find each other through WhatsApp groups, Facebook pages and word of mouth; bookings are made over the phone, payments are made in cash or through Mobile Money without receipts, and professionals lack simple tools to monitor their business.
 
-MITRUN addresses this problem with an **integrated ecosystem**: a sports social network (posts, stories, comments, communities, private and group messaging), a directory of coaches and facilities with **online booking**, a multi-vendor **shop**, an **events** module, and **payments** through **MTN Mobile Money, Orange Money and bank card** (simulated in this version), with **receipts that can be verified by QR code**. Every member remains an athlete and can add one or more **professional activities**, approved by the MITRUN team; a **mode switcher** lets them jump instantly to their **pro space**, which shows revenue and key indicators in real time. The MITRUN team runs the whole platform from a 29-section **back office**, with a 360° dashboard, moderation tools, economic settings and site visuals that can be changed without writing code.
+MITRUN addresses this problem with an **integrated ecosystem**: a sports social network (posts, stories, comments, communities, private and group messaging), a directory of coaches and facilities with **online booking**, a multi-vendor **shop**, an **events** module, and **payments** through **MTN Mobile Money, Orange Money and bank card** (simulated in this version), with **receipts that can be verified by QR code**. Every member remains an athlete and can add one or more **professional activities**, approved by the MITRUN team; a **mode switcher** lets them jump instantly to their **pro space**, which shows revenue and key indicators in real time. The MITRUN team runs the whole platform from a 32-section **back office**, with a 360° dashboard, statistics per area, moderation tools, economic settings and a media library that manages every image of the site without code (history, one-click restore, colour or black-and-white display).
 
-The solution is built with **Python / Django 6.1**, a **MySQL 8.4** database (SQLite remains available for a serverless demo), a native CSS design system and framework-free JavaScript modules. It is made of **19 Django applications**, **53 data models**, **179 routes** and **146 templates**. Its reliability is backed by **459 automated tests, all passing**, and by a manual acceptance run of the critical user journeys. Security was addressed from the start: strict Content Security Policy, CSRF protection, rate limiting, login lockout, verification of the real type of uploaded files, and an audit log.
+The solution is built with **Python / Django 6.1**, a **MySQL 8.4** database (SQLite remains available for a serverless demo), a native CSS design system and framework-free JavaScript modules. It is made of **19 Django applications**, **60 data models**, **196 routes** and **158 templates**. Its reliability is backed by **587 automated tests, all passing**, and by a manual acceptance run of the critical user journeys. Security was addressed from the start: strict Content Security Policy, CSRF protection, rate limiting, login lockout, verification of the real type of uploaded files, and an audit log.
 
 The business model relies on a **5% commission** charged after a free start period, on visibility services (**Booster** at 2,500 XAF, **Verified badge** at 1,250 XAF) and on a **referral** programme. Next steps include connecting real payment APIs, hosting the MySQL database in production, adding WebSocket real-time features and building a mobile app.
 
@@ -108,9 +108,9 @@ The business model relies on a **5% commission** charged after a free start peri
 
 <div class="kpis">
 <div class="kpi"><strong>19</strong><span>applications Django</span></div>
-<div class="kpi"><strong>53</strong><span>modèles de données</span></div>
-<div class="kpi"><strong>459</strong><span>tests automatiques au vert</span></div>
-<div class="kpi"><strong>29</strong><span>sections de back-office</span></div>
+<div class="kpi"><strong>60</strong><span>modèles de données</span></div>
+<div class="kpi"><strong>587</strong><span>tests automatiques au vert</span></div>
+<div class="kpi"><strong>32</strong><span>sections de back-office</span></div>
 </div>
 
 <div style="page-break-after: always;"></div>
@@ -160,13 +160,13 @@ Le modèle économique de MITRUN repose sur des revenus **proportionnels à la v
 | O2 | **Fiabiliser** les transactions | 100 % des paiements réussis donnent un reçu numéroté et vérifiable |
 | O3 | **Outiller les professionnels** | Un espace pro avec revenus, statistiques en direct et exports CSV |
 | O4 | **Animer une communauté** | Fil, stories, commentaires, communautés et messagerie opérationnels |
-| O5 | **Permettre à l'équipe de piloter sans coder** | Paramètres économiques, bannières, visuels et modération dans le back-office |
-| O6 | **Garantir la qualité et la sécurité** | Au moins 190 tests automatiques exigés par le cahier des charges (459 livrés) ; CSP stricte, audit |
+| O5 | **Permettre à l'équipe de piloter sans coder** | Paramètres économiques, médiathèque (images, historique, couleur ou noir et blanc), statistiques et modération dans le back-office |
+| O6 | **Garantir la qualité et la sécurité** | Au moins 190 tests automatiques exigés par le cahier des charges (587 livrés) ; CSP stricte, audit |
 | O7 | **Offrir une expérience moderne** | Interface responsive, thèmes sombre et clair, accessibilité clavier |
 
 ## Périmètre du projet
 
-**Inclus dans la version 3.1 :** comptes et profils, demandes d'activité professionnelle et validation, coachs, espaces et réservations, avis, offres et souscriptions, boutique, panier et commandes, publications, stories, commentaires, signalements, communautés, messagerie, événements, notifications internes, rappels, recherche globale, paiements simulés, reçus, commission, Booster, badge Vérifié, parrainage, espace personnel, espace pro, back-office et réinitialisation du mot de passe.
+**Inclus dans la version 3.1 :** comptes et profils, demandes d'activité professionnelle et validation, coachs (jusqu'à 5 disciplines), espaces et réservations, cotisation d'équipe, avis, offres et souscriptions, boutique, panier et commandes, publications, stories avec éditeur plein écran, commentaires, signalements, communautés, messagerie, événements, notifications internes, rappels, recherche globale, paiements simulés, reçus, commission, Booster, badge Vérifié, parrainage, espace personnel, espace pro, back-office (statistiques par rubrique, médiathèque, auteurs de la page « Découvrir Mitrun ») et réinitialisation du mot de passe.
 
 **Hors périmètre de cette version :** encaissement réel auprès des opérateurs, envoi de SMS et d'e-mails de notification, application mobile native, temps réel par WebSocket.
 
@@ -278,6 +278,7 @@ Une fonctionnalité est considérée comme terminée lorsque :
 | **12** | Back-office de l'équipe (29 sections) | Pilotage de la plateforme |
 | **13** | Données de démonstration, recette, guide d'installation, archive | Version 3.1 livrée (422 tests) |
 | **Post-livraison** | Tableaux de bord 360°, réinitialisation du mot de passe, aperçus de liens partagés, cartes coachs et membres, passage à MySQL | 459 tests |
+| **Décembre 2026** | Cotisation d'équipe, éditeur de stories, coachs multi-disciplines, nouvel accueil, médiathèque avec historique, mode couleur / noir et blanc, auteurs de « Découvrir Mitrun », statistiques par rubrique, ergonomie du back-office | 587 tests |
 
 ## Outils et organisation
 
@@ -296,7 +297,7 @@ Une fonctionnalité est considérée comme terminée lorsque :
 | Risque identifié | Impact | Mesure prise |
 |---|---|---|
 | Ampleur fonctionnelle (19 domaines) pour un seul développeur | Retard, fonctionnalités incomplètes | Découpage en 14 phases livrables ; priorité aux parcours critiques |
-| Régressions lors des évolutions | Fonctionnalités cassées sans le savoir | 459 tests automatiques exécutés après chaque changement |
+| Régressions lors des évolutions | Fonctionnalités cassées sans le savoir | 587 tests automatiques exécutés après chaque changement |
 | Failles de sécurité (scripts injectés, fichiers piégés, force brute) | Vol de comptes, atteinte à l'image | Sécurité dès la phase 0 : CSP, CSRF, limitation, contrôle des fichiers, audit |
 | Absence d'accès aux API de paiement réelles | Impossible d'encaisser en vrai | Paiements simulés derrière une interface unique, prête à recevoir les vraies API |
 | Diversité des écrans (smartphones d'entrée de gamme) | Mauvaise expérience mobile | Conception mobile d'abord, vérification systématique à 390 px |
@@ -329,11 +330,11 @@ Le champ « mode actif » du compte mémorise la casquette sous laquelle le memb
 MITRUN suit l'architecture **Modèle – Vue – Gabarit (MVT)** de Django, enrichie d'une **couche de services** qui isole la logique métier.
 
 <div class="layers">
-<div class="layer"><strong>Navigateur</strong><span>Pages HTML rendues par le serveur · design system CSS (thèmes sombre et clair) · 30 modules JavaScript natifs (fenêtres, AJAX, graphiques, recadrage d'images, chat)</span></div>
+<div class="layer"><strong>Navigateur</strong><span>Pages HTML rendues par le serveur · design system CSS (thèmes sombre et clair) · 37 modules JavaScript natifs (fenêtres, AJAX, graphiques, recadrage d'images, chat, éditeur de stories)</span></div>
 <div class="layer"><strong>Sécurité</strong><span>HTTPS et HSTS en production · CSP avec jeton unique par page · CSRF · en-têtes de sécurité · limitation des requêtes · mode actif</span></div>
-<div class="layer"><strong>Vues et formulaires</strong><span>179 routes · contrôle des droits (<code>member_required</code>, <code>staff_required</code>) · validation des données · réponses HTML ou JSON</span></div>
+<div class="layer"><strong>Vues et formulaires</strong><span>196 routes · contrôle des droits (<code>member_required</code>, <code>staff_required</code>) · validation des données · réponses HTML ou JSON</span></div>
 <div class="layer"><strong>Services métier</strong><span>Paiements, commission, reçus, réservations, commandes, fil d'actualité, notifications, rappels : chaque règle de gestion est codée à un seul endroit</span></div>
-<div class="layer"><strong>Modèles et ORM</strong><span>53 modèles (tables), plus un modèle abstrait commun aux profils pro · 34 migrations · contraintes d'intégrité</span></div>
+<div class="layer"><strong>Modèles et ORM</strong><span>60 modèles (tables), plus un modèle abstrait commun aux profils pro · 43 migrations · contraintes d'intégrité</span></div>
 <div class="layer"><strong>Stockage</strong><span>Base MySQL 8.4, moteur InnoDB (SQLite en option) · dossier <code>media/</code> des fichiers envoyés · fichiers statiques versionnés</span></div>
 </div>
 
@@ -354,14 +355,14 @@ Le code est réparti en **19 applications Django**, chacune responsable d'un dom
 
 | Application | Domaine | Modèles principaux |
 |---|---|---|
-| `core` | Socle : sécurité, journal d'audit, accueil, recherche, rappels, visuels du site, démonstration | `AuditLog`, `SiteAsset`, `SiteBanner`, `FeaturedItem`, `ContactMessage`, `ReminderLog` |
+| `core` | Socle : sécurité, journal d'audit, accueil, recherche, rappels, médiathèque et modes d'affichage des images, auteurs de « Découvrir Mitrun », démonstration | `AuditLog`, `SiteAsset`, `SiteAssetVersion`, `ImageDisplay`, `ImageSlot`, `ImageVersion`, `SiteBanner`, `FeaturedItem`, `AboutAuthor`, `ContactMessage`, `ReminderLog` |
 | `accounts` | Compte membre, mode actif, parrainage, connexion, mot de passe oublié, espace personnel | `User`, `LoginThrottle` |
 | `profiles` | Profils publics, abonnements entre membres, annuaire des membres | `Profile`, `Follow` |
 | `professional_profiles` | Demandes d'activité pro et profils pro | `Activity`, `ProfessionalApplication`, `CoachProfile`, `FacilityManagerProfile`, `SellerProfile`, `OrganizerProfile` |
 | `payments` | Paiement générique simulé (MTN MoMo, Orange Money, carte) | `Payment` |
 | `finance` | Paramètres économiques, grand livre, reçus, Booster, Vérifié, parrainage | `PlatformSettings`, `LedgerEntry`, `Receipt`, `BoostSubscription`, `VerificationRequest`, `ReferralReward`, `ProClick` |
 | `facilities` | Espaces sportifs | `Facility` |
-| `bookings` | Réservations de coachs et d'espaces | `Booking` |
+| `bookings` | Réservations de coachs et d'espaces, cotisation d'équipe | `Booking`, `TeamCollection` |
 | `reviews` | Avis et notes | `Review` |
 | `offers` | Offres pro et souscriptions | `Offer`, `OfferPurchase` |
 | `marketplace` | Boutique, panier, commandes | `Category`, `Shop`, `Product`, `ProductImage`, `CartItem`, `Order`, `OrderItem` |
@@ -369,10 +370,10 @@ Le code est réparti en **19 applications Django**, chacune responsable d'un dom
 | `reports` | Signalements et historique de modération | `Report`, `ReportModerationHistory` |
 | `communities` | Communautés sportives | `Community`, `CommunityMembership` |
 | `messaging` | Messagerie privée et de groupe | `Conversation`, `ConversationMember`, `Message` |
-| `events` | Événements et inscriptions | `SportEvent`, `EventRegistration` |
+| `events` | Événements, inscriptions, mise en avant sur l'accueil | `SportEvent`, `EventRegistration`, `FeaturedEvent` |
 | `notifications` | Notifications internes | `Notification` |
 | `pro_space` | Espace pro en direct (revenus, statistiques, exports) | — (agrège les autres applications) |
-| `backoffice` | Back-office de l'équipe : 29 sections, pilotage, modération, paramètres | — (agrège les autres applications) |
+| `backoffice` | Back-office de l'équipe : 32 sections, pilotage, statistiques, modération, paramètres, médiathèque | — (agrège les autres applications) |
 
 ## Les parcours fonctionnels clés
 
@@ -380,7 +381,7 @@ Le code est réparti en **19 applications Django**, chacune responsable d'un dom
 
 - **Fil d'actualité** à quatre onglets : *Pour toi* (classement et diversité des auteurs), *Récent*, *Abonnements* et *Offres pro* ;
 - **Publications** avec texte, photos ou vidéo, j'aime, commentaires, réponses ciblées et j'aime de commentaires ;
-- **Stories** visibles 24 heures, avec compteur de vues et réactions ;
+- **Stories** visibles 24 heures, avec compteur de vues et réactions, créées dans un **éditeur plein écran** (galerie, appareil photo ou texte seul, texte déplaçable, emojis, recadrage) ;
 - **Abonnements** entre membres sans rechargement de page ;
 - **Signalement** d'un contenu pour six motifs (spam, harcèlement, contenu choquant, fausse information, arnaque, autre), traité par l'équipe.
 
@@ -391,9 +392,10 @@ Le code est réparti en **19 applications Django**, chacune responsable d'un dom
 
 ### Réservations et offres
 
-- **Annuaire des coachs et des espaces** avec cartes visuelles, notes et avis ;
+- **Annuaire des coachs et des espaces** avec cartes visuelles, notes et avis ; un coach peut afficher **jusqu'à 5 disciplines** ;
 - **Réservation** d'une séance ou d'un créneau, avec un cycle clair : *en attente → confirmée → terminée*, ou *refusée / annulée* ;
 - **Annulation gratuite jusqu'à 24 heures** avant le début, avec **remboursement** automatique ;
+- **Cotisation d'équipe** : le capitaine réserve un terrain et chaque coéquipier paie sa part par un lien d'invitation ; sans la somme à la date limite, tout le monde est remboursé ;
 - **Offres** (séances, programmes, abonnements) et **souscriptions** payées en ligne.
 
 ### Boutique
@@ -403,13 +405,14 @@ Le code est réparti en **19 applications Django**, chacune responsable d'un dom
 
 ### Événements
 
-- Événements **gratuits ou payants**, brouillons, inscriptions, rappels automatiques avant la date.
+- Événements **gratuits ou payants**, brouillons, inscriptions, rappels automatiques avant la date ;
+- **Mise en avant sur l'accueil** : l'équipe place un événement pour une période donnée ; il s'affiche dans une pile de cartes animée au défilement.
 
 ## Le moteur de paiement et le modèle économique
 
 ### Un paiement générique
 
-Un seul modèle `Payment` règle **six types d'achats** : commande, réservation, inscription à un événement, souscription à une offre, Booster et badge Vérifié. Il propose trois moyens de paiement — **MTN Mobile Money, Orange Money et carte bancaire** — et quatre statuts : *en attente, réussi, échoué, annulé*.
+Un seul modèle `Payment` règle **sept types d'achats** : commande, réservation, inscription à un événement, souscription à une offre, Booster, badge Vérifié et part d'une cotisation d'équipe. Il propose trois moyens de paiement — **MTN Mobile Money, Orange Money et carte bancaire** — et quatre statuts : *en attente, réussi, échoué, annulé*.
 
 > [!NOTE]
 > **Paiements simulés.** Dans cette version, l'encaissement est simulé : le client choisit son moyen de paiement et confirme. La simulation n'est active qu'en mode développement. L'architecture isole ce point d'entrée : brancher les API réelles des opérateurs ne modifiera ni les commandes, ni les réservations, ni la comptabilité.
@@ -457,14 +460,35 @@ Réservé aux comptes de l'équipe, le back-office permet de **piloter toute la 
 | Rubrique | Fonction |
 |---|---|
 | **Vue d'ensemble 360°** | Finances (moyens de paiement, revenus), membres, coachs, taux d'occupation des espaces sur 30 jours, boutique (articles les plus vendus, panier moyen), communautés, qualité ; actualisation en direct toutes les 30 secondes |
-| **29 sections de gestion** | Liste, ajout, détail, modification et suppression pour chaque type de donnée |
+| **32 sections de gestion** | Liste, ajout, détail, modification et suppression pour chaque type de donnée, rangées en 9 catégories dans le menu, avec une recherche |
+| **Statistiques par rubrique** | Utilisateurs, communauté, événements, coachs, espaces, boutique et finances ; par jour, semaine, mois ou année ; export CSV |
 | **Demandes pro et certifications** | Validation ou refus des activités professionnelles et des badges Vérifié |
 | **Modération** | Traitement des signalements : classer sans suite ou masquer le contenu, avec historique |
 | **Paramètres économiques** | Commission, démarrage offert, prix du Booster et du Vérifié, parrainage |
-| **Visuels du site** | Logo, bannières des pages, visuel de l'accueil, images par défaut, éléments « À la une » |
+| **Gestion des médias** | Toutes les images du site classées par page et par section : remplacer, annuler, restaurer l'original, historique complet (remplacer ne supprime jamais l'ancienne image ; seule une ancienne version peut être effacée, volontairement et après confirmation), affichage « Couleur » ou « Noir et blanc » ; bannières, « À la une », auteurs de la page « Découvrir Mitrun » |
 | **Journal d'audit** | Chaque création, modification, suppression et décision est enregistrée, avec les anciennes et les nouvelles valeurs |
 
 Les paiements, le grand livre, les reçus et le journal d'audit sont en **lecture seule** : un élément lié à un paiement ne peut pas être supprimé.
+
+**Ergonomie.** Chaque action sensible (supprimer, restaurer, refuser) demande une confirmation ; les boutons indiquent le chargement et ne peuvent pas être cliqués deux fois ; chaque image se prévisualise avant l'enregistrement ; un message clair confirme la réussite ou explique l'erreur. Le back-office garde l'identité MITRUN (noir, vert citron, Archivo) et s'adapte au téléphone et à la tablette.
+
+## Les évolutions de décembre 2026
+
+Après la livraison, la plateforme a continué de progresser sans toucher aux règles de gestion existantes. Chaque évolution est couverte par de nouveaux tests.
+
+| Évolution | Ce que ça change |
+|---|---|
+| **Cotisation d'équipe** | Le capitaine réserve un terrain, fixe le nombre de joueurs et une date limite ; chaque coéquipier paie sa part par un lien d'invitation. Chaque part est un vrai paiement MITRUN (grand livre, reçu à QR code). Le total ne peut jamais être dépassé ; sans la somme à l'échéance, tout le monde est remboursé et le créneau est libéré. |
+| **Éditeur de stories** | Publication plein écran depuis la galerie, l'appareil photo ou en texte seul : texte déplaçable et redimensionnable (4 polices, 7 couleurs), emojis, recadrage, plusieurs stories d'un coup, envoi compressé avec progression et « Réessayer ». |
+| **Coachs multi-disciplines** | Un coach choisit jusqu'à 5 disciplines, dans l'ordre ; la première est sa discipline principale. |
+| **Accueil retravaillé** | Section « Événements » en cartes empilées au défilement, événements mis en avant par l'équipe pour une période donnée, anneau de texte animé sur la carte « Paiement ». |
+| **Bouton « + » de l'en-tête** | Regroupe thème, recherche, notifications, messages et panier, avec une pastille qui additionne les compteurs. |
+| **Bannières lisibles** | L'ombre posée sous les textes s'adapte à la luminosité réelle de chaque image. |
+| **Gestion des médias** | Toutes les images du site, classées par page et par section. Remplacer une image ne supprime jamais l'ancienne : historique, « Annuler » et « Restaurer l'original » en un clic. |
+| **Couleur ou noir et blanc** | Pour chaque image, l'équipe choisit l'affichage « Couleur » ou « Noir et blanc », avec aperçu immédiat. Le fichier d'origine n'est jamais modifié : le noir et blanc est un simple filtre d'affichage, appliqué partout sur le site. |
+| **Auteurs de « Découvrir Mitrun »** | Les cartes portrait des auteurs (photo, prénom et NOM, rôle, courte description, carte vert citron inclinée derrière) se gèrent dans le back-office, rubrique *Gestion des médias › Auteurs*. |
+| **Statistiques par rubrique** | Utilisateurs, communauté, événements, coachs, espaces, boutique et finances, par jour, semaine, mois ou année, uniquement avec des données réelles, et export CSV. |
+| **Ergonomie du back-office** | Menu classé en 9 catégories avec recherche, demande de confirmation avant chaque action sensible, boutons qui indiquent le chargement, aperçu des images avant l'enregistrement, animations discrètes, affichage adapté au téléphone et à la tablette. |
 
 ## La sécurité, intégrée dès la conception
 
@@ -484,7 +508,7 @@ Les paiements, le grand livre, les reçus et le journal d'audit sont en **lectur
 
 ## Design et expérience utilisateur
 
-- **Direction artistique :** photographie de sport en noir et blanc, accent vert citron `#b8ff4f` sur fond noir `#050505`, police Archivo à largeur variable, titres en capitales, cartes arrondies et boutons en pilule ;
+- **Direction artistique :** photographie de sport en noir et blanc (chaque image peut aussi passer en couleur depuis le back-office), accent vert citron `#b8ff4f` sur fond noir `#050505`, police Archivo à largeur variable, titres en capitales, cartes arrondies et boutons en pilule ;
 - **Deux thèmes**, sombre (par défaut) et clair, choisis par le membre ;
 - **Responsive, mobile d'abord :** chaque écran est vérifié à 390 pixels de large, sans défilement horizontal ;
 - **Accessibilité :** navigation complète au clavier avec contour de focus visible, textes alternatifs, libellés pour les lecteurs d'écran, contrastes respectés ;
@@ -494,12 +518,12 @@ Les paiements, le grand livre, les reçus et le journal d'audit sont en **lectur
 ## Le projet en chiffres
 
 <div class="kpis kpis--six">
-<div class="kpi"><strong>18 750</strong><span>lignes de Python (hors tests et migrations)</span></div>
-<div class="kpi"><strong>5 280</strong><span>lignes de tests</span></div>
-<div class="kpi"><strong>146</strong><span>gabarits HTML</span></div>
-<div class="kpi"><strong>21</strong><span>feuilles de style (≈ 16 000 lignes)</span></div>
-<div class="kpi"><strong>30</strong><span>modules JavaScript</span></div>
-<div class="kpi"><strong>179</strong><span>routes</span></div>
+<div class="kpi"><strong>22 100</strong><span>lignes de Python (hors tests et migrations)</span></div>
+<div class="kpi"><strong>7 100</strong><span>lignes de tests</span></div>
+<div class="kpi"><strong>158</strong><span>gabarits HTML</span></div>
+<div class="kpi"><strong>22</strong><span>feuilles de style (≈ 19 600 lignes)</span></div>
+<div class="kpi"><strong>37</strong><span>modules JavaScript</span></div>
+<div class="kpi"><strong>196</strong><span>routes</span></div>
 </div>
 
 <div style="page-break-after: always;"></div>
@@ -518,8 +542,8 @@ Chaque test s'exécute sur une **base de données vierge** créée pour l'occasi
 ## Résultat de la campagne
 
 <div class="kpis">
-<div class="kpi kpi--ok"><strong>459</strong><span>tests exécutés</span></div>
-<div class="kpi kpi--ok"><strong>459</strong><span>tests réussis</span></div>
+<div class="kpi kpi--ok"><strong>587</strong><span>tests exécutés</span></div>
+<div class="kpi kpi--ok"><strong>587</strong><span>tests réussis</span></div>
 <div class="kpi"><strong>0</strong><span>échec · 0 erreur</span></div>
 <div class="kpi"><strong>≈ 1 min</strong><span>durée d'exécution complète sous MySQL</span></div>
 </div>
@@ -529,38 +553,38 @@ Chaque test s'exécute sur une **base de données vierge** créée pour l'occasi
 System check identified no issues (0 silenced).
 
 > python manage.py test
-Found 459 test(s).
-Ran 459 tests in 65.950s
+Found 587 test(s).
+Ran 587 tests in 59.043s
 OK
 ```
 
 > [!NOTE]
-> Le cahier des charges exigeait **au moins 190 tests**. La version 3.1 en livrait **422** ; les améliorations apportées après la livraison (tableaux de bord 360°, réinitialisation du mot de passe, aperçus de liens partagés, nouvelles cartes, passage à MySQL) portent le total à **459**, soit **2,4 fois l'exigence**.
+> Le cahier des charges exigeait **au moins 190 tests**. La version 3.1 en livrait **422** ; les améliorations apportées après la livraison (tableaux de bord 360°, réinitialisation du mot de passe, aperçus de liens partagés, nouvelles cartes, passage à MySQL) ont porté le total à **459** ; celles de décembre 2026 (cotisation d'équipe, éditeur de stories, disciplines des coachs, accueil, médiathèque, modes d'affichage des images, auteurs, statistiques) le portent à **587**, soit **plus de 3 fois l'exigence**.
 
 ## Répartition des tests par application
 
 | Application | Tests | Ce qui est vérifié |
 |---|:-:|---|
-| `core` | 86 | Règles d'unicité de la base sous MySQL, en-têtes de sécurité et CSP, fichiers piégés refusés, redirections sûres, recherche, rappels, accueil, logo, aperçus de liens, versions des fichiers statiques, données de démonstration |
+| `core` | 89 | Règles d'unicité de la base sous MySQL, en-têtes de sécurité et CSP, fichiers piégés refusés, redirections sûres, recherche, rappels, accueil, logo, aperçus de liens, versions des fichiers statiques, bouton « + » de l'en-tête, données de démonstration |
 | `accounts` | 47 | Inscription, conditions acceptées, parrainage, connexion et verrouillage, mot de passe oublié, espace personnel |
-| `backoffice` | 44 | 29 sections, droits d'accès, journal d'audit, paramètres, visuels, tableau de bord 360° |
+| `backoffice` | 99 | 32 sections, droits d'accès, journal d'audit, paramètres, tableau de bord 360°, statistiques, médiathèque (historique, annuler, restaurer, rien n'est supprimé), modes couleur / noir et blanc, auteurs, menu |
 | `finance` | 38 | Commission après la franchise, Booster cumulable, Vérifié validé ou remboursé, reçus et QR code, parrainage plafonné |
 | `marketplace` | 34 | Panier, stock, commandes, cycle de livraison, remboursement |
-| `posts` | 30 | Publications, réponses ciblées, j'aime, classement et diversité du fil, stories (vues, réactions, droits) |
-| `professional_profiles` | 25 | Demandes pro par activité, validation, mode actif |
+| `posts` | 48 | Publications, réponses ciblées, j'aime, classement et diversité du fil, stories (vues, réactions, droits, éditeur, textes posés) |
+| `professional_profiles` | 42 | Demandes pro par activité, validation, mode actif, disciplines des coachs (1 à 5) |
 | `offers` | 22 | Offres, souscriptions, paiement |
 | `profiles` | 21 | Profils, abonnements en AJAX, cartes coachs et membres |
 | `pro_space` | 17 | Statistiques en direct, revenus, exports CSV, tableaux de bord par rôle |
-| `bookings` | 16 | Réservation, confirmation, annulation gratuite jusqu'à 24 h et remboursement |
+| `bookings` | 35 | Réservation, confirmation, annulation gratuite jusqu'à 24 h et remboursement, cotisation d'équipe (parts, plafond, échéance, remboursements) |
 | `payments` | 15 | Moyens de paiement, statuts, idempotence (RG16) |
 | `messaging` | 14 | Photos, vocaux, fichiers interdits, réponses, modification sous 60 s, droits du groupe |
 | `reviews` | 13 | Avis, notes, droits |
-| `events` | 12 | Événements gratuits et payants, inscriptions |
+| `events` | 28 | Événements gratuits et payants, inscriptions, mise en avant sur l'accueil |
 | `facilities` | 9 | Espaces sportifs, créneaux |
 | `communities` | 8 | Adhésion, discussions de groupe |
 | `notifications` | 8 | Création et lecture des notifications |
 | `reports` | — | Couvert par les tests de `posts` et du `backoffice` (modération) |
-| **Total** | **459** | **Tous au vert** |
+| **Total** | **587** | **Tous au vert** |
 
 ## Recette manuelle des parcours critiques
 
@@ -610,8 +634,8 @@ Le projet MITRUN a atteint ses objectifs. La plateforme livrée réunit, dans un
 | O2 — Fiabiliser les transactions | ✅ | Reçus numérotés et QR code, grand livre, idempotence |
 | O3 — Outiller les professionnels | ✅ | Espace pro en direct, revenus, exports CSV |
 | O4 — Animer une communauté | ✅ | Fil, stories, communautés, messagerie |
-| O5 — Piloter sans coder | ✅ | Back-office de 29 sections, paramètres et visuels |
-| O6 — Qualité et sécurité | ✅ | 459 tests au vert, CSP, CSRF, audit, limitation |
+| O5 — Piloter sans coder | ✅ | Back-office de 32 sections, statistiques, paramètres et médiathèque |
+| O6 — Qualité et sécurité | ✅ | 587 tests au vert, CSP, CSRF, audit, limitation |
 | O7 — Expérience moderne | ✅ | Responsive, deux thèmes, accessibilité clavier |
 
 ## Retour d'expérience
@@ -619,7 +643,7 @@ Le projet MITRUN a atteint ses objectifs. La plateforme livrée réunit, dans un
 Ce projet a été une expérience de développement complète, de l'analyse à la livraison. J'en retiens plusieurs enseignements :
 
 - **Les fondations décident de tout.** Avoir posé la sécurité, le modèle utilisateur et le design system dès la phase 0 a rendu les 13 phases suivantes plus rapides et plus sûres.
-- **Les tests sont un filet de sécurité, pas une contrainte.** Avec plus de 450 tests, chaque évolution peut être faite sereinement : si quelque chose casse, on le sait immédiatement.
+- **Les tests sont un filet de sécurité, pas une contrainte.** Avec près de 600 tests, chaque évolution peut être faite sereinement : si quelque chose casse, on le sait immédiatement.
 - **Isoler la logique métier** dans des services a évité de dupliquer les règles (commission, remboursement, reçus) entre les vues, le back-office et les données de démonstration.
 - **Penser mobile d'abord** est indispensable pour un public qui navigue surtout sur smartphone.
 - **Les détails font la qualité perçue :** un bouton qui répond partout, une image recadrée sans marge, un aperçu de lien soigné inspirent confiance.
@@ -681,7 +705,7 @@ La commande `python manage.py mitrun_demo` charge un jeu de données cohérent e
 | `python manage.py migrate` | Créer ou mettre à jour la base de données |
 | `python manage.py mitrun_demo` | Charger les données de démonstration |
 | `python manage.py check` | Vérifier la configuration du projet |
-| `python manage.py test` | Exécuter les 459 tests automatiques |
+| `python manage.py test` | Exécuter les 587 tests automatiques |
 | `python manage.py runserver` | Lancer le site sur http://127.0.0.1:8000/ |
 | `python manage.py createsuperuser` | Créer un compte d'équipe |
 | `python manage.py mitrun_rappels` | Envoyer les rappels et faire le ménage (à planifier toutes les 10 minutes) |

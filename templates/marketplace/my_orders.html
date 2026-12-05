@@ -29,7 +29,7 @@
           </div>
           <div class="order-row__items">
             {% for item in order.items.all|slice:":4" %}
-              {% if item.product %}<img src="{{ item.product.photo.url }}" alt="{{ item.name }}" width="64" height="64" loading="lazy">{% endif %}
+              {% if item.product %}<img class="{{ item.product.photo|mono }}" src="{{ item.product.photo.url }}" alt="{{ item.name }}" width="64" height="64" loading="lazy">{% endif %}
             {% endfor %}
             <p class="order-row__summary">{% for item in order.items.all %}{{ item.quantity }} × {{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
           </div>

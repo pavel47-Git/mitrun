@@ -128,6 +128,150 @@ a.main-nav__link:hover {
   margin-left: 0;
 }
 
+/* Bouton flottant « + » : les icônes de la barre (thème, recherche, notifications,
+   messages, panier) sortent du bouton en colonne sous l'en-tête, une à une.
+   Ouverture : survol (souris), toucher ou clavier — voir static/js/modules/quick-dock.js. */
+.quick-dock {
+  position: relative;
+  display: inline-flex;
+}
+
+.quick-dock__toggle {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--c-brand);
+  color: var(--c-brand-ink);
+  box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  transition: background-color var(--dur-fast) var(--ease), transform var(--dur) var(--ease-spring),
+    box-shadow var(--dur) var(--ease);
+}
+
+.quick-dock__toggle:hover {
+  background: var(--c-brand-hover);
+  transform: scale(1.06);
+}
+
+.quick-dock__toggle:focus-visible {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 3px;
+}
+
+.quick-dock__plus {
+  transition: transform var(--dur) var(--ease-spring);
+}
+
+.quick-dock.is-open .quick-dock__toggle {
+  box-shadow: 0 0 0 6px rgb(190 255 80 / 0.16), 0 8px 20px -10px rgb(0 0 0 / 0.55);
+}
+
+/* Ouvert : le « + » pivote en « × ». */
+.quick-dock.is-open .quick-dock__plus {
+  transform: rotate(135deg);
+}
+
+/* Pastille globale : encre sombre sur le bouton vert (lisible dans les deux thèmes). */
+.quick-dock__badge {
+  top: -4px;
+  right: -4px;
+  background: var(--c-brand-ink);
+  color: var(--c-brand);
+  pointer-events: none;
+}
+
+.quick-dock__panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--r-pill);
+  background: var(--c-glass);
+  border: 1px solid var(--c-glass-border);
+  box-shadow: var(--shadow-2);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  transform: translateX(-50%) translateY(-18px) scale(0.6);
+  transform-origin: 50% 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform var(--dur) var(--ease-spring), opacity var(--dur-fast) var(--ease),
+    visibility 0s linear var(--dur);
+}
+
+/* Pont invisible entre le bouton et la colonne : le curseur ne « sort » jamais en passant de l'un à l'autre. */
+.quick-dock__panel::before {
+  content: "";
+  position: absolute;
+  inset: -16px -10px auto;
+  height: 18px;
+}
+
+.quick-dock.is-open .quick-dock__panel {
+  transform: translateX(-50%);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform var(--dur) var(--ease-spring), opacity var(--dur-fast) var(--ease), visibility 0s;
+}
+
+/* Chaque icône sort du bouton, l'une après l'autre (--i posé par le script). */
+.quick-dock__panel > * {
+  opacity: 0;
+  transform: translateY(calc(-1 * (var(--i, 0) + 1) * 26px)) scale(0.4);
+  transition: transform var(--dur) var(--ease-spring), opacity var(--dur-fast) var(--ease);
+}
+
+.quick-dock.is-open .quick-dock__panel > * {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+
+.quick-dock__panel .icon-btn:hover,
+.quick-dock__panel .icon-btn:focus-visible {
+  background: var(--c-surface-2);
+}
+
+.quick-dock__panel .icon-btn:focus-visible {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 1px;
+}
+
+/* Toutes les icônes sont visibles dans la colonne, y compris sur mobile (place suffisante). */
+.header-actions .quick-dock .hide-mobile {
+  display: inline-grid;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-dock__toggle,
+  .quick-dock__plus,
+  .quick-dock__panel,
+  .quick-dock__panel > *,
+  .quick-dock.is-open .quick-dock__panel,
+  .quick-dock.is-open .quick-dock__panel > * {
+    transition: none;
+  }
+
+  .quick-dock__panel,
+  .quick-dock__panel > * {
+    transform: translateX(-50%);
+  }
+
+  .quick-dock__panel > * {
+    transform: none;
+  }
+}
+
 .theme-toggle .icon--sun {
   display: none;
 }

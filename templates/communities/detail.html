@@ -8,14 +8,14 @@
 
 {% block content %}
 <div class="container section community">
-  <section class="community-hero on-media" aria-labelledby="community-title">
+  <section class="community-hero on-media banner-shade" data-banner-shade aria-labelledby="community-title">
     {% if community.banner %}
-      <img class="community-hero__banner" src="{{ community.banner.url }}" alt="" decoding="async">
+      <img class="community-hero__banner {{ community.banner|mono }}" src="{{ community.banner.url }}" alt="" decoding="async">
     {% else %}
-      <img class="community-hero__banner photo-mono" src="{{ community.photo.url }}" alt="" decoding="async">
+      <img class="community-hero__banner {{ community.photo|mono:'mono' }}" src="{{ community.photo.url }}" alt="" decoding="async">
     {% endif %}
     <div class="community-hero__body">
-      <img class="community-hero__photo" src="{{ community.photo.url }}" alt="Photo de {{ community.name }}" width="132" height="132">
+      <img class="community-hero__photo {{ community.photo|mono }}" src="{{ community.photo.url }}" alt="Photo de {{ community.name }}" width="132" height="132">
       <div class="community-hero__id">
         <div class="cluster">
           <span class="glass-chip">{{ community.get_sport_display }}</span>

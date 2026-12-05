@@ -2,7 +2,7 @@
 {% load static mitrun_tags %}
 
 {% block bo_title %}Pilotage{% endblock %}
-{% block bo_css %}<link rel="stylesheet" href="{% static 'css/pro_space.css' %}">{% endblock %}
+{% block bo_css %}<link rel="stylesheet" href="{% static 'css/pro_space.css' %}"><link rel="stylesheet" href="{% static 'css/dashboards.css' %}">{% endblock %}
 
 {% block bo_content %}
 <div data-bo-pilot>
@@ -30,21 +30,17 @@
 <div class="bo-charts">
   <section class="card card--surface bo-chart-card" aria-labelledby="c-volume">
     <div class="card__top"><h2 class="card__title" id="c-volume">Volume des paiements</h2><span class="muted">XAF par jour</span></div>
-    <div class="chart" data-bo-chart="volume" role="img" aria-label="Volume des paiements réussis par jour"></div>
+    <div class="viz viz--columns" data-bo-chart="volume" role="group" aria-label="Volume des paiements réussis par jour"></div>
   </section>
   <section class="card card--surface bo-chart-card" aria-labelledby="c-commissions">
     <div class="card__top"><h2 class="card__title" id="c-commissions">Commissions</h2><span class="muted">XAF par jour</span></div>
-    <div class="chart" data-bo-chart="commissions" role="img" aria-label="Commissions par jour"></div>
+    <div class="viz viz--columns" data-bo-chart="commissions" role="group" aria-label="Commissions par jour"></div>
   </section>
   <section class="card card--surface bo-chart-card bo-chart-card--wide" aria-labelledby="c-growth">
     <div class="card__top">
       <h2 class="card__title" id="c-growth">Croissance</h2>
-      <ul class="chart-legend" role="list">
-        <li class="chart-legend__item chart-legend__item--activity">Nouveaux membres</li>
-        <li class="chart-legend__item chart-legend__item--visits">Publications</li>
-      </ul>
     </div>
-    <div class="chart" data-bo-chart="growth" role="img" aria-label="Nouveaux membres et publications par jour"></div>
+    <div class="viz viz--columns" data-bo-chart="growth" role="group" aria-label="Nouveaux membres et publications par jour"></div>
   </section>
 </div>
 

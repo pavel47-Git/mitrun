@@ -24,7 +24,7 @@
         {% if facility and facility.cover %}
           <img id="cover-preview" src="{{ facility.cover.url }}" alt="Aperçu de la photo">
         {% else %}
-          <img id="cover-preview" class="photo-mono" src="{% static 'img/photos/espace.jpg' %}" alt="Image par défaut">
+          <img id="cover-preview" class="{% site_asset_mono 'default_facility' %}" src="{% site_asset 'default_facility' %}" alt="Image par défaut">
         {% endif %}
         <label class="btn btn--soft btn--sm media-editor__change" for="{{ form.cover.id_for_label }}">{% icon "plus" 16 %} Choisir une photo</label>
       </div>

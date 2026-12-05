@@ -24,7 +24,7 @@
         {% if event and event.cover %}
           <img id="event-cover-preview" src="{{ event.cover.url }}" alt="Aperçu de la photo">
         {% else %}
-          <img id="event-cover-preview" class="photo-mono" src="{% static 'img/photos/evenement.jpg' %}" alt="Image par défaut">
+          <img id="event-cover-preview" class="{% site_asset_mono 'default_event' %}" src="{% site_asset 'default_event' %}" alt="Image par défaut">
         {% endif %}
         <label class="btn btn--soft btn--sm media-editor__change" for="{{ form.cover.id_for_label }}">{% icon "plus" 16 %} Choisir une photo</label>
       </div>

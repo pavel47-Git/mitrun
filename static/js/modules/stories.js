@@ -126,6 +126,7 @@ function renderAuthor() {
     const img = document.createElement("img");
     img.src = author.avatar;
     img.alt = "";
+    if (author.avatar_mono) img.className = "photo-mono";
     avatar.append(img);
   } else {
     avatar.textContent = author.initials;
@@ -355,6 +356,7 @@ async function showViewers() {
         const img = document.createElement("img");
         img.src = viewer.avatar;
         img.alt = "";
+        if (viewer.avatar_mono) img.className = "photo-mono";
         avatar.append(img);
       } else {
         avatar.textContent = viewer.initials;

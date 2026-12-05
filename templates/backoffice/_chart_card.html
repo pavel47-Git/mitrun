@@ -1,0 +1,9 @@
+{% load mitrun_tags %}
+{# Carte d'un graphique à colonnes. Paramètres : chart (key, title, caption, wide, spec), span. Les évolutions dans le temps prennent toute la largeur. #}
+<section class="dash-card dash-card--flat {% if chart.wide or chart.spec.current %}dash-span-12{% else %}{{ span|default:'dash-span-6' }}{% endif %}" aria-labelledby="chart-{{ chart.key }}">
+  <div class="dash-card__head">
+    <p class="dash-label" id="chart-{{ chart.key }}">{{ chart.title }}</p>
+  </div>
+  {% if chart.caption %}<p class="dash-caption">{{ chart.caption }}</p>{% endif %}
+  <div class="viz viz--columns" data-viz="{{ chart.key }}" role="group" aria-label="{{ chart.title }} : graphique à colonnes ; survole ou touche une barre pour voir sa valeur"></div>
+</section>

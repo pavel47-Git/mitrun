@@ -1,23 +1,24 @@
 {% extends "backoffice/base.html" %}
 {% load static mitrun_tags posts_tags %}
 
-{% block bo_title %}Centre de contrôle{% endblock %}
+{% block bo_title %}Tableau de bord général{% endblock %}
 {% block bo_css %}<link rel="stylesheet" href="{% static 'css/dashboards.css' %}">{% endblock %}
 
 {% block bo_content %}
 {% with f=snap.finances m=snap.members c=snap.coaches t=snap.facilities s=snap.shop k=snap.community q=snap.quality %}
 <div class="bo-control" data-viz-source="bo-charts" data-live-root data-live-url="{% url 'backoffice:live' %}">
-  {{ snap.charts|json_script:"bo-charts" }}
+  {{ charts|json_script:"bo-charts" }}
 
   <header class="bo-head">
     <div>
-      <span class="eyebrow">Centre de contrôle</span>
+      <span class="eyebrow">Tableau de bord général</span>
       <h1 class="bo-head__title">Bonjour, {{ user.display_name }}<span class="hero__dot">.</span></h1>
-      <p class="muted">{% if todo_total %}{{ todo_total }} élément{{ todo_total|pluralize }} t'attend{{ todo_total|pluralize:"ent" }}.{% else %}Rien en attente : tout est traité.{% endif %} Vue 360° de la plateforme, 30 derniers jours comparés aux 30 précédents.</p>
+      <p class="muted">{% if todo_total %}{{ todo_total }} élément{{ todo_total|pluralize }} t'attend{{ todo_total|pluralize:"ent" }}.{% else %}Rien en attente : tout est traité.{% endif %} Vue d'ensemble de toute la plateforme, uniquement des données réelles. Évolutions : 30 derniers jours comparés aux 30 précédents ; graphiques : {{ board.span }}.</p>
     </div>
     <div class="cluster">
+      {% include "backoffice/_period_chips.html" %}
       <span class="live-pill" data-live-pill><span class="live-pill__dot" aria-hidden="true"></span><strong>Live</strong> <span>mis à jour à <time data-live-time>{{ snap.updated_at }}</time></span></span>
-      <a class="btn btn--soft" href="{% url 'backoffice:pilotage' %}">{% icon "chart" 18 %} Pilotage</a>
+      <a class="btn btn--soft" href="{% url 'backoffice:stats_index' %}">{% icon "chart" 18 %} Statistiques et rapports</a>
     </div>
   </header>
 
@@ -44,11 +45,20 @@
       <span class="dash-delta">+{{ m.new_30 }} nouveaux · {{ m.new_rate }} %</span>
     </a>
 
-    {# --- Encaissements (courbe spline) et répartition des paiements (anneau) -- #}
+    {# --- Une carte par rubrique (lien vers ses statistiques détaillées) ------- #}
+    {% for card in board.cards %}
+      <a class="dash-card dash-card--flat dash-span-4 bo-domain" href="{{ card.url }}" aria-labelledby="dom-{{ card.key }}">
+        <div class="dash-card__head"><p class="dash-label" id="dom-{{ card.key }}">{{ card.label }}</p><span class="dash-corner" aria-hidden="true">{% icon "arrow-up-right" 16 %}</span></div>
+        <p class="dash-kpi"><span data-count-to="{{ card.value }}">{{ card.value|amount }}</span><small>{{ card.unit }}</small></p>
+        <p class="dash-caption">{{ card.extra }}{% if card.delta or card.delta == 0 %} · <span class="bo-delta{% if card.delta < 0 %} is-down{% endif %}">{% if card.delta >= 0 %}+{% endif %}{{ card.delta }} %</span>{% endif %}</p>
+      </a>
+    {% endfor %}
+
+    {# --- Finances : encaissements et répartition (colonnes) -------------------- #}
     <section class="dash-card dash-card--hero dash-span-8" aria-labelledby="fin-title">
       <div class="dash-card__head">
-        <p class="dash-label" id="fin-title">Finances · encaissements sur 30 jours</p>
-        <ul class="viz-legend" role="list"><li>Encaissements</li><li class="is-violet">Commissions</li></ul>
+        <p class="dash-label" id="fin-title">Finances · encaissements et commissions</p>
+        <a class="dash-link" href="{% url 'backoffice:stats' 'finances' %}">Détail {% icon "arrow-up-right" 14 %}</a>
       </div>
       <dl class="dash-stats">
         <div><dt>Encaissé (30 j)</dt><dd class="is-lime">{{ f.revenue_30|amount }} XAF</dd></div>
@@ -56,7 +66,7 @@
         <div><dt>Paiements réussis</dt><dd>{{ f.payments }}</dd></div>
         <div><dt>Remboursés</dt><dd>{{ f.refunded|amount }} XAF</dd></div>
       </dl>
-      <div class="viz" data-viz="revenue" role="img" aria-label="Encaissements et commissions par jour sur 30 jours"></div>
+      <div class="viz viz--columns" data-viz="revenue" role="group" aria-label="Encaissements et commissions par période : graphique à colonnes"></div>
     </section>
 
     <section class="dash-card dash-span-4" aria-labelledby="mm-title">
@@ -64,112 +74,49 @@
         <p class="dash-label" id="mm-title">Répartition des paiements</p>
         <a class="dash-link" href="{% url 'backoffice:list' 'paiements' %}">Détail {% icon "arrow-up-right" 14 %}</a>
       </div>
-      <div class="viz viz--donut" data-viz="methods" role="img" aria-label="Répartition du chiffre d'affaires par moyen de paiement"></div>
-      <ul class="dash-legend" role="list">
-        {% for method in f.methods %}
-          <li class="is-{{ method.tone }}"><span>{{ method.label }}</span><strong>{{ method.total|amount }}</strong><span>{{ method.share }} %</span></li>
-        {% endfor %}
-      </ul>
+      <div class="viz viz--pie" data-viz="methods" role="group" aria-label="Chiffre d'affaires par moyen de paiement : diagramme circulaire ; survole ou touche une part pour voir son détail"></div>
     </section>
 
-    {# --- Membres, coachs, terrains ------------------------------------------- #}
-    <section class="dash-card dash-span-4" aria-labelledby="mem-title">
-      <div class="dash-card__head">
-        <p class="dash-label" id="mem-title">Utilisateurs</p>
-        <a class="dash-link" href="{% url 'backoffice:list' 'membres' %}">Membres {% icon "arrow-up-right" 14 %}</a>
-      </div>
-      <p class="dash-kpi dash-kpi--tone"><span data-count-to="{{ m.new_rate }}">{{ m.new_rate }}</span><small>%</small></p>
-      <p class="dash-caption">de nouveaux membres sur 30 jours</p>
-      <dl class="dash-stats">
-        <div><dt>Actifs (30 j)</dt><dd class="is-lime">{{ m.active_rate }} %</dd></div>
-        <div><dt>Membres au total</dt><dd><span data-live="members">{{ m.total }}</span></dd></div>
-        <div><dt>Pros validés</dt><dd>{{ m.pros }}</dd></div>
-      </dl>
-      <p class="dash-caption">{{ m.new_30 }} inscription{{ m.new_30|pluralize }} en 30 jours{% if m.new_delta is not None %} ({% if m.new_delta >= 0 %}+{% endif %}{{ m.new_delta }} %){% endif %} · inscriptions des 14 derniers jours :</p>
-      <div class="viz viz--sm" data-viz="members" role="img" aria-label="Inscriptions par jour sur 14 jours"></div>
+    {# --- Évolution : inscriptions, communauté, réservations ------------------- #}
+    <section class="dash-card dash-card--flat dash-span-6" aria-labelledby="sig-title">
+      <div class="dash-card__head"><p class="dash-label" id="sig-title">Utilisateurs · inscriptions</p><a class="dash-link" href="{% url 'backoffice:stats' 'utilisateurs' %}">Détail {% icon "arrow-up-right" 14 %}</a></div>
+      <div class="viz viz--columns" data-viz="signups" role="group" aria-label="Inscriptions par période : graphique à colonnes"></div>
+    </section>
+    <section class="dash-card dash-card--flat dash-span-6" aria-labelledby="con-title">
+      <div class="dash-card__head"><p class="dash-label" id="con-title">Communauté · contenus publiés</p><a class="dash-link" href="{% url 'backoffice:stats' 'communaute' %}">Détail {% icon "arrow-up-right" 14 %}</a></div>
+      <div class="viz viz--columns" data-viz="contents" role="group" aria-label="Publications, commentaires et stories par période : graphique à colonnes"></div>
+    </section>
+    <section class="dash-card dash-card--flat dash-span-8" aria-labelledby="res-title">
+      <div class="dash-card__head"><p class="dash-label" id="res-title">Événements, espaces et coachs · réservations</p><a class="dash-link" href="{% url 'backoffice:stats' 'espaces' %}">Détail {% icon "arrow-up-right" 14 %}</a></div>
+      <div class="viz viz--columns" data-viz="activity" role="group" aria-label="Inscriptions aux événements, réservations d'espaces et de coachs par période : graphique à colonnes"></div>
+    </section>
+    <section class="dash-card dash-card--flat dash-span-4" aria-labelledby="acc-title">
+      <div class="dash-card__head"><p class="dash-label" id="acc-title">Types de comptes · répartition</p><a class="dash-link" href="{% url 'backoffice:stats' 'utilisateurs' %}">Détail {% icon "arrow-up-right" 14 %}</a></div>
+      <p class="dash-caption">Chaque compte est compté une seule fois, selon son activité principale.</p>
+      <div class="viz viz--pie" data-viz="accounts" role="group" aria-label="Répartition des comptes par type : diagramme circulaire ; survole ou touche une part pour voir son détail"></div>
     </section>
 
-    <section class="dash-card dash-card--violet dash-span-4" aria-labelledby="coach-title">
+    {# --- Types de comptes et À traiter ----------------------------------------- #}
+    <section class="dash-card dash-card--flat dash-span-8" aria-labelledby="types-title">
       <div class="dash-card__head">
-        <p class="dash-label" id="coach-title">Coachs</p>
-        <a class="dash-link" href="{% url 'backoffice:list' 'profils-coachs' %}">Profils {% icon "arrow-up-right" 14 %}</a>
+        <p class="dash-label" id="types-title">Types de comptes</p>
+        <a class="dash-link" href="{% url 'backoffice:stats' 'utilisateurs' %}">Utilisateurs et comptes {% icon "arrow-up-right" 14 %}</a>
       </div>
-      <p class="dash-kpi"><span data-count-to="{{ c.validated }}">{{ c.validated }}</span><small>coachs validés</small></p>
-      <dl class="dash-stats">
-        <div><dt>Candidatures</dt><dd class="is-amber">{{ c.pending }}</dd></div>
-        <div><dt>Séances réservées</dt><dd class="is-violet">{{ c.sessions_booked }}</dd></div>
-        <div><dt>Séances faites</dt><dd>{{ c.sessions_done }}</dd></div>
-      </dl>
-      <p class="dash-caption">{{ c.offers }} offre{{ c.offers|pluralize }} de coach en ligne · {{ c.monthly_active }} abonnement{{ c.monthly_active|pluralize }} mensuel{{ c.monthly_active|pluralize }} actif{{ c.monthly_active|pluralize }}.</p>
-      <a class="btn btn--soft btn--sm" href="{% url 'pro:review_list' %}">{% icon "bolt" 16 %} {{ c.pending_all }} demande{{ c.pending_all|pluralize }} pro à traiter</a>
-    </section>
-
-    <section class="dash-card dash-card--amber dash-span-4" aria-labelledby="fac-title">
-      <div class="dash-card__head">
-        <p class="dash-label" id="fac-title">Terrains</p>
-        <a class="dash-link" href="{% url 'backoffice:list' 'reservations' %}">Réservations {% icon "arrow-up-right" 14 %}</a>
+      <div class="bo-table-wrap">
+        <table class="bo-table bo-stats-table">
+          <thead><tr><th scope="col">Type</th><th scope="col">Comptes</th><th scope="col">Part</th><th scope="col">30 derniers jours</th></tr></thead>
+          <tbody>
+            {% for row in board.account_types %}
+              <tr>
+                <th scope="row"><a href="{{ row.url }}">{{ row.label }}</a></th>
+                <td><strong>{{ row.count|amount }}</strong></td>
+                <td><span class="bo-share"><span class="bo-share__track" aria-hidden="true"><span data-width="{{ row.share }}"></span></span>{{ row.share }} %</span></td>
+                <td>+{{ row.new }} {{ row.new_label }}{% if row.delta or row.delta == 0 %} <span class="bo-delta{% if row.delta < 0 %} is-down{% endif %}">({% if row.delta >= 0 %}+{% endif %}{{ row.delta }} %)</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-      <p class="dash-kpi"><span data-count-to="{{ t.online }}">{{ t.online }}</span><small>infrastructures en ligne</small></p>
-      <div class="meter">
-        <div class="meter__legend"><span>Taux d'occupation · 30 prochains jours</span><strong>{{ t.occupancy }} %</strong></div>
-        <div class="meter__track" aria-hidden="true"><span data-width="{{ t.occupancy }}"></span></div>
-        <div class="meter__legend"><span>{{ t.hours_next }} h réservées</span><span>sur {{ t.capacity_next }} h ouvertes</span></div>
-      </div>
-      <dl class="dash-stats">
-        <div><dt>Heures au total</dt><dd class="is-amber">{{ t.hours_total }} h</dd></div>
-        <div><dt>À confirmer</dt><dd>{{ t.to_confirm }}</dd></div>
-      </dl>
-      <div class="viz viz--sm" data-viz="facilities" role="img" aria-label="Heures réservées par jour sur 14 jours"></div>
-    </section>
-
-    {# --- Boutique, communautés --------------------------------------------- #}
-    <section class="dash-card dash-span-7" aria-labelledby="shop-title">
-      <div class="dash-card__head">
-        <p class="dash-label" id="shop-title">Boutique</p>
-        <a class="dash-link" href="{% url 'backoffice:list' 'commandes' %}">Commandes {% icon "arrow-up-right" 14 %}</a>
-      </div>
-      <div class="bo-shop">
-        <div class="bo-shop__main">
-          <p class="dash-kpi dash-kpi--tone"><span data-count-to="{{ s.sales }}">{{ s.sales|amount }}</span><small>XAF de ventes</small></p>
-          <dl class="dash-stats">
-            <div><dt>Panier moyen</dt><dd class="is-lime">{{ s.basket|amount }} XAF</dd></div>
-            <div><dt>Commandes</dt><dd>{{ s.orders }}</dd></div>
-            <div><dt>À expédier</dt><dd class="is-amber">{{ s.to_ship }}</dd></div>
-            <div><dt>Ruptures</dt><dd>{{ s.out_of_stock }} / {{ s.products }}</dd></div>
-          </dl>
-          <div class="viz viz--sm" data-viz="shop" role="img" aria-label="Ventes par jour sur 14 jours"></div>
-        </div>
-        <div class="bo-shop__top">
-          <p class="dash-card__title">Articles les plus vendus</p>
-          {% if s.top %}
-            <ol class="hbars" role="list">
-              {% for item in s.top %}
-                <li>
-                  <span class="hbars__label">{{ item.name }} <small>· {{ item.revenue|xaf }}</small></span>
-                  <span class="hbars__value">× {{ item.sold }}</span>
-                  <span class="hbars__track" aria-hidden="true"><span data-width="{{ item.share }}"></span></span>
-                </li>
-              {% endfor %}
-            </ol>
-          {% else %}<p class="dash-empty">Aucune vente pour l'instant.</p>{% endif %}
-        </div>
-      </div>
-    </section>
-
-    <section class="dash-card dash-card--violet dash-span-5" aria-labelledby="com-title">
-      <div class="dash-card__head">
-        <p class="dash-label" id="com-title">Communautés &amp; événements</p>
-        <a class="dash-link" href="{% url 'backoffice:list' 'communautes' %}">Groupes {% icon "arrow-up-right" 14 %}</a>
-      </div>
-      <p class="dash-kpi"><span data-count-to="{{ k.groups }}">{{ k.groups }}</span><small>groupes actifs · {{ k.groups_talking }} ont discuté ce mois</small></p>
-      <dl class="dash-stats">
-        <div><dt>Messages (30 j)</dt><dd class="is-violet"><span data-live="messages_30">{{ k.messages_30|amount }}</span></dd></div>
-        <div><dt>Membres des groupes</dt><dd>{{ k.members }}</dd></div>
-        <div><dt>Inscriptions</dt><dd class="is-lime">{{ k.registrations }}</dd></div>
-        <div><dt>Événements à venir</dt><dd>{{ k.events_upcoming }}</dd></div>
-      </dl>
-      <p class="dash-caption">Messages échangés sur 14 jours ({{ k.messages|amount }} au total) :</p>
-      <div class="viz viz--md" data-viz="community" role="img" aria-label="Messages échangés par jour sur 14 jours"></div>
     </section>
 
     {# --- À traiter, qualité, activité ---------------------------------------- #}
@@ -224,31 +171,16 @@
       {% else %}<p class="dash-empty">Aucune activité enregistrée pour l'instant.</p>{% endif %}
     </section>
 
-    {# --- Contenus du site (CMS) ------------------------------------------------ #}
-    <section class="dash-card dash-card--flat dash-span-12" aria-labelledby="cms-title">
+    <section class="dash-card dash-card--flat dash-span-4" aria-labelledby="media-title">
       <div class="dash-card__head">
-        <p class="dash-label" id="cms-title">Contenus du site · bannières hero</p>
-        <div class="cluster">
-          <a class="dash-link" href="{% url 'backoffice:list' 'a-la-une' %}">{{ q.featured }} élément{{ q.featured|pluralize }} à la une {% icon "arrow-up-right" 14 %}</a>
-          <a class="dash-link" href="{% url 'backoffice:visuals' %}">Visuels du site {% icon "arrow-up-right" 14 %}</a>
-        </div>
+        <p class="dash-label" id="media-title">Gestion des médias</p>
+        <a class="dash-link" href="{% url 'backoffice:visuals' %}">Médiathèque {% icon "arrow-up-right" 14 %}</a>
       </div>
-      <div class="bo-cms">
-        <a class="bo-cms__hero" href="{% url 'backoffice:visuals' %}#visuel-home_visual">
-          <img src="{{ q.hero_url }}" alt="Grand visuel de l'accueil" loading="lazy">
-          <span class="bo-cms__caption"><strong>Accueil · grand visuel</strong><span class="badge {% if q.hero_custom %}badge--verified{% else %}badge--neutral{% endif %}">{% if q.hero_custom %}Personnalisé{% else %}D'origine{% endif %}</span></span>
-        </a>
-        <ul class="bo-cms__banners" role="list">
-          {% for page in q.pages %}
-            <li>
-              <a class="bo-cms__banner" href="{{ page.edit }}">
-                {% if page.url %}<img src="{{ page.url }}" alt="" loading="lazy">{% else %}<span class="bo-cms__empty">{% icon "image" 22 %}</span>{% endif %}
-                <span class="bo-cms__caption"><strong>{{ page.label }}</strong><span class="badge {% if page.active %}badge--verified{% elif page.banner %}badge--booked{% else %}badge--neutral{% endif %}">{% if page.active %}En ligne{% elif page.banner %}Désactivée{% else %}À créer{% endif %}</span></span>
-              </a>
-            </li>
-          {% endfor %}
-        </ul>
-      </div>
+      <a class="bo-cms__hero" href="{% url 'backoffice:visuals' %}#visuel-home_visual">
+        <img src="{{ q.hero_url }}" alt="Grand visuel de l'accueil" loading="lazy" decoding="async">
+        <span class="bo-cms__caption"><strong>Accueil · bannière principale</strong><span class="badge {% if q.hero_custom %}badge--verified{% else %}badge--neutral{% endif %}">{% if q.hero_custom %}Personnalisé{% else %}D'origine{% endif %}</span></span>
+      </a>
+      <p class="dash-caption">{{ q.banners_active }} bannière{{ q.banners_active|pluralize }} de page en ligne · {{ q.featured }} élément{{ q.featured|pluralize }} à la une. Toutes les images du site, classées par page.</p>
     </section>
   </div>
 </div>

@@ -1449,3 +1449,8 @@
     font-size: var(--fs-2xs);
   }
 }
+
+/* Le texte de la boutique est à gauche : on garde un voile latéral léger en plus de l'ombre du bas. */
+.shop-hero.banner-shade {
+  --shade-extra: linear-gradient(100deg, rgb(5 5 5 / 0.62) 0%, rgb(5 5 5 / 0.28) 50%, rgb(5 5 5 / 0) 80%);
+}

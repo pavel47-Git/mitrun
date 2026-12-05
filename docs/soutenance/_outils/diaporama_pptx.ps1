@@ -224,7 +224,7 @@ try {
     # 7 · Architecture -------------------------------------------------------------------------
     $s = NewSlide $PAPER 'architecture'
     Head $s '[ ARCHITECTURE ]' 'DJANGO, MYSQL ET UNE COUCHE DE SERVICES' $false | Out-Null
-    $layers = @(@('Navigateur', ' · HTML, CSS et JavaScript natifs'), @('Sécurité', ' · HTTPS, CSP, CSRF, sessions'), @('Vues et formulaires', ' · droits, validation, limitation'), @('Services métier', ' · les 18 règles de gestion, à un seul endroit'), @('Base de données', " · MySQL 8.4 (InnoDB), via l’ORM Django"))
+    $layers = @(@('Navigateur', ' · HTML, CSS et JavaScript natifs'), @('Sécurité', ' · HTTPS, CSP, CSRF, sessions'), @('Vues et formulaires', ' · droits, validation, limitation'), @('Services métier', ' · les 21 règles de gestion, à un seul endroit'), @('Base de données', " · MySQL 8.4 (InnoDB), via l’ORM Django"))
     for ($i = 0; $i -lt 5; $i++) {
         $key = ($i -eq 3)
         $bar = Box $s 64 (140 + $i * 50) 460 40 $(if ($key) { $LIME } else { $WHITE }) $(if ($key) { $null } else { $LINE_L }) 0.2
@@ -233,7 +233,7 @@ try {
         $r.Characters(1, $layers[$i][0].Length).Font.Bold = -1
         Anim $s $bar $FLY $AUTO (0.15 + 0.1 * $i) 0.5 4
     }
-    $nums = @(@('19', 'applications'), @('53', 'tables'), @('179', 'routes'), @('3', 'dépendances : Django, Pillow, mysqlclient'))
+    $nums = @(@('19', 'applications'), @('60', 'tables'), @('196', 'routes'), @('3', 'dépendances : Django, Pillow, mysqlclient'))
     for ($i = 0; $i -lt 4; $i++) {
         $x = 552 + ($i % 2) * 176; $y = 140 + [math]::Floor($i / 2) * 124
         $b = Box $s $x $y 164 112 $WHITE $LINE_L 0.1
@@ -290,7 +290,7 @@ try {
     $s = NewSlide $INK2 'backoffice'
     Head $s '[ BACK-OFFICE ]' "L’ÉQUIPE PILOTE TOUT, SANS CODER" $true | Out-Null
     $pic = Pic $s '27-backoffice.jpg' 64 140 480 300 $true
-    $lst = Txt $s "Vue à 360° en direct`r29 sections de gestion`rValidation des pros et des badges`rModération des signalements`rCommission et prix réglables`rBannières et visuels sans code`rJournal d’audit de chaque action" 572 150 324 300 15 $WHITE
+    $lst = Txt $s "Vue à 360° en direct`r32 sections, statistiques par rubrique`rValidation des pros et des badges`rModération des signalements`rCommission et prix réglables`rMédiathèque : historique, couleur ou N&B`rJournal d’audit de chaque action" 572 150 324 300 15 $WHITE
     $pf = $lst.TextFrame.TextRange.ParagraphFormat; $pf.Bullet.Visible = -1; $pf.Bullet.Character = 8226; $pf.Bullet.Font.Color.RGB = (C $LIME); $pf.SpaceAfter = 8
     $lst.TextFrame.Ruler.Levels.Item(1).FirstMargin = 0; $lst.TextFrame.Ruler.Levels.Item(1).LeftMargin = 16
     Anim $s $pic $FADE $AUTO 0.1 0.6; Anim $s $lst $FLY $AUTO 0.35 0.6 4
@@ -327,10 +327,10 @@ try {
     # 14 · Qualité ----------------------------------------------------------------------------
     $s = NewSlide $INK2 'qualite'
     $eb = Txt $s '[ QUALITÉ ]' 64 60 400 18 12 $LIME $FONT_BS $true; $eb.TextFrame2.TextRange.Font.Spacing = 2
-    $giant = Txt $s '459' 64 96 440 210 190 $LIME $FONT_H
+    $giant = Txt $s '587' 64 96 440 210 190 $LIME $FONT_H
     $cap = Txt $s 'tests automatiques, tous au vert' 64 318 440 30 20 $WHITE
     Anim $s $eb $FADE $AUTO 0; Anim $s $giant $ZOOM $AUTO 0.1 0.8; Anim $s $cap $FADE $AUTO 0.7
-    $stats = @(@('2,4 ×', "l’exigence du cahier des charges (190 tests)"), @('≈ 0,2 s', 'pour générer une page (médiane, sous MySQL)'), @('0', 'erreur au contrôle de Django'))
+    $stats = @(@('3 ×', "l’exigence du cahier des charges (190 tests)"), @('≈ 0,2 s', 'pour générer une page (médiane, sous MySQL)'), @('0', 'erreur au contrôle de Django'))
     for ($i = 0; $i -lt 3; $i++) {
         $y = 120 + $i * 96
         $a = Txt $s $stats[$i][0] 540 $y 356 48 42 $WHITE $FONT_H

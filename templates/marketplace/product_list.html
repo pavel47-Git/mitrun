@@ -7,9 +7,9 @@
 
 {% block content %}
 <div class="container section">
-  <section class="shop-hero on-media" aria-labelledby="shop-hero-title">
+  <section class="shop-hero on-media banner-shade" data-banner-shade aria-labelledby="shop-hero-title">
     {% site_banner "boutique" as shop_banner %}
-    <img class="shop-hero__img" src="{% if shop_banner %}{{ shop_banner.url }}{% else %}{% static 'img/photos/boutique.jpg' %}{% endif %}" alt="" decoding="async">
+    <img class="shop-hero__img{% if shop_banner %}{% if shop_banner.mono %} photo-mono{% endif %}{% else %} {% site_asset_mono 'shop_hero' %}{% endif %}" src="{% if shop_banner %}{{ shop_banner.url }}{% else %}{% site_asset 'shop_hero' %}{% endif %}" alt="" decoding="async" fetchpriority="high">
     <div class="shop-hero__body">
       <span class="eyebrow">Boutique MITRUN</span>
       <h1 class="display shop-hero__title" id="shop-hero-title">Équipe-toi<span class="hero__dot">.</span><br>Joue mieux<span class="hero__dot">.</span></h1>

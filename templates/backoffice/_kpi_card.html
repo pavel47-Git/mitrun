@@ -1,0 +1,10 @@
+{% load mitrun_tags %}
+{# Carte de chiffre clé. Paramètres : kpi (label, value, suffix, extra, delta, url, tone), span. #}
+{% with tone=kpi.tone|default:"white" %}
+<{% if kpi.url %}a href="{{ kpi.url }}"{% else %}div{% endif %} class="dash-card dash-card--fill-{{ tone }} {{ span|default:'dash-span-3' }} bo-kpi-card">
+  <div class="dash-card__head"><p class="dash-label">{{ kpi.label }}</p>{% if kpi.url %}<span class="dash-corner" aria-hidden="true">{% icon "arrow-up-right" 16 %}</span>{% endif %}</div>
+  <p class="dash-kpi dash-kpi--card"><span data-count-to="{{ kpi.value }}">{{ kpi.value|amount }}</span>{% if kpi.suffix %}<small>{{ kpi.suffix }}</small>{% endif %}</p>
+  {% if kpi.delta or kpi.delta == 0 %}<span class="dash-delta">{% if kpi.delta >= 0 %}↑ +{% else %}↓ {% endif %}{{ kpi.delta }} % vs 30 j précédents</span>{% endif %}
+  {% if kpi.extra %}<span class="dash-delta">{{ kpi.extra }}</span>{% endif %}
+</{% if kpi.url %}a{% else %}div{% endif %}>
+{% endwith %}

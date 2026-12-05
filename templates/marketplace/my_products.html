@@ -24,7 +24,7 @@
     <ul class="manage-list" role="list">
       {% for product in products %}
         <li class="manage-row product-row">
-          <img class="product-row__thumb" src="{{ product.photo.url }}" alt="" width="72" height="72" loading="lazy">
+          <img class="product-row__thumb {{ product.photo|mono }}" src="{{ product.photo.url }}" alt="" width="72" height="72" loading="lazy">
           <div class="manage-row__main">
             <p class="manage-row__title"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></p>
             <p class="manage-row__meta">{{ product.category_label }} · {{ product.get_condition_display }} · {{ product.price|xaf }} · {{ product.extra|add:1 }} photo{{ product.extra|add:1|pluralize }} · {{ product.sold_count }} vendu{{ product.sold_count|pluralize }}</p>
